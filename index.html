@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="nl">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Film- en Seriewijzer</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: één kolom op telefoon; op breed scherm de titel die je beoordeelt links, je smaakprofiel rechts.
+   Elke titel krijgt een getekende "poster" in de kleur van zijn genre. */
+:root{
+  --bg:#eceef6; --surface:#ffffff; --sunk:#e1e4f0; --ink:#171a30; --muted:#5a6080; --line:#d3d7e6;
+  --accent:#b3134f; --accent-ink:#ffffff; --accent-soft:#f7dde7;
+  --gold:#8a5a00; --gold-soft:#f6e9c9;
+  --good:#17754c; --good-soft:#d9f0e4; --bad:#a23226; --bad-soft:#f6dedb;
+  --display:"Bricolage Grotesque","Avenir Next","Segoe UI",system-ui,sans-serif;
+  --body:"Instrument Sans","Segoe UI",system-ui,-apple-system,sans-serif;
+  --r:14px;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0f1124; --surface:#191c37; --sunk:#141630; --ink:#eceefa; --muted:#9ba1c2; --line:#2b3056;
+  --accent:#ff6a9c; --accent-ink:#2a0514; --accent-soft:#3a1a36;
+  --gold:#ffc861; --gold-soft:#3a3020;
+  --good:#63d6a2; --good-soft:#173a33; --bad:#ff8f80; --bad-soft:#41202c; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#0f1124; --surface:#191c37; --sunk:#141630; --ink:#eceefa; --muted:#9ba1c2; --line:#2b3056;
+  --accent:#ff6a9c; --accent-ink:#2a0514; --accent-soft:#3a1a36;
+  --gold:#ffc861; --gold-soft:#3a3020;
+  --good:#63d6a2; --good-soft:#173a33; --bad:#ff8f80; --bad-soft:#41202c; color-scheme:dark }
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--body)}
+.wrap{max-width:1080px;margin:0 auto;padding-block:20px 56px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:20px}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;line-height:1.1}
+p{margin:0}
+
+/* kop */
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
+.brand h1{font-size:clamp(1.7rem,5vw,2.4rem);font-weight:800;letter-spacing:-.02em}
+.brand h1 em{font-style:normal;color:var(--accent)}
+.brand p{color:var(--muted);font-size:.95rem;max-width:46ch}
+.seg{display:inline-flex;background:var(--sunk);border-radius:999px;padding:3px;gap:2px}
+.seg button{border:0;background:none;padding:6px 14px;border-radius:999px;font-weight:500;font-size:.9rem;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgb(0 0 0/.15)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{border:0;background:none;padding:10px 14px;font-family:var(--display);font-weight:700;font-size:1.02rem;color:var(--muted);
+  border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.tabs .n{font:500 .78rem var(--body);background:var(--sunk);color:var(--muted);border-radius:999px;padding:1px 8px;margin-left:4px;font-variant-numeric:tabular-nums}
+
+/* poster */
+.poster{--h:260;aspect-ratio:2/3;width:100%;max-width:100%;border-radius:10px;color:#fff;padding:9%;
+  display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;
+  background:radial-gradient(circle at 82% 12%,hsl(var(--h) 85% 72%/.42),transparent 55%),
+    linear-gradient(155deg,hsl(var(--h) 52% 34%),hsl(calc(var(--h) + 38) 58% 12%));
+  box-shadow:0 10px 24px -12px hsl(var(--h) 60% 15%/.7)}
+.p-type{font-size:.72em;letter-spacing:.14em;text-transform:uppercase;opacity:.85;font-weight:600}
+.p-title{font-family:var(--display);font-weight:800;font-size:1.5em;line-height:1.02;letter-spacing:-.01em;overflow-wrap:anywhere;hyphens:auto}
+.p-year{font-size:.8em;opacity:.85;font-variant-numeric:tabular-nums}
+.poster.sm{font-size:.5rem;border-radius:7px}
+.poster.sm .p-type{display:none}
+.poster.sm .p-title{font-size:1.45em}
+
+/* beoordelen */
+.rate{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.rate{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);align-items:start}}
+.now{background:var(--surface);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:18px;border:1px solid var(--line)}
+.now-head{display:grid;grid-template-columns:clamp(104px,30%,190px) minmax(0,1fr);gap:16px;align-items:start}
+.now-head .poster{font-size:clamp(.62rem,2.2vw,.95rem)}
+.info{display:flex;flex-direction:column;gap:10px;min-width:0}
+.q{color:var(--muted);font-size:.85rem;letter-spacing:.08em;text-transform:uppercase;font-weight:600}
+.info h2{font-size:clamp(1.35rem,4.4vw,2rem);font-weight:800;letter-spacing:-.015em}
+.meta{color:var(--muted);font-size:.92rem}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:.78rem;padding:2px 9px;border-radius:999px;background:var(--sunk);color:var(--muted);white-space:nowrap}
+.chip.hit{background:var(--gold-soft);color:var(--gold);font-weight:600}
+.ask{display:flex;flex-direction:column;gap:8px}
+.ask-label{font-size:.85rem;color:var(--muted);font-weight:500}
+.rbs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(min-width:560px){.rbs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.rb{border:1.5px solid var(--line);background:var(--surface);border-radius:11px;padding:11px 8px;font-weight:600;line-height:1.2;
+  display:flex;flex-direction:column;align-items:center;gap:2px;transition:transform .08s}
+.rb small{font-weight:400;font-size:.74rem;color:var(--muted)}
+.rb:active{transform:scale(.97)}
+.rb.t{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)} .rb.t small{color:inherit;opacity:.85}
+.rb.l{background:var(--good-soft);border-color:transparent;color:var(--good)}
+.rb.x{background:var(--bad-soft);border-color:transparent;color:var(--bad)}
+.rb.l small,.rb.x small{color:inherit;opacity:.8}
+.rb.t kbd,.rb.l kbd,.rb.x kbd{background:none;border-color:currentColor}
+.rb.n{border-style:dashed;flex-direction:row;justify-content:center;gap:8px;padding:13px}
+.rb[aria-pressed="true"]{outline:3px solid var(--ink);outline-offset:1px}
+.under{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:.85rem;color:var(--muted)}
+.link{border:0;background:none;padding:0;color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+kbd{font:600 .72rem var(--body);border:1px solid var(--line);border-radius:5px;padding:0 5px;background:var(--sunk)}
+@media(hover:none){.keys{display:none}}
+
+.side{display:flex;flex-direction:column;gap:18px}
+.panel{display:flex;flex-direction:column;gap:10px}
+.panel h3{font-size:1.1rem;font-weight:700}
+.panel p{color:var(--muted);font-size:.92rem}
+.meter{height:8px;border-radius:99px;background:var(--sunk);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .3s}
+.taste{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;align-items:center;font-size:.9rem}
+.taste .bar{height:8px;border-radius:99px;background:var(--good)}
+.taste .bar.neg{background:var(--bad)}
+.mini{display:flex;flex-direction:column;gap:8px}
+.mini-row{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:10px;align-items:center}
+.mini-row b{font-family:var(--display);font-weight:700;line-height:1.15;display:block}
+.mini-row span{font-size:.8rem;color:var(--muted)}
+.pct{font-family:var(--display);font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums}
+
+/* tips */
+.bar-row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.note{background:var(--gold-soft);color:var(--gold);padding:10px 14px;border-radius:10px;font-size:.92rem;font-weight:500}
+select,input[type=search]{background:var(--surface);border:1.5px solid var(--line);border-radius:9px;padding:7px 10px}
+.tips{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))}
+.tip{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:grid;
+  grid-template-columns:78px minmax(0,1fr);gap:14px;align-content:start}
+.tip-body{display:flex;flex-direction:column;gap:7px;min-width:0}
+.tip-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.tip h3{font-size:1.12rem;font-weight:700}
+.tip .pct{font-size:1.25rem;line-height:1;text-align:right}
+.tip .pct small{display:block;font:500 .66rem var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.why{font-size:.88rem} .why b{font-weight:600}
+.blurb{font-size:.9rem;color:var(--muted)}
+.acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.btn{border:1.5px solid var(--line);background:var(--surface);border-radius:9px;padding:6px 11px;font-size:.86rem;font-weight:600}
+.btn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.acts a{font-size:.86rem;color:var(--muted);margin-left:auto;text-underline-offset:3px}
+.tip .rbs{grid-column:1/-1}
+.tip .rb{padding:8px 4px;font-size:.86rem}
+.center{display:flex;justify-content:center}
+
+/* mijn lijst */
+.lijst{display:flex;flex-direction:column;gap:14px;max-width:760px}
+details{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:4px 14px}
+summary{cursor:pointer;padding:10px 0;font-family:var(--display);font-weight:700;font-size:1.05rem}
+summary .n{font:500 .8rem var(--body);color:var(--muted);margin-left:6px}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)}
+.row div{min-width:0} .row b{font-weight:600} .row span{color:var(--muted);font-size:.85rem}
+.row select{flex:none;max-width:46%;font-size:.88rem}
+.foot{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;color:var(--muted);font-size:.85rem}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <h1>Film- en Serie<em>wijzer</em></h1>
+      <p>Vertel wat je gezien hebt en wat je ervan vond. De wijzer zoekt wat je hierna moet kijken.</p>
+    </div>
+    <div class="seg" role="group" aria-label="Wat wil je zien">
+      <button type="button" data-act="flt" data-v="a">Alles</button>
+      <button type="button" data-act="flt" data-v="f">Films</button>
+      <button type="button" data-act="flt" data-v="s">Series</button>
+    </div>
+  </header>
+  <nav class="tabs" role="tablist">
+    <button type="button" role="tab" data-act="tab" data-v="rate">Beoordelen</button>
+    <button type="button" role="tab" data-act="tab" data-v="tips">Tips voor jou</button>
+    <button type="button" role="tab" data-act="tab" data-v="lijst">Mijn lijst <span class="n" id="n-lijst">0</span></button>
+  </nav>
+  <main id="view"></main>
+</div>
+
+<script>
+/* Catalogus: titel|jaar|f(ilm)/s(erie)|genres|kenmerken|bekendheid 1-3|omschrijving */
+const RAW=`
+The Shawshank Redemption|1994|f|drama|gevangenis,vriendschap,ontroerend,klassieker|3|Een onschuldig veroordeelde bankier houdt in de gevangenis decennialang hoop.
+The Godfather|1972|f|misdaad,drama|maffia,familie,macht,klassieker,slowburn|3|De jongste zoon van een maffiafamilie groeit uit tot haar hardste leider.
+Pulp Fiction|1994|f|misdaad,komedie|dialoog,geweld,cult,zwartehumor,ensemble|3|Huurmoordenaars, een bokser en een gangsterliefje in door elkaar gehusselde verhalen.
+The Dark Knight|2008|f|actie,misdaad,thriller|superhelden,duister,antiheld,spanning|3|Batman tegenover de Joker, die Gotham in chaos wil storten.
+Inception|2010|f|scifi,actie,thriller|mindfuck,heist,visueel,slim|3|Dieven breken in in dromen om een idee te planten.
+Interstellar|2014|f|scifi,drama|ruimte,tijdreizen,ontroerend,episch,visueel|3|Een vader reist door een wormgat om de mensheid te redden.
+The Matrix|1999|f|scifi,actie|mindfuck,dystopie,ai,cyberpunk,cult|3|Een hacker ontdekt dat de wereld een simulatie is.
+Fight Club|1999|f|drama,thriller|twist,psychologisch,cult,duister,satire|3|Een slapeloze kantoorman begint met een zeepverkoper een ondergrondse vechtclub.
+Forrest Gump|1994|f|drama,komedie,romantiek|ontroerend,feelgood,nostalgie,klassieker|3|Een goedhartige man struikelt door de Amerikaanse geschiedenis.
+The Lord of the Rings (trilogie)|2001|f|fantasy,avontuur|episch,wereldbouw,magie,vriendschap|3|Een hobbit moet een ring vernietigen voordat het kwaad wint.
+Gladiator|2000|f|actie,drama,historisch|episch,wraak,geweld|3|Een verraden Romeinse generaal vecht zich als gladiator terug.
+Titanic|1997|f|romantiek,drama|liefde,episch,ontroerend,waargebeurd|3|Een onmogelijke liefde aan boord van het zinkende schip.
+Parasite|2019|f|thriller,drama,komedie|koreaans,klasse,twist,zwartehumor,slim|3|Een arm gezin nestelt zich in het huis van een rijke familie.
+Whiplash|2014|f|drama|muziek,psychologisch,spanning,karakters|2|Een jonge drummer en een leraar die geen grenzen kent.
+La La Land|2016|f|romantiek,muziek,drama|liefde,muziek,visueel,ontroerend|3|Een actrice en een jazzpianist jagen in Los Angeles hun dromen na.
+The Grand Budapest Hotel|2014|f|komedie,avontuur|absurd,visueel,humor,ensemble|2|Een conciërge en zijn piccolo raken verwikkeld in een erfeniskwestie.
+Mad Max: Fury Road|2015|f|actie,scifi|dystopie,visueel,geweld,survival|3|Eén lange achtervolging door een woestijn na het einde van de wereld.
+Get Out|2017|f|horror,thriller|psychologisch,satire,twist,spanning|3|Een weekend bij de schoonfamilie loopt heel anders dan verwacht.
+Everything Everywhere All at Once|2022|f|scifi,komedie,actie|absurd,mindfuck,familie,ontroerend|3|Een wasserette-eigenaresse moet het multiversum redden, en haar gezin.
+Dune|2021|f|scifi,avontuur|episch,wereldbouw,visueel,ruimte,politiek|3|Een jonge erfgenaam belandt op een woestijnplaneet waar om alles gevochten wordt.
+Oppenheimer|2023|f|drama,historisch|waargebeurd,politiek,dialoog,episch|3|De man die de atoombom bouwde en met de gevolgen moest leven.
+Barbie|2023|f|komedie,fantasy|satire,feelgood,visueel,humor|3|Barbie verlaat haar perfecte wereld en ontdekt de echte.
+Joker|2019|f|drama,misdaad|duister,psychologisch,antiheld,eenzaamheid|3|Een mislukte komiek glijdt af in waanzin en geweld.
+The Wolf of Wall Street|2013|f|komedie,misdaad,drama|rijkdom,waargebeurd,drugs,zwartehumor,antiheld|3|De opkomst en val van een beursfraudeur zonder rem.
+Django Unchained|2012|f|western,actie|wraak,geweld,dialoog,zwartehumor|3|Een bevrijde slaaf gaat met een premiejager zijn vrouw terughalen.
+Inglourious Basterds|2009|f|oorlog,actie|wraak,dialoog,geweld,zwartehumor,oorlog|3|Joodse soldaten en een bioscoopeigenares jagen op nazi's.
+The Social Network|2010|f|drama|tech,dialoog,waargebeurd,macht,slim|2|Hoe Facebook ontstond, en wie er onderweg werd verraden.
+Se7en|1995|f|misdaad,thriller|seriemoordenaar,detective,duister,twist|3|Twee rechercheurs volgen een moordenaar die de zeven hoofdzonden uitbeeldt.
+The Silence of the Lambs|1991|f|thriller,horror|seriemoordenaar,psychologisch,detective,klassieker|3|Een FBI-rekruut vraagt een kannibaal om hulp.
+Shutter Island|2010|f|thriller,mysterie|twist,psychologisch,duister|3|Een marshal zoekt een verdwenen patiënte op een eiland vol geheimen.
+Gone Girl|2014|f|thriller,mysterie|twist,psychologisch,liefde,duister|3|Een vrouw verdwijnt en haar man wordt de hoofdverdachte.
+Prisoners|2013|f|thriller,misdaad|duister,detective,spanning,slowburn|2|Een vader neemt het recht in eigen hand als zijn dochter verdwijnt.
+Knives Out|2019|f|mysterie,komedie|detective,ensemble,twist,humor|3|Een excentrieke detective ontrafelt de dood van een rijke schrijver.
+The Prestige|2006|f|thriller,mysterie|twist,magie,wraak,slim|2|Twee goochelaars maken elkaar kapot om de perfecte truc.
+Arrival|2016|f|scifi,drama|slim,ontroerend,slowburn,mindfuck|2|Een taalkundige leert communiceren met buitenaardse bezoekers.
+Blade Runner 2049|2017|f|scifi,thriller|cyberpunk,ai,visueel,slowburn,dystopie|2|Een replicantenjager ontdekt een geheim dat alles kan omgooien.
+Ex Machina|2014|f|scifi,thriller|ai,psychologisch,slowburn,slim|2|Een programmeur test of een robot echt bewustzijn heeft.
+Her|2013|f|scifi,romantiek,drama|ai,eenzaamheid,liefde,ontroerend|2|Een eenzame man wordt verliefd op zijn besturingssysteem.
+Eternal Sunshine of the Spotless Mind|2004|f|romantiek,scifi,drama|liefde,mindfuck,ontroerend|2|Een stel laat elkaar uit hun geheugen wissen.
+The Truman Show|1998|f|komedie,drama|satire,slim,ontroerend,klassieker|3|Een man ontdekt dat zijn hele leven een tv-programma is.
+Back to the Future|1985|f|scifi,komedie,avontuur|tijdreizen,nostalgie,feelgood,klassieker|3|Een tiener reist terug naar de tijd dat zijn ouders jong waren.
+Jurassic Park|1993|f|avontuur,scifi|monsters,spanning,nostalgie,klassieker|3|Een pretpark met echte dinosaurussen loopt uit de hand.
+Star Wars (originele trilogie)|1977|f|scifi,avontuur|ruimte,episch,wereldbouw,klassieker|3|Een boerenjongen sluit zich aan bij de opstand tegen het Keizerrijk.
+Alien|1979|f|horror,scifi|ruimte,monsters,spanning,klassieker|3|De bemanning van een ruimteschip krijgt een dodelijke passagier.
+The Shining|1980|f|horror|psychologisch,bovennatuurlijk,slowburn,klassieker|3|Een schrijver verliest zijn verstand in een ingesneeuwd hotel.
+Hereditary|2018|f|horror,drama|familie,bovennatuurlijk,duister,slowburn|2|Na de dood van oma komt een gezin achter een gruwelijke erfenis.
+A Quiet Place|2018|f|horror,thriller|monsters,survival,familie,spanning|3|Een gezin overleeft door geen enkel geluid te maken.
+The Conjuring|2013|f|horror|bovennatuurlijk,spanning,waargebeurd|3|Paranormale onderzoekers helpen een gezin in een behekst huis.
+Midsommar|2019|f|horror,drama|sekte,slowburn,visueel,duister|2|Een Zweeds midzomerfeest blijkt een nachtmerrie in vol daglicht.
+Spirited Away|2001|f|animatie,fantasy|anime,magie,visueel,opgroeien|2|Een meisje raakt verdwaald in een badhuis voor geesten.
+Your Name|2016|f|animatie,romantiek,fantasy|anime,liefde,ontroerend,visueel|2|Twee tieners wisselen in hun slaap van lichaam.
+Spider-Man: Into the Spider-Verse|2018|f|animatie,actie|superhelden,visueel,opgroeien,humor|3|Een tiener wordt Spider-Man en ontmoet versies uit andere werelden.
+Toy Story|1995|f|animatie,familie,komedie|vriendschap,feelgood,nostalgie,humor|3|Speelgoed komt tot leven zodra de kinderkamer leeg is.
+Inside Out|2015|f|animatie,familie|ontroerend,opgroeien,slim,feelgood|3|De emoties in het hoofd van een meisje raken de weg kwijt.
+Up|2009|f|animatie,familie,avontuur|ontroerend,feelgood,vriendschap|3|Een weduwnaar vliegt met zijn huis en een padvinder naar Zuid-Amerika.
+Coco|2017|f|animatie,familie|muziek,familie,ontroerend|3|Een jongen belandt in het Mexicaanse dodenrijk.
+Shrek|2001|f|animatie,komedie,familie|humor,satire,feelgood,nostalgie|3|Een oger redt tegen zijn zin een prinses.
+The Lion King|1994|f|animatie,familie|nostalgie,muziek,ontroerend,klassieker|3|Een leeuwenwelp moet zijn plek als koning opeisen.
+Avengers: Infinity War & Endgame|2018|f|actie,scifi|superhelden,episch,ensemble|3|Alle Marvel-helden samen tegen Thanos.
+Guardians of the Galaxy|2014|f|actie,scifi,komedie|superhelden,ruimte,humor,muziek,ensemble|3|Een stel ruimteschooiers redt het heelal op een jaren-70-soundtrack.
+Deadpool|2016|f|actie,komedie|superhelden,zwartehumor,geweld,humor|3|Een huurling met een grote mond wordt onsterfelijk en zint op wraak.
+John Wick|2014|f|actie,thriller|wraak,geweld,visueel|3|Ze hadden zijn hond niet moeten doden.
+Mission: Impossible – Fallout|2018|f|actie,thriller|spionage,spanning,visueel|3|Ethan Hunt racet tegen de klok om gestolen plutonium terug te krijgen.
+Casino Royale|2006|f|actie,thriller|spionage,spanning,brits|3|De eerste opdracht van James Bond eindigt aan de pokertafel.
+Top Gun: Maverick|2022|f|actie,drama|feelgood,nostalgie,spanning|3|Een veteraan-piloot leidt een nieuwe lichting op voor een onmogelijke missie.
+Die Hard|1988|f|actie,thriller|klassieker,spanning,humor,kerst|3|Eén agent tegen een wolkenkrabber vol gijzelnemers.
+Ocean's Eleven|2001|f|misdaad,komedie|heist,ensemble,humor,slim|3|Elf oplichters beroven drie casino's tegelijk.
+Heat|1995|f|misdaad,thriller|heist,detective,klassieker,karakters|2|Een meesterdief en een rechercheur zijn aan elkaar gewaagd.
+Goodfellas|1990|f|misdaad,drama|maffia,waargebeurd,geweld,klassieker|3|Dertig jaar in de maffia door de ogen van een meeloper.
+The Departed|2006|f|misdaad,thriller|maffia,twist,geweld,spanning|3|Een mol bij de politie en een mol bij de maffia zoeken elkaar.
+Snatch|2000|f|misdaad,komedie|brits,zwartehumor,ensemble,heist|2|Londense boeven, een diamant en een onverstaanbare bokser.
+The Big Lebowski|1998|f|komedie,misdaad|absurd,cult,humor|2|Een luie bowler wordt aangezien voor een miljonair.
+Superbad|2007|f|komedie|tieners,vriendschap,humor,opgroeien|3|Twee beste vrienden willen voor hun eindexamen nog één feest halen.
+The Hangover|2009|f|komedie|vriendschap,humor,absurd|3|Na een vrijgezellenfeest in Vegas is de bruidegom zoek.
+Intouchables|2011|f|komedie,drama|feelgood,vriendschap,waargebeurd,ontroerend|3|Een verlamde aristocraat en zijn verzorger uit de banlieue.
+Amélie|2001|f|komedie,romantiek|feelgood,visueel,liefde,absurd|2|Een verlegen serveerster maakt stiekem anderen gelukkig.
+About Time|2013|f|romantiek,komedie,drama|tijdreizen,liefde,feelgood,ontroerend,brits|2|Een man kan terug in de tijd en gebruikt dat voor de liefde.
+Notting Hill|1999|f|romantiek,komedie|liefde,feelgood,brits,nostalgie|3|Een boekverkoper wordt verliefd op een filmster.
+Love Actually|2003|f|romantiek,komedie|liefde,ensemble,feelgood,kerst,brits|3|Acht liefdesverhalen in de weken voor kerst.
+Crazy, Stupid, Love|2011|f|romantiek,komedie|liefde,humor,feelgood|2|Een pas gescheiden man krijgt les van een versierder.
+Pride & Prejudice|2005|f|romantiek,drama,historisch|liefde,brits,kostuum|2|Elizabeth Bennet en de stugge meneer Darcy.
+Call Me by Your Name|2017|f|romantiek,drama|liefde,opgroeien,slowburn,ontroerend|2|Een eerste liefde in een Italiaanse zomer.
+Past Lives|2023|f|romantiek,drama|liefde,slowburn,ontroerend,koreaans|1|Twee jeugdvrienden zien elkaar na twintig jaar terug.
+Before Sunrise|1995|f|romantiek,drama|liefde,dialoog,slowburn|1|Twee vreemden praten één nacht lang in Wenen.
+Good Will Hunting|1997|f|drama|ontroerend,karakters,vriendschap,slim|3|Een schoonmaker met een wiskundeknobbel en een psycholoog die doordringt.
+The Green Mile|1999|f|drama,fantasy|gevangenis,ontroerend,bovennatuurlijk|3|Een terdoodveroordeelde reus blijkt een wonderlijke gave te hebben.
+Schindler's List|1993|f|drama,historisch,oorlog|oorlog,waargebeurd,ontroerend,klassieker|3|Een fabrikant redt meer dan duizend Joden van de dood.
+Saving Private Ryan|1998|f|oorlog,drama|oorlog,geweld,episch,rauw|3|Na D-Day zoekt een peloton één soldaat achter de linies.
+1917|2019|f|oorlog,drama|oorlog,visueel,spanning|2|Twee soldaten moeten een bericht door niemandsland brengen.
+Dunkirk|2017|f|oorlog,thriller|oorlog,spanning,visueel,waargebeurd|2|De evacuatie van Duinkerken vanaf land, zee en lucht.
+The Pianist|2002|f|drama,oorlog|oorlog,waargebeurd,survival,ontroerend|2|Een Joodse pianist overleeft het getto van Warschau.
+Zwartboek|2006|f|oorlog,thriller|oorlog,nederlands,spionage,spanning|2|Een Joodse zangeres infiltreert voor het verzet bij de Duitsers.
+No Country for Old Men|2007|f|misdaad,thriller,western|duister,slowburn,geweld|2|Een koffer drugsgeld en een huurmoordenaar die niet opgeeft.
+There Will Be Blood|2007|f|drama|macht,rijkdom,slowburn,karakters|1|Een oliebaron offert alles op aan zijn hebzucht.
+The Revenant|2015|f|avontuur,drama|survival,wraak,visueel,rauw|2|Een pelsjager wordt voor dood achtergelaten en kruipt terug.
+Catch Me If You Can|2002|f|misdaad,komedie,drama|waargebeurd,slim,feelgood|3|Een tiener-oplichter blijft de FBI telkens een stap voor.
+The Big Short|2015|f|komedie,drama|rijkdom,waargebeurd,satire,slim|2|Een paar buitenstaanders zien de kredietcrisis aankomen.
+Spotlight|2015|f|drama|journalistiek,waargebeurd,dialoog|1|Journalisten leggen misbruik in de kerk bloot.
+12 Angry Men|1957|f|drama|rechtbank,dialoog,klassieker,slim|1|Eén jurylid twijfelt en houdt elf anderen tegen.
+The Usual Suspects|1995|f|misdaad,mysterie|twist,heist,klassieker|2|Wie is Keyser Söze?
+Memento|2000|f|thriller,mysterie|mindfuck,twist,wraak,slim|2|Een man zonder kortetermijngeheugen zoekt de moordenaar van zijn vrouw.
+Oldboy|2003|f|thriller,mysterie|koreaans,wraak,twist,geweld,duister|1|Na vijftien jaar opsluiting wil een man weten waarom.
+Train to Busan|2016|f|horror,actie|koreaans,zombies,spanning,ontroerend|2|Een zombie-uitbraak in een rijdende hogesnelheidstrein.
+Pan's Labyrinth|2006|f|fantasy,drama,oorlog|duister,magie,oorlog,visueel|2|Een meisje vlucht in een sprookjeswereld tijdens het Franco-regime.
+Harry Potter (filmreeks)|2001|f|fantasy,avontuur,familie|magie,opgroeien,vriendschap,wereldbouw,nostalgie|3|Een weesjongen blijkt tovenaar en gaat naar Zweinstein.
+Pirates of the Caribbean|2003|f|avontuur,fantasy,actie|humor,avontuurlijk,nostalgie|3|Kapitein Jack Sparrow en een vervloekt piratenschip.
+Raiders of the Lost Ark|1981|f|avontuur,actie|avontuurlijk,klassieker,nostalgie|3|Indiana Jones zoekt de Ark van het Verbond voor de nazi's hem vinden.
+The Martian|2015|f|scifi,drama|ruimte,survival,humor,slim|3|Een astronaut blijft alleen achter op Mars en gaat aardappels telen.
+Gravity|2013|f|scifi,thriller|ruimte,survival,visueel,spanning|2|Twee astronauten drijven los in de ruimte.
+Edge of Tomorrow|2014|f|scifi,actie|tijdreizen,spanning,humor|2|Een soldaat beleeft dezelfde veldslag steeds opnieuw.
+District 9|2009|f|scifi,actie|satire,rauw,politiek|2|Gestrande aliens leven in een krottenwijk in Johannesburg.
+Children of Men|2006|f|scifi,thriller,drama|dystopie,rauw,visueel,spanning|1|In een wereld zonder kinderen is er ineens één zwangere vrouw.
+The Lobster|2015|f|komedie,drama,scifi|absurd,dystopie,zwartehumor,liefde|1|Wie geen partner vindt, wordt in een dier veranderd.
+The Banshees of Inisherin|2022|f|komedie,drama|zwartehumor,vriendschap,eenzaamheid,dialoog|1|Op een Iers eiland zegt een man zomaar zijn vriendschap op.
+In Bruges|2008|f|komedie,misdaad|zwartehumor,dialoog,geweld|2|Twee huurmoordenaars duiken onder in Brugge.
+Three Billboards Outside Ebbing, Missouri|2017|f|drama,misdaad,komedie|zwartehumor,wraak,karakters|2|Een moeder daagt de politie uit met drie reclameborden.
+Little Miss Sunshine|2006|f|komedie,drama|roadtrip,familie,feelgood,absurd|2|Een ruziënd gezin rijdt in een busje naar een missverkiezing.
+Lady Bird|2017|f|drama,komedie|opgroeien,familie,tieners|1|Het laatste schooljaar van een eigenwijs meisje en haar moeder.
+Aftersun|2022|f|drama|familie,slowburn,ontroerend,eenzaamheid|1|Een vakantie met vader, jaren later teruggekeken.
+Druk|2020|f|drama,komedie|scandi,vriendschap,ontroerend,zwartehumor|2|Vier leraren testen of het leven beter gaat met een slok op.
+Jagten|2012|f|drama|scandi,psychologisch,rauw,spanning|1|Een onterechte beschuldiging zet een dorp tegen een leraar op.
+The Worst Person in the World|2021|f|romantiek,drama,komedie|scandi,liefde,opgroeien|1|Julie wordt dertig en weet nog steeds niet wat ze wil.
+Anatomie d'une chute|2023|f|drama,thriller|rechtbank,psychologisch,dialoog,slowburn|1|Viel hij, of duwde zijn vrouw hem?
+Bohemian Rhapsody|2018|f|drama,muziek|muziek,waargebeurd,feelgood|3|Freddie Mercury en Queen, tot en met Live Aid.
+Rush|2013|f|drama,actie|sport,waargebeurd,spanning|2|De Formule 1-rivaliteit tussen Hunt en Lauda.
+Le Mans '66|2019|f|drama,actie|sport,waargebeurd,vriendschap|2|Ford bouwt een racewagen om Ferrari te verslaan.
+The Holdovers|2023|f|komedie,drama|feelgood,ontroerend,kerst,karakters|1|Een norse leraar past met kerst op een achtergebleven leerling.
+Poor Things|2023|f|komedie,scifi,drama|absurd,visueel,satire|2|Een tot leven gewekte vrouw ontdekt de wereld zonder schaamte.
+The Menu|2022|f|thriller,komedie,horror|satire,koken,zwartehumor,klasse|2|Een exclusief diner op een eiland heeft een dodelijk slot.
+Nightcrawler|2014|f|thriller,misdaad|antiheld,journalistiek,duister,psychologisch|2|Een gewetenloze cameraman filmt 's nachts ongelukken en misdaad.
+Drive|2011|f|misdaad,drama|visueel,geweld,slowburn,antiheld|2|Een zwijgzame stuntman rijdt 's nachts de vluchtauto.
+Sicario|2015|f|thriller,misdaad,actie|drugs,duister,spanning,geweld|2|Een FBI-agente raakt verstrikt in de oorlog tegen de kartels.
+Baby Driver|2017|f|actie,misdaad|heist,muziek,visueel,humor|2|Een jonge vluchtchauffeur rijdt op de maat van zijn playlist.
+Kill Bill|2003|f|actie,thriller|wraak,geweld,visueel,cult|3|De Bruid werkt haar dodenlijst af.
+Hot Fuzz|2007|f|komedie,actie|brits,satire,humor,detective|2|Een overijverige agent in het veiligste dorp van Engeland.
+Paddington 2|2017|f|familie,komedie|feelgood,brits,humor,ontroerend|2|Het beleefdste beertje van Londen belandt in de gevangenis.
+Alles is Liefde|2007|f|romantiek,komedie|nederlands,liefde,ensemble,kerst,feelgood|2|Liefdesperikelen in Amsterdam rond pakjesavond.
+Breaking Bad|2008|s|misdaad,drama,thriller|drugs,antiheld,spanning,macht,karakters|3|Een scheikundeleraar met kanker wordt drugsbaron.
+Better Call Saul|2015|s|misdaad,drama|rechtbank,antiheld,slowburn,karakters,zwartehumor|2|Hoe een goedbedoelende advocaat de gladde Saul Goodman werd.
+Game of Thrones|2011|s|fantasy,drama|episch,macht,geweld,politiek,wereldbouw,middeleeuwen|3|Adellijke families vechten om de IJzeren Troon.
+House of the Dragon|2022|s|fantasy,drama|macht,politiek,familie,middeleeuwen,geweld|3|De Targaryens scheuren zichzelf uiteen in een burgeroorlog.
+The Sopranos|1999|s|misdaad,drama|maffia,familie,antiheld,psychologisch,klassieker|2|Een maffiabaas met paniekaanvallen gaat naar de psychiater.
+The Wire|2002|s|misdaad,drama|drugs,politiek,rauw,ensemble,slowburn|2|Baltimore van straathoek tot stadhuis.
+Stranger Things|2016|s|scifi,horror,mysterie|nostalgie,tieners,monsters,bovennatuurlijk,vriendschap|3|Jaren 80: een jongen verdwijnt en een meisje met krachten duikt op.
+Dark|2017|s|scifi,mysterie,thriller|tijdreizen,mindfuck,duister,familie,slowburn|2|Vier families in een Duits dorp, verbonden door de tijd.
+Black Mirror|2011|s|scifi,thriller|dystopie,tech,satire,twist,brits,ai|3|Losse verhalen over technologie die net te ver gaat.
+Severance|2022|s|scifi,mysterie,thriller|werkvloer,mindfuck,dystopie,slowburn,slim|2|Werknemers laten hun werk- en privégeheugen chirurgisch scheiden.
+Westworld|2016|s|scifi,western|ai,mindfuck,geweld,twist|2|De robots in een pretpark beginnen zich dingen te herinneren.
+The Last of Us|2023|s|drama,horror,scifi|zombies,survival,ontroerend,rauw|3|Een smokkelaar brengt een immuun meisje door verwoest Amerika.
+The Walking Dead|2010|s|horror,drama|zombies,survival,geweld,ensemble|3|Overlevenden zoeken een veilige plek na een zombie-uitbraak.
+Chernobyl|2019|s|drama,historisch|waargebeurd,miniserie,duister,politiek,spanning|3|De kernramp van 1986 en de leugens eromheen.
+Band of Brothers|2001|s|oorlog,drama|oorlog,waargebeurd,miniserie,vriendschap,episch|2|Easy Company van Normandië tot het Adelaarsnest.
+Succession|2018|s|drama,komedie|rijkdom,macht,familie,zwartehumor,dialoog|2|De kinderen van een mediamagnaat vechten om zijn imperium.
+The White Lotus|2021|s|komedie,drama,mysterie|rijkdom,satire,klasse,ensemble,zwartehumor|3|Rijke gasten in een luxeresort, en er valt een dode.
+Mad Men|2007|s|drama|werkvloer,slowburn,karakters,nostalgie,kostuum|2|Reclamemakers in het New York van de jaren 60.
+The Crown|2016|s|drama,historisch|brits,waargebeurd,politiek,kostuum,macht|3|Het leven van koningin Elizabeth II.
+Downton Abbey|2010|s|drama,historisch|brits,kostuum,klasse,ensemble,feelgood|2|Adel en personeel op een Engels landgoed.
+Peaky Blinders|2013|s|misdaad,drama|brits,maffia,geweld,antiheld,visueel|3|Een bende uit Birmingham werkt zich na de Eerste Wereldoorlog omhoog.
+Sherlock|2010|s|misdaad,mysterie|detective,brits,slim,twist|3|Sherlock Holmes in het Londen van nu.
+Line of Duty|2012|s|misdaad,thriller|detective,brits,spanning,twist|2|Een politie-eenheid jaagt op corrupte collega's.
+Broadchurch|2013|s|misdaad,drama,mysterie|detective,brits,slowburn,ontroerend|2|De moord op een jongen ontwricht een kustdorp.
+Happy Valley|2014|s|misdaad,drama|detective,brits,rauw,karakters|1|Een politievrouw in Yorkshire tegenover de man die haar gezin brak.
+True Detective|2014|s|misdaad,mysterie,thriller|detective,duister,seriemoordenaar,slowburn,dialoog|2|Twee rechercheurs en een rituele moord in Louisiana.
+Mindhunter|2017|s|misdaad,thriller|seriemoordenaar,psychologisch,detective,slowburn,waargebeurd|2|FBI-agenten interviewen seriemoordenaars om ze te leren begrijpen.
+Mare of Easttown|2021|s|misdaad,drama,mysterie|detective,miniserie,rauw,karakters|2|Een rechercheur in een kleine stad waar iedereen elkaar kent.
+Fargo|2014|s|misdaad,komedie,thriller|zwartehumor,geweld,absurd,twist|2|Brave burgers in het besneeuwde Minnesota maken één foute keuze.
+Ozark|2017|s|misdaad,thriller,drama|drugs,familie,antiheld,duister,spanning|3|Een accountant wast geld wit voor een kartel.
+Narcos|2015|s|misdaad,drama|drugs,waargebeurd,geweld,macht|3|De jacht op Pablo Escobar.
+La Casa de Papel|2017|s|misdaad,thriller|heist,spanning,ensemble,twist|3|Acht overvallers bezetten de Spaanse Munt.
+Squid Game|2021|s|thriller,drama|koreaans,survival,klasse,geweld,dystopie|3|Mensen met schulden spelen kinderspellen op leven en dood.
+Lupin|2021|s|misdaad,mysterie|heist,slim,wraak,spanning|2|Een gentleman-dief wreekt zijn vader.
+Killing Eve|2018|s|thriller,komedie|spionage,zwartehumor,brits,psychologisch|2|Een inlichtingenofficier en een huurmoordenares raken door elkaar geobsedeerd.
+Homeland|2011|s|thriller,drama|spionage,politiek,spanning,psychologisch|2|Een CIA-agente vertrouwt een teruggekeerde oorlogsheld niet.
+Slow Horses|2022|s|thriller,komedie|spionage,brits,zwartehumor,spanning|2|Afgedankte Britse spionnen onder een onuitstaanbare baas.
+The Americans|2013|s|thriller,drama|spionage,familie,slowburn,nostalgie|1|Twee KGB-spionnen leven als doorsnee Amerikaans gezin.
+Mr. Robot|2015|s|thriller,drama|tech,mindfuck,psychologisch,twist,eenzaamheid|2|Een hacker met angststoornis wil het grootste bedrijf ter wereld slopen.
+The Bear|2022|s|drama,komedie|koken,werkvloer,familie,rauw,spanning|2|Een sterrenchef neemt de broodjeszaak van zijn broer over.
+Ted Lasso|2020|s|komedie,drama|feelgood,sport,vriendschap,humor,ontroerend|3|Een Amerikaanse footballcoach gaat een Engelse voetbalclub leiden.
+The Office (US)|2005|s|komedie|sitcom,mockumentary,werkvloer,humor,feelgood|3|Het dagelijks leven op een papierkantoor met een hopeloze baas.
+Parks and Recreation|2009|s|komedie|sitcom,mockumentary,werkvloer,feelgood,humor|2|Een onvermoeibare ambtenaar op de groenafdeling van een klein stadje.
+Brooklyn Nine-Nine|2013|s|komedie,misdaad|sitcom,werkvloer,humor,feelgood,detective|3|De rechercheurs van een New Yorks politiebureau.
+Friends|1994|s|komedie,romantiek|sitcom,vriendschap,nostalgie,feelgood,liefde|3|Zes vrienden in New York.
+How I Met Your Mother|2005|s|komedie,romantiek|sitcom,vriendschap,liefde,humor|3|Ted vertelt zijn kinderen hoe hij hun moeder ontmoette.
+Modern Family|2009|s|komedie|sitcom,mockumentary,familie,feelgood|3|Drie heel verschillende takken van één familie.
+Seinfeld|1989|s|komedie|sitcom,absurd,klassieker,humor|2|Vier New Yorkers en hun kleine ergernissen.
+It's Always Sunny in Philadelphia|2005|s|komedie|sitcom,zwartehumor,absurd,antiheld|1|Vijf verschrikkelijke mensen runnen een kroeg.
+Community|2009|s|komedie|sitcom,absurd,satire,vriendschap|1|Een studiegroep op een derderangs avondschool.
+Schitt's Creek|2015|s|komedie|sitcom,familie,feelgood,ontroerend|2|Een rijke familie verliest alles behalve een gehucht.
+Fleabag|2016|s|komedie,drama|brits,zwartehumor,ontroerend,liefde,karakters|2|Een Londense vrouw praat tegen de camera en tegen niemand anders.
+After Life|2019|s|komedie,drama|brits,zwartehumor,ontroerend,eenzaamheid|2|Een weduwnaar besluit voortaan alles te zeggen wat hij denkt.
+Derry Girls|2018|s|komedie|brits,tieners,nostalgie,humor,vriendschap|1|Tieners in Noord-Ierland in de jaren 90.
+Sex Education|2019|s|komedie,drama|tieners,opgroeien,brits,liefde,feelgood|3|De zoon van een sekstherapeut begint een praktijk op school.
+Atlanta|2016|s|komedie,drama|absurd,muziek,satire,slim|1|Twee neven proberen het te maken in de rapscene.
+Barry|2018|s|komedie,misdaad,drama|zwartehumor,antiheld,geweld,twist|1|Een huurmoordenaar ontdekt zijn liefde voor toneel.
+What We Do in the Shadows|2019|s|komedie,fantasy,horror|mockumentary,absurd,bovennatuurlijk,humor|1|Vampiers delen een huis op Staten Island.
+Only Murders in the Building|2021|s|komedie,mysterie|detective,feelgood,humor,twist|2|Drie buren maken een podcast over een moord in hun flat.
+The Good Place|2016|s|komedie,fantasy|slim,feelgood,twist,absurd|2|Een vrouw belandt per ongeluk in de hemel.
+Rick and Morty|2013|s|animatie,komedie,scifi|absurd,zwartehumor,ruimte,mindfuck|3|Een dronken geniale opa sleurt zijn kleinzoon door het multiversum.
+BoJack Horseman|2014|s|animatie,komedie,drama|zwartehumor,eenzaamheid,satire,ontroerend,antiheld|2|Een uitgerangeerde tv-ster, die toevallig een paard is.
+Arcane|2021|s|animatie,actie,fantasy|visueel,wereldbouw,klasse,ontroerend|2|Twee zussen komen tegenover elkaar te staan in een verdeelde stad.
+Avatar: The Last Airbender|2005|s|animatie,avontuur,fantasy|magie,wereldbouw,vriendschap,opgroeien,feelgood|2|Een jongen moet vier elementen beheersen om een oorlog te stoppen.
+Attack on Titan|2013|s|animatie,actie,fantasy|anime,monsters,duister,twist,oorlog|2|De mensheid leeft achter muren uit angst voor reuzen.
+Death Note|2006|s|animatie,thriller,mysterie|anime,psychologisch,slim,antiheld,bovennatuurlijk|2|Een scholier vindt een schrift waarmee hij kan doden.
+The Mandalorian|2019|s|scifi,avontuur,actie|ruimte,avontuurlijk,wereldbouw|3|Een premiejager beschermt een klein groen wezentje.
+Andor|2022|s|scifi,thriller,drama|ruimte,politiek,spionage,slowburn,slim|2|Hoe een dief een rebel werd in het Star Wars-universum.
+The Expanse|2015|s|scifi,drama|ruimte,politiek,wereldbouw,slowburn|1|Aarde, Mars en de Gordel staan op de rand van oorlog.
+The Boys|2019|s|actie,komedie,scifi|superhelden,satire,geweld,zwartehumor|3|Superhelden zijn hier corrupte beroemdheden.
+The Witcher|2019|s|fantasy,actie,avontuur|magie,monsters,geweld,wereldbouw|3|Een monsterjager, een tovenares en een prinses.
+Shōgun|2024|s|drama,historisch,avontuur|macht,politiek,episch,visueel,oorlog|2|Een Engelse stuurman spoelt aan in het Japan van 1600.
+Vikings|2013|s|actie,drama,historisch|middeleeuwen,geweld,oorlog,macht|3|Ragnar Lothbrok plundert zich een weg naar de troon.
+The Last Kingdom|2015|s|actie,drama,historisch|middeleeuwen,oorlog,brits,avontuurlijk|2|Een Saks, opgevoed door Denen, vecht om zijn geboortegrond.
+Outlander|2014|s|romantiek,drama,fantasy|tijdreizen,liefde,kostuum|2|Een verpleegster uit 1945 belandt in het Schotland van 1743.
+Bridgerton|2020|s|romantiek,drama|liefde,kostuum,feelgood|3|Roddels en huwelijken in de Londense high society.
+The Queen's Gambit|2020|s|drama|miniserie,opgroeien,slim,visueel,karakters|3|Een weesmeisje wordt schaakgenie.
+Normal People|2020|s|romantiek,drama|liefde,opgroeien,slowburn,ontroerend,miniserie|2|Twee Ierse tieners die niet met en niet zonder elkaar kunnen.
+One Day|2024|s|romantiek,drama|liefde,brits,ontroerend,miniserie|2|Emma en Dexter, elk jaar op dezelfde dag.
+This Is Us|2016|s|drama|familie,ontroerend,liefde|2|Eén gezin, door de decennia heen.
+Grey's Anatomy|2005|s|drama,romantiek|werkvloer,liefde,ensemble|3|Chirurgen in opleiding in een ziekenhuis in Seattle.
+House M.D.|2004|s|drama,mysterie|werkvloer,antiheld,slim,detective|3|Een onuitstaanbare arts lost medische raadsels op.
+Suits|2011|s|drama,komedie|rechtbank,werkvloer,dialoog,rijkdom|3|Een topadvocaat neemt iemand aan zonder rechtendiploma.
+Prison Break|2005|s|actie,thriller,misdaad|gevangenis,spanning,twist,heist|3|Een man laat zich opsluiten om zijn broer te bevrijden.
+Lost|2004|s|mysterie,drama,avontuur|survival,mindfuck,ensemble,bovennatuurlijk|3|Overlevenden van een vliegramp op een eiland vol raadsels.
+Twin Peaks|1990|s|mysterie,drama,horror|absurd,detective,cult,bovennatuurlijk,klassieker|1|Wie vermoordde Laura Palmer?
+The Leftovers|2014|s|drama,mysterie|bovennatuurlijk,ontroerend,slowburn,eenzaamheid|1|Twee procent van de mensheid is spoorloos verdwenen.
+Yellowjackets|2021|s|drama,horror,mysterie|survival,tieners,duister,psychologisch|1|Een meidenvoetbalteam stort neer in de wildernis.
+The Haunting of Hill House|2018|s|horror,drama|bovennatuurlijk,familie,ontroerend,miniserie|2|Een gezin wordt jaren later nog achtervolgd door een spookhuis.
+Midnight Mass|2021|s|horror,drama|bovennatuurlijk,dialoog,slowburn,miniserie|1|Een nieuwe priester brengt wonderen naar een afgelegen eiland.
+Wednesday|2022|s|komedie,fantasy,mysterie|tieners,bovennatuurlijk,zwartehumor,detective|3|Wednesday Addams lost moorden op op haar kostschool.
+You|2018|s|thriller,drama|psychologisch,antiheld,liefde,seriemoordenaar|3|Een charmante boekhandelaar stalkt de vrouwen op wie hij valt.
+Dexter|2006|s|misdaad,thriller,drama|seriemoordenaar,antiheld,zwartehumor,spanning|3|Een forensisch expert vermoordt in zijn vrije tijd moordenaars.
+Hannibal|2013|s|thriller,horror,misdaad|seriemoordenaar,psychologisch,visueel,duister|1|Een profiler en zijn psychiater, Hannibal Lecter.
+Baby Reindeer|2024|s|drama,thriller|waargebeurd,psychologisch,rauw,miniserie,brits|2|Een komiek wordt jarenlang gestalkt.
+Adolescence|2025|s|drama,misdaad|brits,miniserie,rauw,familie,tieners|3|Een jongen van dertien wordt opgepakt voor moord.
+Beef|2023|s|komedie,drama|wraak,zwartehumor,psychologisch,miniserie|2|Een verkeersruzie loopt volledig uit de hand.
+Euphoria|2019|s|drama|tieners,drugs,visueel,rauw|3|Tieners, verslaving en alles wat ouders niet zien.
+The Handmaid's Tale|2017|s|drama,scifi|dystopie,politiek,duister,rauw|2|In Gilead zijn vruchtbare vrouwen bezit van de staat.
+Big Little Lies|2017|s|drama,mysterie|rijkdom,twist,ensemble,familie|2|Schoolpleinmoeders in Californië, en een dode op het schoolfeest.
+Yellowstone|2018|s|drama,western|familie,macht,geweld,rijkdom|2|Een ranchersfamilie verdedigt haar land tegen iedereen.
+Fallout|2024|s|scifi,actie,komedie|dystopie,zwartehumor,geweld,wereldbouw|2|Een bunkerbewoonster stapt de verwoeste buitenwereld in.
+Silo|2023|s|scifi,mysterie,drama|dystopie,slowburn,twist,spanning|2|Tienduizend mensen leven ondergronds en mogen niet vragen waarom.
+For All Mankind|2019|s|scifi,drama|ruimte,politiek,slowburn,karakters|1|Wat als de Sovjets als eersten op de maan stonden?
+The Gentlemen|2024|s|misdaad,komedie|brits,zwartehumor,rijkdom,drugs|2|Een hertog erft een landgoed met een wietplantage eronder.
+Borgen|2010|s|drama|scandi,politiek,macht,karakters|1|De eerste vrouwelijke premier van Denemarken.
+The Bridge|2011|s|misdaad,mysterie,thriller|scandi,detective,duister,seriemoordenaar|1|Een lijk precies op de grens van Zweden en Denemarken.
+Undercover|2019|s|misdaad,thriller|nederlands,drugs,spanning,detective|3|Agenten infiltreren op een camping bij een Brabantse xtc-baas.
+Mocro Maffia|2018|s|misdaad,drama|nederlands,drugs,geweld,rauw,maffia|3|Jeugdvrienden worden rivalen in de Amsterdamse cocaïnehandel.
+Penoza|2010|s|misdaad,drama|nederlands,maffia,familie,spanning|3|Carmen neemt na de dood van haar man de onderwereld over.
+De Luizenmoeder|2018|s|komedie|nederlands,satire,werkvloer,humor|3|Ouders en juffen op een basisschool.
+Oogappels|2019|s|drama,komedie|nederlands,familie,opgroeien,feelgood|2|Ouders en hun pubers in een Nederlandse nieuwbouwwijk.
+Planet Earth|2006|s|docu|natuur,visueel,brits|3|De natuur zoals je haar nog niet zag, met David Attenborough.
+Formula 1: Drive to Survive|2019|s|docu|sport,spanning,rijkdom|3|Achter de schermen van een Formule 1-seizoen.
+The Last Dance|2020|s|docu|sport,waargebeurd,nostalgie,miniserie|2|Michael Jordan en het laatste kampioensjaar van de Bulls.
+Making a Murderer|2015|s|docu,misdaad|waargebeurd,rechtbank,spanning|2|Een man komt vrij na een onterechte straf en wordt opnieuw verdacht.
+Shrinking|2023|s|komedie,drama|feelgood,ontroerend,vriendschap,humor|1|Een rouwende therapeut gaat zijn cliënten de waarheid zeggen.
+Hacks|2021|s|komedie,drama|werkvloer,dialoog,humor,karakters|1|Een comedylegende en een jonge schrijfster die elkaar nodig hebben.
+The Marvelous Mrs. Maisel|2017|s|komedie,drama|kostuum,dialoog,feelgood,nostalgie|2|Een huisvrouw uit de jaren 50 wordt stand-upcomedian.
+The Penguin|2024|s|misdaad,drama|maffia,antiheld,duister,macht|2|Een gangster grijpt de macht in de onderwereld van Gotham.
+Reacher|2022|s|actie,misdaad,thriller|detective,geweld,spanning|2|Een reus van een ex-militair lost dingen op zijn manier op.
+The Night Agent|2023|s|actie,thriller|spionage,spanning,politiek|2|Een FBI-agent neemt de verkeerde telefoon op.
+The Diplomat|2023|s|thriller,drama|politiek,spionage,dialoog|2|Een Amerikaanse ambassadeur in Londen midden in een crisis.
+House of Cards|2013|s|drama,thriller|politiek,macht,antiheld,dialoog|3|Een congreslid intrigeert zich een weg naar het Witte Huis.
+`;
+
+const HUE={actie:14,avontuur:38,animatie:188,komedie:48,misdaad:226,docu:150,drama:264,fantasy:286,horror:352,mysterie:246,romantiek:334,scifi:204,thriller:216,oorlog:96,western:26,familie:170,historisch:30,muziek:312};
+const LBL={mindfuck:'mindbender',slowburn:'slow burn',zwartehumor:'zwarte humor',scandi:'Scandinavisch',ai:'AI',scifi:'sciencefiction',docu:'documentaire',karakters:'sterke personages',wereldbouw:'eigen wereld',visueel:'mooi gefilmd',twist:'plottwists',klasse:'arm en rijk',kostuum:'kostuumdrama',dialoog:'scherpe dialogen',humor:'grappig',spanning:'spannend'};
+const lbl=k=>LBL[k]||k;
+const slug=s=>s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const CAT=RAW.trim().split('\n').map(l=>{
+  const [title,year,type,g,t,pop,blurb]=l.split('|');
+  const genres=g.split(','),tags=t.split(',');
+  let h=0;for(const c of title)h=(h*31+c.charCodeAt(0))%997;
+  return {id:slug(title)+'-'+year,title,year:+year,type,genres,tags,pop:+pop,blurb,hue:(HUE[genres[0]]+(h%25)-12+360)%360,
+    keys:[...genres.map(x=>['g:'+x,1]),...tags.map(x=>['t:'+x,1.2]),['y:'+type,.3],['d:'+Math.floor(year/10),.25]]};
+});
+const BY=Object.fromEntries(CAT.map(c=>[c.id,c]));
+(()=>{const df={};for(const c of CAT)for(const [k] of c.keys)df[k]=(df[k]||0)+1;
+  for(const c of CAT){c.fw={};c.norm=0;for(const [k,w] of c.keys){const v=w*Math.log(1+CAT.length/df[k]);c.fw[k]=v;c.norm+=v}}})();
+
+/* Oordelen: t=geweldig l=leuk w=weet niet goed x=niet mijn ding n=niet gezien k=kijklijst z=lijkt me niks */
+const W={t:2,l:1,w:0,x:-1.5,k:.6,z:-.6};
+const SEEN='tlwx';
+const seen=id=>!!state.r[id]&&SEEN.includes(state.r[id]);
+const NAME={t:'Geweldig',l:'Leuk',w:'Weet niet goed',x:'Niet mijn ding',k:'Kijklijst',z:'Lijkt me niks',n:'Niet gezien'};
+const LS='filmseriewijzer-v1';
+let state={r:{},t:0},ui={tab:'rate',flt:'a',genre:'',more:24,open:null,q:'',confirm:false},cur=null,hist=[],sync='lokaal';
+
+function loadLocal(){try{const s=JSON.parse(localStorage.getItem(LS));if(s&&s.r)state={r:s.r,t:s.t||0};
+  const f=localStorage.getItem(LS+'-flt');if(f)ui.flt=f}catch(e){}}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(state));localStorage.setItem(LS+'-flt',ui.flt)}catch(e){}}
+
+/* Bewaren in het Claude-account als de pagina als artifact draait; anders alleen in de browser. */
+let cloud=null,saving=false,dirty=false,timer=0;
+async function initCloud(){
+  try{
+    if(!window.claude||!window.claude.use)return;
+    const [db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);
+    if(!db||!user)return;
+    const uid=await user.id();if(!uid)return;
+    cloud=db.collection('data/users/'+uid).doc('oordelen');
+    const snap=await cloud.get(),d=snap.exists?snap.data():null;
+    if(d&&d.r&&(d.t||0)>(state.t||0)){state={r:d.r,t:d.t};cur=null;saveLocal()}
+    else if(Object.keys(state.r).length)pushCloud();
+    sync='account';render();
+  }catch(e){cloud=null}
+}
+function pushCloud(){if(!cloud)return;dirty=true;clearTimeout(timer);timer=setTimeout(flush,900)}
+async function flush(){
+  if(saving||!dirty||!cloud)return;saving=true;dirty=false;
+  try{await cloud.set({r:state.r,t:state.t})}catch(e){sync='lokaal'}
+  saving=false;if(dirty)flush();
+}
+
+/* Aanbevelen: smaakprofiel per kenmerk + gelijkenis met wat je goed of slecht vond. */
+function buildModel(){
+  const n={},sum={},rated=[];
+  for(const id in state.r){const w=W[state.r[id]],c=BY[id];if(w===undefined||!c)continue;
+    rated.push([c,w]);for(const [k] of c.keys){n[k]=(n[k]||0)+1;sum[k]=(sum[k]||0)+w}}
+  const aff=k=>n[k]?sum[k]/(n[k]+2):0;
+  const opinions=Object.values(state.r).filter(c=>SEEN.includes(c)).length;
+  return {n,aff,rated,opinions};
+}
+function sim(a,b){let s=0;for(const k in a.fw)if(k in b.fw)s+=Math.min(a.fw[k],b.fw[k]);return s/(a.norm+b.norm-s)}
+function score(c,m){
+  let p=0;for(const k in c.fw)p+=c.fw[k]*m.aff(k);p/=c.norm;
+  const near=m.rated.filter(([r,w])=>w&&r!==c).map(([r,w])=>[sim(c,r),w,r]).sort((a,b)=>b[0]-a[0]).slice(0,8);
+  let ks=0,kn=.35;for(const [s,w] of near){ks+=s*w;kn+=s}
+  const S=p*1.1+ks/kn*.9+c.pop*.03;
+  return {S,p,pct:Math.max(1,Math.min(99,Math.round(50+49*Math.tanh(S*.6)))),
+    because:near.filter(([s,w])=>w>=1&&s>.14).slice(0,2).map(x=>x[2]),
+    hits:Object.keys(c.fw).filter(k=>/^[gt]:/.test(k)&&m.aff(k)>.25).sort((a,b)=>m.aff(b)-m.aff(a)).slice(0,3).map(k=>k.slice(2))};
+}
+const inFlt=c=>ui.flt==='a'||c.type===ui.flt;
+function tipsList(m){
+  return CAT.filter(c=>inFlt(c)&&(!ui.genre||c.genres.includes(ui.genre))&&!seen(c.id)&&state.r[c.id]!=='z')
+    .map(c=>({c,...score(c,m)})).sort((a,b)=>b.S-a.S||b.c.pop-a.c.pop);
+}
+function pickNext(m){
+  let best=null,bs=-1e9;
+  for(const c of CAT){if(state.r[c.id]||!inFlt(c))continue;
+    let nov=0;for(const [k] of c.keys)nov+=1/(1+(m.n[k]||0));nov/=c.keys.length;
+    const s=c.pop*1.2+nov+(m.opinions?Math.random()*.5+Math.max(0,score(c,m).p)*.4:0);
+    if(s>bs){bs=s;best=c}}
+  return best;
+}
+
+/* Weergave */
+const short=t=>t.replace(/\s*\(.*\)$/,'');
+const poster=(c,cls='')=>`<div class="poster ${cls}" style="--h:${c.hue}" aria-hidden="true"><span class="p-type">${c.type==='f'?'Film':'Serie'}</span><span class="p-title">${esc(short(c.title))}</span><span class="p-year">${c.year}</span></div>`;
+const meta=c=>`${c.type==='f'?'Film':'Serie'} · ${c.year} · ${c.genres.map(lbl).join(', ')}`;
+const rbs=(id,now)=>`<div class="rbs">${[['t','Geweldig','meer hiervan'],['l','Leuk','prima vermaak'],['w','Weet niet goed','twijfel'],['x','Niet mijn ding','liever niet']]
+  .map(([k,a,b],i)=>`<button type="button" class="rb ${k}" data-act="rate" data-id="${id}" data-v="${k}" aria-pressed="${now===k}">${a}<small>${b}${now===undefined?` <kbd class="keys">${i+1}</kbd>`:''}</small></button>`).join('')}</div>`;
+
+function viewRate(m){
+  if(!cur||state.r[cur]||!inFlt(BY[cur]))cur=(pickNext(m)||{}).id||null;
+  const c=BY[cur],tips=m.opinions>=3?tipsList(m).slice(0,3):[];
+  const feats=Object.keys(m.n).filter(k=>/^[gt]:/.test(k)).map(k=>[k.slice(2),m.aff(k)]).sort((a,b)=>b[1]-a[1]);
+  const pos=feats.filter(f=>f[1]>.2).slice(0,6),neg=feats.filter(f=>f[1]<-.2).slice(-3).reverse();
+  const mx=Math.max(.6,...feats.map(f=>Math.abs(f[1])));
+  const sharp=Math.min(100,Math.round(m.opinions/25*100));
+  return `<div class="rate">
+  <section class="now">${c?`
+    <div class="now-head">${poster(c)}
+      <div class="info"><span class="q">Heb je deze gezien?</span><h2>${esc(c.title)}</h2>
+        <p class="meta">${meta(c)}</p><p>${esc(c.blurb)}</p>
+        <div class="chips">${c.tags.map(t=>`<span class="chip">${esc(lbl(t))}</span>`).join('')}</div></div>
+    </div>
+    <div class="ask"><span class="ask-label">Ja, gezien. Ik vond het…</span>${rbs(c.id)}
+      <button type="button" class="rb n" data-act="rate" data-id="${c.id}" data-v="n">Niet gezien <kbd class="keys">spatie</kbd></button></div>
+    <div class="under"><span>${hist.length?`<button type="button" class="link" data-act="undo">Vorige terugdraaien</button>`:'Je kunt elk oordeel later aanpassen onder Mijn lijst.'}</span>
+      <span>${CAT.filter(x=>inFlt(x)&&!state.r[x.id]).length} titels te gaan</span></div>`
+   :`<h2>Je hebt alles gehad</h2><p>Er zijn geen titels meer om te beoordelen in deze selectie. Bekijk je tips.</p>
+     <div><button type="button" class="btn primary" data-act="tab" data-v="tips">Naar tips voor jou</button></div>`}
+  </section>
+  <aside class="side">
+    <div class="panel"><h3>Jouw smaakprofiel</h3>
+      <div class="meter" role="img" aria-label="Profiel ${sharp}% scherp"><i style="width:${sharp}%"></i></div>
+      <p>${m.opinions===0?'Nog leeg. Na een handvol oordelen zie je hier waar je van houdt.':`${m.opinions} ${m.opinions===1?'titel':'titels'} beoordeeld${sharp<100?'. Hoe meer, hoe scherper de tips.':'. Je profiel is goed gevuld.'}`}</p>
+      ${pos.length||neg.length?`<div class="taste">${pos.map(f=>`<span>${esc(lbl(f[0]))}</span><span class="bar" style="width:${Math.round(f[1]/mx*100)}%"></span>`).join('')}
+        ${neg.map(f=>`<span>${esc(lbl(f[0]))}</span><span class="bar neg" style="width:${Math.round(-f[1]/mx*100)}%"></span>`).join('')}</div>`:''}
+    </div>
+    ${tips.length?`<div class="panel"><h3>Beste tips op dit moment</h3><div class="mini">${tips.map(t=>`<div class="mini-row">${poster(t.c,'sm')}
+      <div><b>${esc(t.c.title)}</b><span>${meta(t.c)}</span></div><span class="pct">${t.pct}%</span></div>`).join('')}</div>
+      <div><button type="button" class="link" data-act="tab" data-v="tips">Alle tips bekijken</button></div></div>`:''}
+  </aside></div>`;
+}
+
+function viewTips(m){
+  const list=tipsList(m),personal=m.opinions>=3;
+  const genres=[...new Set(CAT.flatMap(c=>c.genres))].sort();
+  return `<div class="wrap" style="padding:0;gap:16px">
+  <div class="bar-row"><p class="meta">${personal?`Gesorteerd op hoe goed het bij je past, op basis van ${m.opinions} oordelen.`:'Bekende aanraders, nog niet op jou afgestemd.'}</p>
+    <label class="meta">Genre <select id="genre" data-sel="genre"><option value="">Alle genres</option>${genres.map(g=>`<option value="${g}"${ui.genre===g?' selected':''}>${esc(lbl(g))}</option>`).join('')}</select></label></div>
+  ${personal?'':`<p class="note">Beoordeel eerst minstens 3 titels die je gezien hebt, dan worden dit persoonlijke tips. <button type="button" class="link" data-act="tab" data-v="rate">Naar beoordelen</button></p>`}
+  <div class="tips">${list.slice(0,ui.more).map(t=>{const c=t.c,r=state.r[c.id];return `<article class="tip">${poster(c,'sm')}
+    <div class="tip-body"><div class="tip-top"><div><h3>${esc(c.title)}</h3><p class="meta">${meta(c)}</p></div>
+      ${personal?`<div class="pct">${t.pct}%<small>match</small></div>`:''}</div>
+      ${personal&&t.because.length?`<p class="why">Omdat je ${t.because.map(b=>`<b>${esc(short(b.title))}</b>`).join(' en ')} goed vond.</p>`:''}
+      <p class="blurb">${esc(c.blurb)}</p>
+      <div class="chips">${c.tags.slice(0,5).map(x=>`<span class="chip${t.hits.includes(x)?' hit':''}">${esc(lbl(x))}</span>`).join('')}</div></div>
+    ${ui.open===c.id?rbs(c.id,null):''}
+    <div class="acts"><button type="button" class="btn${r==='k'?' on':''}" data-act="rate" data-id="${c.id}" data-v="${r==='k'?'':'k'}">${r==='k'?'Op kijklijst ✓':'Op kijklijst'}</button>
+      <button type="button" class="btn" data-act="open" data-id="${c.id}">Al gezien</button>
+      <button type="button" class="btn" data-act="rate" data-id="${c.id}" data-v="z">Lijkt me niks</button>
+      <a href="https://www.justwatch.com/nl/zoeken?q=${encodeURIComponent(short(c.title))}" target="_blank" rel="noopener">Waar te zien?</a></div>
+  </article>`}).join('')}</div>
+  ${list.length>ui.more?`<div class="center"><button type="button" class="btn" data-act="more">Toon meer tips</button></div>`:''}
+  ${list.length?'':'<p class="meta">Geen tips in deze selectie. Kies een ander genre of zet het filter op Alles.</p>'}</div>`;
+}
+
+function row(c){const r=state.r[c.id]||'';
+  return `<div class="row"><div><b>${esc(c.title)}</b> <span>${c.type==='f'?'film':'serie'}, ${c.year}</span></div>
+    <select data-sel="rate" data-id="${c.id}" aria-label="Oordeel over ${esc(c.title)}"><option value="">Nog geen oordeel</option>
+    ${'tlwxkzn'.split('').map(k=>`<option value="${k}"${r===k?' selected':''}>${NAME[k]}</option>`).join('')}</select></div>`}
+function viewLijst(){
+  const q=ui.q.trim().toLowerCase();
+  const groups='ktlwxzn'.split('').map(k=>[k,CAT.filter(c=>state.r[c.id]===k)]).filter(g=>g[1].length);
+  return `<div class="lijst">
+  <label class="meta" for="zoek">Zoek een titel om hem direct te beoordelen</label>
+  <input type="search" id="zoek" data-sel="q" placeholder="Bijvoorbeeld: Dark, Friends, Dune" value="${esc(ui.q)}" autocomplete="off">
+  <div id="hits">${q?hitsHtml(q):''}</div>
+  ${groups.length?groups.map(([k,l])=>`<details${k==='k'||k==='t'?' open':''}><summary>${NAME[k]}<span class="n">${l.length}</span></summary>${l.map(row).join('')}</details>`).join('')
+    :'<p class="meta">Je hebt nog niets beoordeeld. Begin bij Beoordelen, of zoek hierboven een titel.</p>'}
+  <div class="foot"><span>${sync==='account'?'Je oordelen worden bewaard in je Claude-account.':'Je oordelen worden bewaard in deze browser.'}</span>
+    ${Object.keys(state.r).length?(ui.confirm?`<span>Alles wissen?</span><button type="button" class="btn" data-act="reset-yes">Ja, wis alles</button><button type="button" class="btn" data-act="reset-no">Nee</button>`
+      :`<button type="button" class="link" data-act="reset">Opnieuw beginnen</button>`):''}</div></div>`;
+}
+function hitsHtml(q){const h=CAT.filter(c=>c.title.toLowerCase().includes(q)).slice(0,8);
+  return h.length?`<details open><summary>Gevonden<span class="n">${h.length}</span></summary>${h.map(row).join('')}</details>`:'<p class="meta">Die titel staat niet in de wijzer.</p>'}
+
+function render(){
+  const m=buildModel();
+  document.querySelectorAll('[data-act="flt"]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===ui.flt));
+  document.querySelectorAll('[data-act="tab"][role="tab"]').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===ui.tab));
+  document.getElementById('n-lijst').textContent=Object.values(state.r).filter(c=>c!=='n').length;
+  document.getElementById('view').innerHTML=ui.tab==='rate'?viewRate(m):ui.tab==='tips'?viewTips(m):viewLijst();
+}
+function setRate(id,v,keep){
+  if(!keep)hist.push([id,state.r[id]]);
+  if(v)state.r[id]=v;else delete state.r[id];
+  state.t=Date.now();if(ui.open===id)ui.open=null;saveLocal();pushCloud();render();
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,v=b.dataset.v,id=b.dataset.id;
+  if(a==='tab'){ui.tab=v;ui.more=24;ui.confirm=false;render();window.scrollTo(0,0)}
+  else if(a==='flt'){ui.flt=v;saveLocal();render()}
+  else if(a==='rate')setRate(id,v)
+  else if(a==='undo'){const h=hist.pop();if(h){cur=h[0];setRate(h[0],h[1],true)}}
+  else if(a==='open'){ui.open=ui.open===id?null:id;render()}
+  else if(a==='more'){ui.more+=24;render()}
+  else if(a==='reset'){ui.confirm=true;render()}
+  else if(a==='reset-no'){ui.confirm=false;render()}
+  else if(a==='reset-yes'){state={r:{},t:Date.now()};hist=[];cur=null;ui.confirm=false;saveLocal();pushCloud();render()}
+});
+document.addEventListener('change',e=>{const s=e.target.dataset.sel;
+  if(s==='rate')setRate(e.target.dataset.id,e.target.value);
+  else if(s==='genre'){ui.genre=e.target.value;ui.more=24;render()}});
+document.addEventListener('input',e=>{if(e.target.dataset.sel==='q'){ui.q=e.target.value;const q=ui.q.trim().toLowerCase();
+  document.getElementById('hits').innerHTML=q?hitsHtml(q):''}});
+document.addEventListener('keydown',e=>{
+  if(ui.tab!=='rate'||!cur||e.metaKey||e.ctrlKey||e.altKey||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+  const k={'1':'t','2':'l','3':'w','4':'x',' ':'n'}[e.key];
+  if(k&&!(e.key===' '&&e.target.tagName==='BUTTON')){e.preventDefault();setRate(cur,k)}});
+
+loadLocal();render();initCloud();
+</script>
