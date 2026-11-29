@@ -149,6 +149,10 @@ summary .n{font:500 .8rem var(--body);color:var(--muted);margin-left:6px}
 .row{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)}
 .row div{min-width:0} .row b{font-weight:600} .row span{color:var(--muted);font-size:.85rem}
 .row select{flex:none;max-width:46%;font-size:.88rem}
+.gh{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.gh .acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.gh input{background:var(--surface);border:1.5px solid var(--line);border-radius:9px;padding:7px 10px;flex:1 1 220px;min-width:0}
+.gh .ok{color:var(--good)} .gh .err{color:var(--bad)}
 .foot{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;color:var(--muted);font-size:.85rem}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -175,7 +179,7 @@ summary .n{font:500 .8rem var(--body);color:var(--muted);margin-left:6px}
     <button type="button" role="tab" data-act="tab" data-v="lijst"><span data-t="tab_list">Mijn lijst</span> <span class="n" id="n-lijst">0</span></button>
   </nav>
   <main id="view"></main>
-  <p class="foot" id="versie"><span data-t="version">Versie</span> 1.3 · 29-11-2026 21:44</p>
+  <p class="foot" id="versie"><span data-t="version">Versie</span> 1.4 · 29-11-2026 22:05</p>
   <footer class="foot" id="tmdb" data-t="tmdb" hidden>Posters via The Movie Database. Deze site gebruikt TMDB en de TMDB-API, maar is niet goedgekeurd of gecertificeerd door TMDB.</footer>
 </div>
 
@@ -472,7 +476,14 @@ const TX={nl:{
   no_rating:'Nog geen oordeel',rate_aria:s=>`Oordeel over ${s}`,search_l:'Zoek een titel om hem direct te beoordelen',search_ph:'Bijvoorbeeld: Dark, Friends, Dune',
   empty_list:'Je hebt nog niets beoordeeld. Begin bij Beoordelen, of zoek hierboven een titel.',found:'Gevonden',notfound:'Die titel staat niet in de wijzer.',
   saved_acc:'Je oordelen worden bewaard in je Claude-account.',saved_loc:'Je oordelen worden bewaard in deze browser.',
-  wipe_q:'Alles wissen?',wipe_yes:'Ja, wis alles',no:'Nee',restart:'Opnieuw beginnen'
+  wipe_q:'Alles wissen?',wipe_yes:'Ja, wis alles',no:'Nee',restart:'Opnieuw beginnen',
+  gh_h:'Synchroniseren met GitHub',saved_gh:'Je oordelen worden bewaard in deze browser en in een privé Gist op GitHub.',
+  gh_intro:'Houd je oordelen gelijk op je telefoon en computer. Ze worden bewaard in een privé Gist op je GitHub-account.',
+  gh_how:'Maak een token aan met alleen de rechten voor Gists, plak het hieronder en doe hetzelfde op je andere apparaat.',
+  gh_make:'Token aanmaken op GitHub',gh_ph:'Plak je GitHub-token',gh_connect:'Koppelen',gh_now:'Nu synchroniseren',gh_off:'Ontkoppelen',
+  gh_busy:'Bezig met synchroniseren…',gh_ok:d=>`Gesynchroniseerd om ${d}.`,gh_bad:'Dit token werkt niet. Controleer of het de rechten voor Gists heeft.',
+  gh_fail:'Synchroniseren lukte niet. Probeer het later opnieuw.',gh_linked:u=>`Gekoppeld aan GitHub-account ${u}.`,
+  gh_note:'Het token blijft alleen in deze browser.'
 },en:{
   intro:'Tell us what you have seen and what you thought of it. The guide finds what to watch next.',
   f_all:'All',f_films:'Films',f_series:'Series',tab_rate:'Rate',tab_tips:'Your picks',tab_list:'My list',version:'Version',
@@ -493,7 +504,14 @@ const TX={nl:{
   no_rating:'No rating yet',rate_aria:s=>`Rating for ${s}`,search_l:'Search for a title to rate it straight away',search_ph:'For example: Dark, Friends, Dune',
   empty_list:'You have not rated anything yet. Start under Rate, or search for a title above.',found:'Found',notfound:'That title is not in the guide.',
   saved_acc:'Your ratings are saved in your Claude account.',saved_loc:'Your ratings are saved in this browser.',
-  wipe_q:'Clear everything?',wipe_yes:'Yes, clear all',no:'No',restart:'Start over'
+  wipe_q:'Clear everything?',wipe_yes:'Yes, clear all',no:'No',restart:'Start over',
+  gh_h:'Sync with GitHub',saved_gh:'Your ratings are saved in this browser and in a private Gist on GitHub.',
+  gh_intro:'Keep your ratings the same on your phone and computer. They are stored in a private Gist on your GitHub account.',
+  gh_how:'Create a token with Gist access only, paste it below and do the same on your other device.',
+  gh_make:'Create a token on GitHub',gh_ph:'Paste your GitHub token',gh_connect:'Connect',gh_now:'Sync now',gh_off:'Disconnect',
+  gh_busy:'Syncing…',gh_ok:d=>`Synced at ${d}.`,gh_bad:'This token does not work. Check that it has Gist access.',
+  gh_fail:'Sync failed. Please try again later.',gh_linked:u=>`Connected to GitHub account ${u}.`,
+  gh_note:'The token stays in this browser only.'
 }};
 const t=(k,...a)=>{const v=TX[lang][k];return typeof v==='function'?v(...a):v};
 const LBL_EN={actie:'action',avontuur:'adventure',animatie:'animation',komedie:'comedy',misdaad:'crime',docu:'documentary',mysterie:'mystery',romantiek:'romance',scifi:'science fiction',oorlog:'war',familie:'family',historisch:'historical',muziek:'music',
@@ -813,6 +831,71 @@ async function flush(){
   saving=false;if(dirty)flush();
 }
 
+/* Synchroniseren met GitHub: oordelen in een privé Gist, zodat telefoon en computer gelijk blijven.
+   Het token staat alleen in localStorage. Wie het laatst iets veranderde (t) wint. */
+const GH_FILE='filmseriewijzer.json',GH_API='https://api.github.com';
+let gh={token:'',gist:'',user:'',status:'',at:0,busy:false},ghTimer=0,ghDirty=false;
+function ghLoad(){try{const g=JSON.parse(localStorage.getItem(LS+'-gh'));if(g&&g.token)Object.assign(gh,{token:g.token,gist:g.gist||'',user:g.user||''})}catch(e){}}
+function ghSave(){try{gh.token?localStorage.setItem(LS+'-gh',JSON.stringify({token:gh.token,gist:gh.gist,user:gh.user})):localStorage.removeItem(LS+'-gh')}catch(e){}}
+async function ghReq(path,opt={}){
+  const r=await fetch(GH_API+path,{...opt,cache:'no-store',headers:{Authorization:'Bearer '+gh.token,Accept:'application/vnd.github+json',
+    'X-GitHub-Api-Version':'2022-11-28',...(opt.body?{'Content-Type':'application/json'}:{})}});
+  if(r.status===401||r.status===403){const e=new Error('auth');e.auth=true;throw e}
+  if(!r.ok){const e=new Error('http '+r.status);e.status=r.status;throw e}
+  return r.json();
+}
+const ghBody=()=>JSON.stringify({files:{[GH_FILE]:{content:JSON.stringify({app:'filmseriewijzer',r:state.r,t:state.t})}}});
+async function ghFind(){
+  for(let page=1;page<=10;page++){const l=await ghReq(`/gists?per_page=100&page=${page}`);
+    const g=l.find(x=>x.files&&x.files[GH_FILE]);if(g)return g.id;if(l.length<100)break}
+  return '';
+}
+async function ghRemote(){
+  if(gh.gist){try{return await ghReq('/gists/'+gh.gist)}catch(e){if(e.status!==404)throw e;gh.gist=''}}
+  gh.gist=await ghFind();return gh.gist?ghReq('/gists/'+gh.gist):null;
+}
+async function ghSync(){
+  if(!gh.token||gh.busy)return;gh.busy=true;ghDirty=false;gh.status='busy';paintGh();
+  try{
+    if(!gh.user)gh.user=(await ghReq('/user')).login||'';
+    const g=await ghRemote();let d=null;
+    if(g){const f=g.files[GH_FILE];let txt=f&&f.content;
+      if(f&&f.truncated&&f.raw_url)txt=await (await fetch(f.raw_url,{cache:'no-store'})).text();
+      try{d=JSON.parse(txt||'null')}catch(e){}}
+    const first=gh.first;gh.first=false;
+    if(first&&d&&d.r&&Object.keys(d.r).length&&Object.keys(state.r).length){
+      state={r:{...state.r,...d.r},t:Date.now()};cur=null;hist=[];saveLocal();pushCloud();
+      await ghReq('/gists/'+gh.gist,{method:'PATCH',body:ghBody()})}
+    else if(d&&d.r&&(d.t||0)>(state.t||0)){state={r:d.r,t:d.t};cur=null;hist=[];saveLocal();pushCloud()}
+    else if(!g)gh.gist=(await ghReq('/gists',{method:'POST',body:JSON.stringify({description:'Film- en Seriewijzer: mijn oordelen',public:false,files:JSON.parse(ghBody()).files})})).id;
+    else if(!d||(d.t||0)<(state.t||0))await ghReq('/gists/'+gh.gist,{method:'PATCH',body:ghBody()});
+    gh.status='ok';gh.at=Date.now();ghSave();
+  }catch(e){gh.status=e.auth?'bad':'fail';if(e.auth){gh.token='';gh.user='';gh.gist='';ghSave()}}
+  gh.busy=false;render();
+  if(ghDirty&&gh.status==='ok')ghPush();
+}
+function ghPush(){if(!gh.token)return;ghDirty=true;clearTimeout(ghTimer);ghTimer=setTimeout(ghSync,1500)}
+function ghMsg(){
+  if(gh.status==='busy')return `<span>${t('gh_busy')}</span>`;
+  if(gh.status==='bad')return `<span class="err">${t('gh_bad')}</span>`;
+  if(gh.status==='fail')return `<span class="err">${t('gh_fail')}</span>`;
+  if(gh.status==='ok')return `<span class="ok">${t('gh_ok',new Date(gh.at).toLocaleTimeString(lang==='en'?'en-GB':'nl-NL',{hour:'2-digit',minute:'2-digit'}))}</span>`;
+  return '';
+}
+function viewGh(){
+  return `<section class="gh panel" aria-labelledby="gh-h"><h3 id="gh-h">${t('gh_h')}</h3>
+  ${gh.token?`<p>${gh.user?esc(t('gh_linked',gh.user)):''} <span id="gh-msg" aria-live="polite">${ghMsg()}</span></p>
+    <div class="acts"><button type="button" class="btn primary" data-act="gh-now">${t('gh_now')}</button>
+      <button type="button" class="btn" data-act="gh-off">${t('gh_off')}</button></div>`
+  :`<p>${t('gh_intro')} ${t('gh_how')}</p>
+    <p><a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=Film-%20en%20Seriewijzer" target="_blank" rel="noopener">${t('gh_make')}</a></p>
+    <div class="acts"><input type="password" id="gh-token" placeholder="${t('gh_ph')}" autocomplete="off" spellcheck="false" aria-label="${t('gh_ph')}">
+      <button type="button" class="btn primary" data-act="gh-on">${t('gh_connect')}</button></div>
+    <p class="meta">${t('gh_note')} <span id="gh-msg" aria-live="polite">${ghMsg()}</span></p>`}
+  </section>`;
+}
+function paintGh(){const e=document.getElementById('gh-msg');if(e)e.innerHTML=ghMsg()}
+
 /* Aanbevelen: smaakprofiel per kenmerk + gelijkenis met wat je goed of slecht vond. */
 function buildModel(){
   const n={},sum={},rated=[];
@@ -923,7 +1006,8 @@ function viewLijst(){
   <div id="hits">${q?hitsHtml(q):''}</div>
   ${groups.length?groups.map(([k,l])=>`<details${k==='k'||k==='t'?' open':''}><summary>${t('name')[k]}<span class="n">${l.length}</span></summary>${l.map(row).join('')}</details>`).join('')
     :`<p class="meta">${t('empty_list')}</p>`}
-  <div class="foot"><span>${sync==='account'?t('saved_acc'):t('saved_loc')}</span>
+  ${sync==='account'?'':viewGh()}
+  <div class="foot"><span>${sync==='account'?t('saved_acc'):gh.token&&gh.status!=='bad'?t('saved_gh'):t('saved_loc')}</span>
     ${Object.keys(state.r).length?(ui.confirm?`<span>${t('wipe_q')}</span><button type="button" class="btn" data-act="reset-yes">${t('wipe_yes')}</button><button type="button" class="btn" data-act="reset-no">${t('no')}</button>`
       :`<button type="button" class="link" data-act="reset">${t('restart')}</button>`):''}</div></div>`;
 }
@@ -943,7 +1027,7 @@ function render(){
 function setRate(id,v,keep){
   if(!keep)hist.push([id,state.r[id]]);
   if(v)state.r[id]=v;else delete state.r[id];
-  state.t=Date.now();if(ui.open===id)ui.open=null;saveLocal();pushCloud();render();
+  state.t=Date.now();if(ui.open===id)ui.open=null;saveLocal();pushCloud();ghPush();render();
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,v=b.dataset.v,id=b.dataset.id;
@@ -956,19 +1040,25 @@ document.addEventListener('click',e=>{
   else if(a==='more'){ui.more+=24;render()}
   else if(a==='reset'){ui.confirm=true;render()}
   else if(a==='reset-no'){ui.confirm=false;render()}
-  else if(a==='reset-yes'){state={r:{},t:Date.now()};hist=[];cur=null;ui.confirm=false;saveLocal();pushCloud();render()}
+  else if(a==='reset-yes'){state={r:{},t:Date.now()};hist=[];cur=null;ui.confirm=false;saveLocal();pushCloud();ghPush();render()}
+  else if(a==='gh-on'){const i=document.getElementById('gh-token'),v=(i&&i.value||'').trim();if(!v)return;
+    gh={token:v,gist:'',user:'',status:'',at:0,busy:false,first:true};ghSync()}
+  else if(a==='gh-now')ghSync();
+  else if(a==='gh-off'){clearTimeout(ghTimer);gh={token:'',gist:'',user:'',status:'',at:0,busy:false};ghSave();render()}
 });
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&gh.token&&Date.now()-gh.at>20000)ghSync()});
 document.addEventListener('change',e=>{const s=e.target.dataset.sel;
   if(s==='rate')setRate(e.target.dataset.id,e.target.value);
   else if(s==='genre'){ui.genre=e.target.value;ui.more=24;render()}});
 document.addEventListener('input',e=>{if(e.target.dataset.sel==='q'){ui.q=e.target.value;const q=ui.q.trim().toLowerCase();
   document.getElementById('hits').innerHTML=q?hitsHtml(q):''}});
 document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&e.target.id==='gh-token'){document.querySelector('[data-act="gh-on"]').click();return}
   if(ui.tab!=='rate'||!cur||e.metaKey||e.ctrlKey||e.altKey||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
   const k={'1':'t','2':'l','3':'w','4':'x',' ':'n'}[e.key];
   if(k&&!(e.key===' '&&e.target.tagName==='BUTTON')){e.preventDefault();setRate(cur,k)}});
 
 document.getElementById('tmdb').hidden=!USE_IMG;
 try{if(!/^nl/i.test(navigator.language||'nl'))lang='en'}catch(e){}
-loadLocal();render();initCloud();
+loadLocal();ghLoad();render();initCloud();ghSync();
 </script>
