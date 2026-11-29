@@ -48,6 +48,7 @@ p{margin:0}
 .seg{display:inline-flex;background:var(--sunk);border-radius:999px;padding:3px;gap:2px}
 .seg button{border:0;background:none;padding:6px 14px;border-radius:999px;font-weight:500;font-size:.9rem;color:var(--muted)}
 .seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgb(0 0 0/.15)}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px}
 .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto}
 .tabs button{border:0;background:none;padding:10px 14px;font-family:var(--display);font-weight:700;font-size:1.02rem;color:var(--muted);
   border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap}
@@ -156,22 +157,26 @@ summary .n{font:500 .8rem var(--body);color:var(--muted);margin-left:6px}
   <header class="top">
     <div class="brand">
       <h1>Film- en Serie<em>wijzer</em></h1>
-      <p>Vertel wat je gezien hebt en wat je ervan vond. De wijzer zoekt wat je hierna moet kijken.</p>
+      <p data-t="intro">Vertel wat je gezien hebt en wat je ervan vond. De wijzer zoekt wat je hierna moet kijken.</p>
     </div>
-    <div class="seg" role="group" aria-label="Wat wil je zien">
-      <button type="button" data-act="flt" data-v="a">Alles</button>
-      <button type="button" data-act="flt" data-v="f">Films</button>
-      <button type="button" data-act="flt" data-v="s">Series</button>
+    <div class="ctrl"><div class="seg" role="group" aria-label="Taal / Language">
+      <button type="button" data-act="lang" data-v="nl" aria-label="Nederlands">NL</button>
+      <button type="button" data-act="lang" data-v="en" aria-label="English">EN</button>
     </div>
+    <div class="seg" role="group" aria-label="Films / Series">
+      <button type="button" data-act="flt" data-v="a" data-t="f_all">Alles</button>
+      <button type="button" data-act="flt" data-v="f" data-t="f_films">Films</button>
+      <button type="button" data-act="flt" data-v="s" data-t="f_series">Series</button>
+    </div></div>
   </header>
   <nav class="tabs" role="tablist">
-    <button type="button" role="tab" data-act="tab" data-v="rate">Beoordelen</button>
-    <button type="button" role="tab" data-act="tab" data-v="tips">Tips voor jou</button>
-    <button type="button" role="tab" data-act="tab" data-v="lijst">Mijn lijst <span class="n" id="n-lijst">0</span></button>
+    <button type="button" role="tab" data-act="tab" data-v="rate" data-t="tab_rate">Beoordelen</button>
+    <button type="button" role="tab" data-act="tab" data-v="tips" data-t="tab_tips">Tips voor jou</button>
+    <button type="button" role="tab" data-act="tab" data-v="lijst"><span data-t="tab_list">Mijn lijst</span> <span class="n" id="n-lijst">0</span></button>
   </nav>
   <main id="view"></main>
-  <p class="foot" id="versie">Versie 1.2 · 29-11-2026 20:22</p>
-  <footer class="foot" id="tmdb" hidden>Posters via The Movie Database. Deze site gebruikt TMDB en de TMDB-API, maar is niet goedgekeurd of gecertificeerd door TMDB.</footer>
+  <p class="foot" id="versie"><span data-t="version">Versie</span> 1.3 · 29-11-2026 21:44</p>
+  <footer class="foot" id="tmdb" data-t="tmdb" hidden>Posters via The Movie Database. Deze site gebruikt TMDB en de TMDB-API, maar is niet goedgekeurd of gecertificeerd door TMDB.</footer>
 </div>
 
 <script>
@@ -445,7 +450,57 @@ const POSTERS={"the-shawshank-redemption-1994":"/9cqNxx0GxF0bflZmeSMuL5tnGzr.jpg
 const USE_IMG=!window.claude;
 const HUE={actie:14,avontuur:38,animatie:188,komedie:48,misdaad:226,docu:150,drama:264,fantasy:286,horror:352,mysterie:246,romantiek:334,scifi:204,thriller:216,oorlog:96,western:26,familie:170,historisch:30,muziek:312};
 const LBL={mindfuck:'mindbender',slowburn:'slow burn',zwartehumor:'zwarte humor',scandi:'Scandinavisch',ai:'AI',scifi:'sciencefiction',docu:'documentaire',karakters:'sterke personages',wereldbouw:'eigen wereld',visueel:'mooi gefilmd',twist:'plottwists',klasse:'arm en rijk',kostuum:'kostuumdrama',dialoog:'scherpe dialogen',humor:'grappig',spanning:'spannend'};
-const lbl=k=>LBL[k]||k;
+/* Taal: Nederlands of Engels */
+let lang='nl';
+const TX={nl:{
+  intro:'Vertel wat je gezien hebt en wat je ervan vond. De wijzer zoekt wat je hierna moet kijken.',
+  f_all:'Alles',f_films:'Films',f_series:'Series',tab_rate:'Beoordelen',tab_tips:'Tips voor jou',tab_list:'Mijn lijst',version:'Versie',
+  tmdb:'Posters via The Movie Database. Deze site gebruikt TMDB en de TMDB-API, maar is niet goedgekeurd of gecertificeerd door TMDB.',
+  film:'Film',serie:'Serie',
+  name:{t:'Geweldig',l:'Leuk',w:'Weet niet goed',x:'Niet mijn ding',k:'Kijklijst',z:'Lijkt me niks',n:'Niet gezien'},
+  sub:{t:'meer hiervan',l:'prima vermaak',w:'twijfel',x:'liever niet'},
+  seenq:'Heb je deze gezien?',ask:'Ja, gezien. Ik vond het…',notseen:'Niet gezien',space:'spatie',undo:'Vorige terugdraaien',
+  later:'Je kunt elk oordeel later aanpassen onder Mijn lijst.',togo:n=>`${n} titels te gaan`,
+  done_h:'Je hebt alles gehad',done_p:'Er zijn geen titels meer om te beoordelen in deze selectie. Bekijk je tips.',to_tips:'Naar tips voor jou',
+  profile:'Jouw smaakprofiel',sharp:n=>`Profiel ${n}% scherp`,p_empty:'Nog leeg. Na een handvol oordelen zie je hier waar je van houdt.',
+  p_count:(n,full)=>`${n} ${n===1?'titel':'titels'} beoordeeld. ${full?'Je profiel is goed gevuld.':'Hoe meer, hoe scherper de tips.'}`,
+  best:'Beste tips op dit moment',all_tips:'Alle tips bekijken',
+  sorted:n=>`Gesorteerd op hoe goed het bij je past, op basis van ${n} oordelen.`,generic:'Bekende aanraders, nog niet op jou afgestemd.',
+  genre:'Genre',all_genres:'Alle genres',note:'Beoordeel eerst minstens 3 titels die je gezien hebt, dan worden dit persoonlijke tips.',to_rate:'Naar beoordelen',
+  because:s=>`Omdat je ${s} goed vond.`,and:' en ',wl:'Op kijklijst',wl_on:'Op kijklijst ✓',seen:'Al gezien',where:'Waar te zien?',
+  more:'Toon meer tips',none:'Geen tips in deze selectie. Kies een ander genre of zet het filter op Alles.',
+  no_rating:'Nog geen oordeel',rate_aria:s=>`Oordeel over ${s}`,search_l:'Zoek een titel om hem direct te beoordelen',search_ph:'Bijvoorbeeld: Dark, Friends, Dune',
+  empty_list:'Je hebt nog niets beoordeeld. Begin bij Beoordelen, of zoek hierboven een titel.',found:'Gevonden',notfound:'Die titel staat niet in de wijzer.',
+  saved_acc:'Je oordelen worden bewaard in je Claude-account.',saved_loc:'Je oordelen worden bewaard in deze browser.',
+  wipe_q:'Alles wissen?',wipe_yes:'Ja, wis alles',no:'Nee',restart:'Opnieuw beginnen'
+},en:{
+  intro:'Tell us what you have seen and what you thought of it. The guide finds what to watch next.',
+  f_all:'All',f_films:'Films',f_series:'Series',tab_rate:'Rate',tab_tips:'Your picks',tab_list:'My list',version:'Version',
+  tmdb:'Posters via The Movie Database. This site uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.',
+  film:'Film',serie:'Series',
+  name:{t:'Loved it',l:'Liked it',w:'Not sure',x:'Not for me',k:'Watchlist',z:'Not interested',n:'Not seen'},
+  sub:{t:'more like this',l:'good fun',w:'mixed feelings',x:'no thanks'},
+  seenq:'Have you seen this?',ask:'Yes, I have. My verdict:',notseen:'Not seen',space:'space',undo:'Undo last',
+  later:'You can change any rating later under My list.',togo:n=>`${n} titles to go`,
+  done_h:'You have been through them all',done_p:'There are no titles left to rate in this selection. Have a look at your picks.',to_tips:'Go to your picks',
+  profile:'Your taste profile',sharp:n=>`Profile ${n}% complete`,p_empty:'Still empty. After a handful of ratings you will see what you like here.',
+  p_count:(n,full)=>`${n} ${n===1?'title':'titles'} rated. ${full?'Your profile is well filled.':'The more you rate, the sharper the picks.'}`,
+  best:'Top picks right now',all_tips:'See all picks',
+  sorted:n=>`Sorted by how well they suit you, based on ${n} ratings.`,generic:'Well-known favourites, not yet tailored to you.',
+  genre:'Genre',all_genres:'All genres',note:'Rate at least 3 titles you have seen first, and these become personal picks.',to_rate:'Start rating',
+  because:s=>`Because you liked ${s}.`,and:' and ',wl:'Add to watchlist',wl_on:'On watchlist ✓',seen:'Seen it',where:'Where to watch?',
+  more:'Show more picks',none:'No picks in this selection. Choose another genre or set the filter to All.',
+  no_rating:'No rating yet',rate_aria:s=>`Rating for ${s}`,search_l:'Search for a title to rate it straight away',search_ph:'For example: Dark, Friends, Dune',
+  empty_list:'You have not rated anything yet. Start under Rate, or search for a title above.',found:'Found',notfound:'That title is not in the guide.',
+  saved_acc:'Your ratings are saved in your Claude account.',saved_loc:'Your ratings are saved in this browser.',
+  wipe_q:'Clear everything?',wipe_yes:'Yes, clear all',no:'No',restart:'Start over'
+}};
+const t=(k,...a)=>{const v=TX[lang][k];return typeof v==='function'?v(...a):v};
+const LBL_EN={actie:'action',avontuur:'adventure',animatie:'animation',komedie:'comedy',misdaad:'crime',docu:'documentary',mysterie:'mystery',romantiek:'romance',scifi:'science fiction',oorlog:'war',familie:'family',historisch:'historical',muziek:'music',
+  gevangenis:'prison',vriendschap:'friendship',ontroerend:'moving',klassieker:'classic',maffia:'mafia',macht:'power',slowburn:'slow burn',dialoog:'sharp dialogue',geweld:'violent',zwartehumor:'dark humour',superhelden:'superheroes',duister:'dark',antiheld:'antihero',spanning:'suspenseful',mindfuck:'mind-bender',visueel:'beautifully shot',slim:'smart',ruimte:'space',tijdreizen:'time travel',episch:'epic',dystopie:'dystopia',ai:'AI',twist:'plot twists',psychologisch:'psychological',feelgood:'feel-good',nostalgie:'nostalgia',wereldbouw:'world-building',magie:'magic',wraak:'revenge',liefde:'love',waargebeurd:'true story',koreaans:'Korean',klasse:'rich and poor',humor:'funny',politiek:'politics',eenzaamheid:'loneliness',rijkdom:'wealth',seriemoordenaar:'serial killer',bovennatuurlijk:'supernatural',sekte:'sect',opgroeien:'coming of age',spionage:'espionage',brits:'British',kerst:'Christmas',tieners:'teens',kostuum:'period drama',nederlands:'Dutch',journalistiek:'journalism',rechtbank:'courtroom',avontuurlijk:'adventurous',roadtrip:'road trip',scandi:'Scandinavian',koken:'cooking',karakters:'strong characters',rauw:'gritty',miniserie:'miniseries',werkvloer:'workplace',middeleeuwen:'medieval',natuur:'nature'};
+const lbl=k=>lang==='en'?(LBL_EN[k]||k):(LBL[k]||k);
+const ttl=c=>lang==='en'?c.title.replace('(originele trilogie)','(original trilogy)').replace('(trilogie)','(trilogy)').replace('(filmreeks)','(film series)'):c.title;
+const blurb=c=>lang==='en'?c.en:c.blurb;
 const slug=s=>s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -456,6 +511,270 @@ const CAT=RAW.trim().split('\n').map(l=>{
   return {id:slug(title)+'-'+year,title,year:+year,type,genres,tags,pop:+pop,blurb,hue:(HUE[genres[0]]+(h%25)-12+360)%360,
     keys:[...genres.map(x=>['g:'+x,1]),...tags.map(x=>['t:'+x,1.2]),['y:'+type,.3],['d:'+Math.floor(year/10),.25]]};
 });
+const EN=`
+A wrongly convicted banker holds on to hope through decades in prison.
+The youngest son of a mafia family becomes its most ruthless leader.
+Hitmen, a boxer and a gangster's wife in shuffled, interlocking stories.
+Batman faces the Joker, who wants to plunge Gotham into chaos.
+Thieves break into dreams to plant an idea.
+A father travels through a wormhole to save humanity.
+A hacker discovers the world is a simulation.
+An insomniac office worker and a soap salesman start an underground fight club.
+A kind-hearted man stumbles through American history.
+A hobbit must destroy a ring before evil wins.
+A betrayed Roman general fights his way back as a gladiator.
+An impossible love aboard the sinking ship.
+A poor family worms its way into a rich family's home.
+A young drummer and a teacher who knows no limits.
+An actress and a jazz pianist chase their dreams in Los Angeles.
+A concierge and his lobby boy get tangled up in an inheritance feud.
+One long chase through a desert after the end of the world.
+A weekend with the in-laws goes very differently than expected.
+A laundromat owner has to save the multiverse, and her family.
+A young heir lands on a desert planet everyone is fighting over.
+The man who built the atomic bomb and had to live with it.
+Barbie leaves her perfect world and discovers the real one.
+A failed comedian slides into madness and violence.
+The rise and fall of a stock fraudster with no brakes.
+A freed slave and a bounty hunter set out to rescue his wife.
+Jewish soldiers and a cinema owner hunt Nazis.
+How Facebook began, and who got betrayed along the way.
+Two detectives track a killer staging the seven deadly sins.
+An FBI trainee asks a cannibal for help.
+A marshal searches for a missing patient on an island full of secrets.
+A woman vanishes and her husband becomes the prime suspect.
+A father takes the law into his own hands when his daughter disappears.
+An eccentric detective unravels the death of a wealthy author.
+Two magicians destroy each other over the perfect trick.
+A linguist learns to communicate with alien visitors.
+A replicant hunter uncovers a secret that could upend everything.
+A programmer tests whether a robot is truly conscious.
+A lonely man falls in love with his operating system.
+A couple have each other erased from their memories.
+A man discovers his whole life is a TV show.
+A teenager travels back to when his parents were young.
+A theme park with real dinosaurs gets out of hand.
+A farm boy joins the rebellion against the Empire.
+A spaceship crew picks up a deadly passenger.
+A writer loses his mind in a snowed-in hotel.
+After grandma dies, a family uncovers a horrifying inheritance.
+A family survives by never making a sound.
+Paranormal investigators help a family in a haunted house.
+A Swedish midsummer festival turns into a nightmare in broad daylight.
+A girl gets lost in a bathhouse for spirits.
+Two teenagers swap bodies in their sleep.
+A teenager becomes Spider-Man and meets versions from other worlds.
+Toys come to life once the bedroom is empty.
+The emotions inside a girl's head lose their way.
+A widower flies his house to South America with a boy scout.
+A boy ends up in the Mexican Land of the Dead.
+An ogre reluctantly rescues a princess.
+A lion cub must claim his place as king.
+Every Marvel hero together against Thanos.
+A band of space misfits saves the galaxy to a seventies soundtrack.
+A loudmouthed mercenary becomes immortal and wants revenge.
+They shouldn't have killed his dog.
+Ethan Hunt races the clock to recover stolen plutonium.
+James Bond's first mission ends at the poker table.
+A veteran pilot trains a new class for an impossible mission.
+One cop against a skyscraper full of hostage-takers.
+Eleven con men rob three casinos at once.
+A master thief and a detective are evenly matched.
+Thirty years in the mafia through the eyes of a hanger-on.
+A mole in the police and a mole in the mob hunt each other.
+London crooks, a diamond and an unintelligible boxer.
+A lazy bowler is mistaken for a millionaire.
+Two best friends want one last party before graduation.
+After a bachelor party in Vegas, the groom is missing.
+A paralysed aristocrat and his carer from the banlieue.
+A shy waitress secretly makes other people happy.
+A man can travel back in time and uses it for love.
+A bookseller falls for a film star.
+Eight love stories in the weeks before Christmas.
+A newly divorced man takes lessons from a ladies' man.
+Elizabeth Bennet and the stiff Mr Darcy.
+A first love in an Italian summer.
+Two childhood friends meet again after twenty years.
+Two strangers talk through one night in Vienna.
+A janitor with a gift for maths and a psychologist who gets through to him.
+A giant on death row turns out to have a miraculous gift.
+A factory owner saves more than a thousand Jews from death.
+After D-Day, a squad searches for one soldier behind the lines.
+Two soldiers must carry a message across no man's land.
+The evacuation of Dunkirk from land, sea and air.
+A Jewish pianist survives the Warsaw ghetto.
+A Jewish singer infiltrates the Germans for the resistance.
+A case of drug money and a hitman who won't give up.
+An oil baron sacrifices everything to his greed.
+A trapper is left for dead and crawls his way back.
+A teenage con man stays one step ahead of the FBI.
+A few outsiders see the financial crisis coming.
+Journalists expose abuse in the church.
+One juror has doubts and holds off eleven others.
+Who is Keyser Söze?
+A man with no short-term memory hunts his wife's killer.
+After fifteen years locked up, a man wants to know why.
+A zombie outbreak on a moving high-speed train.
+A girl escapes into a fairy-tale world under Franco's regime.
+An orphan turns out to be a wizard and goes to Hogwarts.
+Captain Jack Sparrow and a cursed pirate ship.
+Indiana Jones seeks the Ark of the Covenant before the Nazis find it.
+An astronaut is stranded alone on Mars and starts growing potatoes.
+Two astronauts drift loose in space.
+A soldier relives the same battle over and over.
+Stranded aliens live in a slum in Johannesburg.
+In a world without children, there is suddenly one pregnant woman.
+Anyone who fails to find a partner is turned into an animal.
+On an Irish island, a man abruptly ends a friendship.
+Two hitmen lie low in Bruges.
+A mother challenges the police with three billboards.
+A bickering family drives a van to a beauty pageant.
+The final school year of a headstrong girl and her mother.
+A holiday with dad, looked back on years later.
+Four teachers test whether life goes better with a drink.
+A false accusation turns a village against a teacher.
+Julie turns thirty and still doesn't know what she wants.
+Did he fall, or did his wife push him?
+Freddie Mercury and Queen, all the way to Live Aid.
+The Formula 1 rivalry between Hunt and Lauda.
+Ford builds a race car to beat Ferrari.
+A grumpy teacher minds a student left behind over Christmas.
+A woman brought back to life explores the world without shame.
+An exclusive dinner on an island has a deadly finale.
+A ruthless cameraman films accidents and crime at night.
+A quiet stuntman drives the getaway car at night.
+An FBI agent gets caught up in the war on the cartels.
+A young getaway driver drives to the beat of his playlist.
+The Bride works through her kill list.
+An overzealous cop in England's safest village.
+London's politest bear ends up in prison.
+Romantic troubles in Amsterdam around Sinterklaas.
+A chemistry teacher with cancer becomes a drug lord.
+How a well-meaning lawyer became the slippery Saul Goodman.
+Noble families fight for the Iron Throne.
+The Targaryens tear themselves apart in a civil war.
+A mob boss with panic attacks starts seeing a psychiatrist.
+Baltimore from street corner to city hall.
+The eighties: a boy vanishes and a girl with powers appears.
+Four families in a German town, bound together by time.
+Standalone stories about technology going just too far.
+Employees have their work and private memories surgically split.
+The robots in a theme park start to remember things.
+A smuggler escorts an immune girl across a ruined America.
+Survivors look for a safe place after a zombie outbreak.
+The 1986 nuclear disaster and the lies around it.
+Easy Company from Normandy to the Eagle's Nest.
+A media mogul's children fight over his empire.
+Rich guests at a luxury resort, and someone ends up dead.
+Ad men in 1960s New York.
+The life of Queen Elizabeth II.
+Nobility and servants on an English estate.
+A Birmingham gang climbs upward after the First World War.
+Sherlock Holmes in present-day London.
+A police unit hunts corrupt colleagues.
+The murder of a boy shakes a seaside town.
+A Yorkshire policewoman faces the man who broke her family.
+Two detectives and a ritual murder in Louisiana.
+FBI agents interview serial killers to understand them.
+A detective in a small town where everyone knows everyone.
+Decent folk in snowy Minnesota make one wrong choice.
+An accountant launders money for a cartel.
+The hunt for Pablo Escobar.
+Eight robbers occupy the Spanish Mint.
+People in debt play children's games to the death.
+A gentleman thief avenges his father.
+An intelligence officer and an assassin become obsessed with each other.
+A CIA officer doesn't trust a returned war hero.
+Washed-up British spies under an insufferable boss.
+Two KGB spies live as an ordinary American family.
+A hacker with anxiety wants to take down the world's biggest company.
+A fine-dining chef takes over his brother's sandwich shop.
+An American football coach takes charge of an English football club.
+Daily life at a paper company with a hopeless boss.
+A tireless civil servant in a small town's parks department.
+The detectives of a New York police precinct.
+Six friends in New York.
+Ted tells his kids how he met their mother.
+Three very different branches of one family.
+Four New Yorkers and their petty annoyances.
+Five terrible people run a bar.
+A study group at a third-rate community college.
+A rich family loses everything except a backwater town.
+A London woman talks to the camera and to no one else.
+A widower decides to say whatever he thinks from now on.
+Teenagers in Northern Ireland in the nineties.
+A sex therapist's son sets up a clinic at school.
+Two cousins try to make it in the rap scene.
+A hitman discovers his love of acting.
+Vampires share a house on Staten Island.
+Three neighbours make a podcast about a murder in their building.
+A woman ends up in heaven by mistake.
+A drunk genius grandpa drags his grandson through the multiverse.
+A washed-up TV star who happens to be a horse.
+Two sisters end up on opposite sides in a divided city.
+A boy must master four elements to stop a war.
+Humanity lives behind walls in fear of giants.
+A student finds a notebook that lets him kill.
+A bounty hunter protects a small green creature.
+How a thief became a rebel in the Star Wars universe.
+Earth, Mars and the Belt are on the brink of war.
+Here, superheroes are corrupt celebrities.
+A monster hunter, a sorceress and a princess.
+An English pilot washes ashore in Japan in 1600.
+Ragnar Lothbrok raids his way to the throne.
+A Saxon raised by Danes fights for his birthright.
+A nurse from 1945 lands in the Scotland of 1743.
+Gossip and marriages in London high society.
+An orphan girl becomes a chess prodigy.
+Two Irish teenagers who can't be with or without each other.
+Emma and Dexter, every year on the same day.
+One family, across the decades.
+Surgical trainees at a Seattle hospital.
+An insufferable doctor solves medical puzzles.
+A top lawyer hires someone without a law degree.
+A man gets himself locked up to free his brother.
+Plane crash survivors on an island full of mysteries.
+Who killed Laura Palmer?
+Two percent of humanity has vanished without a trace.
+A girls' football team crashes in the wilderness.
+A family is still haunted years later by a ghost house.
+A new priest brings miracles to a remote island.
+Wednesday Addams solves murders at her boarding school.
+A charming bookseller stalks the women he falls for.
+A forensics expert kills murderers in his spare time.
+A profiler and his psychiatrist, Hannibal Lecter.
+A comedian is stalked for years.
+A thirteen-year-old boy is arrested for murder.
+A road rage incident spirals completely out of control.
+Teenagers, addiction and everything parents don't see.
+In Gilead, fertile women are property of the state.
+School-gate mothers in California, and a death at the school party.
+A ranching family defends its land against everyone.
+A vault dweller steps out into the ruined world above.
+Ten thousand people live underground and may not ask why.
+What if the Soviets had reached the moon first?
+A duke inherits an estate with a weed farm underneath.
+Denmark's first female prime minister.
+A body exactly on the border between Sweden and Denmark.
+Agents infiltrate a campsite to get close to an ecstasy kingpin.
+Childhood friends become rivals in Amsterdam's cocaine trade.
+After her husband's death, Carmen takes over the underworld.
+Parents and teachers at a Dutch primary school.
+Parents and their teenagers in a Dutch suburb.
+Nature as you've never seen it, with David Attenborough.
+Behind the scenes of a Formula 1 season.
+Michael Jordan and the Bulls' final championship year.
+A man is freed after a wrongful conviction and becomes a suspect again.
+A grieving therapist starts telling his clients the truth.
+A comedy legend and a young writer who need each other.
+A 1950s housewife becomes a stand-up comedian.
+A gangster seizes power in Gotham's underworld.
+A giant ex-military man solves things his own way.
+An FBI agent picks up the wrong phone.
+A US ambassador in London in the middle of a crisis.
+A congressman schemes his way to the White House.
+`.trim().split('\n');
+CAT.forEach((c,i)=>c.en=EN[i]);
 const BY=Object.fromEntries(CAT.map(c=>[c.id,c]));
 (()=>{const df={};for(const c of CAT)for(const [k] of c.keys)df[k]=(df[k]||0)+1;
   for(const c of CAT){c.fw={};c.norm=0;for(const [k,w] of c.keys){const v=w*Math.log(1+CAT.length/df[k]);c.fw[k]=v;c.norm+=v}}})();
@@ -464,13 +783,13 @@ const BY=Object.fromEntries(CAT.map(c=>[c.id,c]));
 const W={t:2,l:1,w:0,x:-1.5,k:.6,z:-.6};
 const SEEN='tlwx';
 const seen=id=>!!state.r[id]&&SEEN.includes(state.r[id]);
-const NAME={t:'Geweldig',l:'Leuk',w:'Weet niet goed',x:'Niet mijn ding',k:'Kijklijst',z:'Lijkt me niks',n:'Niet gezien'};
 const LS='filmseriewijzer-v1';
 let state={r:{},t:0},ui={tab:'rate',flt:'a',genre:'',more:24,open:null,q:'',confirm:false},cur=null,hist=[],sync='lokaal';
 
 function loadLocal(){try{const s=JSON.parse(localStorage.getItem(LS));if(s&&s.r)state={r:s.r,t:s.t||0};
-  const f=localStorage.getItem(LS+'-flt');if(f)ui.flt=f}catch(e){}}
-function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(state));localStorage.setItem(LS+'-flt',ui.flt)}catch(e){}}
+  const f=localStorage.getItem(LS+'-flt');if(f)ui.flt=f;
+  const l=localStorage.getItem(LS+'-lang');if(l==='nl'||l==='en')lang=l}catch(e){}}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(state));localStorage.setItem(LS+'-flt',ui.flt);localStorage.setItem(LS+'-lang',lang)}catch(e){}}
 
 /* Bewaren in het Claude-account als de pagina als artifact draait; anders alleen in de browser. */
 let cloud=null,saving=false,dirty=false,timer=0;
@@ -528,11 +847,11 @@ function pickNext(m){
 }
 
 /* Weergave */
-const short=t=>t.replace(/\s*\(.*\)$/,'');
-const poster=(c,cls='')=>`<div class="poster ${cls}" style="--h:${c.hue}" aria-hidden="true"><span class="p-type">${c.type==='f'?'Film':'Serie'}</span><span class="p-title">${esc(short(c.title))}</span><span class="p-year">${c.year}</span>${USE_IMG&&POSTERS[c.id]?`<img src="https://image.tmdb.org/t/p/w342${POSTERS[c.id]}" alt="" loading="lazy" onerror="this.remove()">`:''}</div>`;
-const meta=c=>`${c.type==='f'?'Film':'Serie'} · ${c.year} · ${c.genres.map(lbl).join(', ')}`;
-const rbs=(id,now)=>`<div class="rbs">${[['t','Geweldig','meer hiervan'],['l','Leuk','prima vermaak'],['w','Weet niet goed','twijfel'],['x','Niet mijn ding','liever niet']]
-  .map(([k,a,b],i)=>`<button type="button" class="rb ${k}" data-act="rate" data-id="${id}" data-v="${k}" aria-pressed="${now===k}">${a}<small>${b}${now===undefined?` <kbd class="keys">${i+1}</kbd>`:''}</small></button>`).join('')}</div>`;
+const short=s=>s.replace(/\s*\(.*\)$/,'');
+const poster=(c,cls='')=>`<div class="poster ${cls}" style="--h:${c.hue}" aria-hidden="true"><span class="p-type">${c.type==='f'?t('film'):t('serie')}</span><span class="p-title">${esc(short(c.title))}</span><span class="p-year">${c.year}</span>${USE_IMG&&POSTERS[c.id]?`<img src="https://image.tmdb.org/t/p/w342${POSTERS[c.id]}" alt="" loading="lazy" onerror="this.remove()">`:''}</div>`;
+const meta=c=>`${c.type==='f'?t('film'):t('serie')} · ${c.year} · ${c.genres.map(lbl).join(', ')}`;
+const rbs=(id,now)=>`<div class="rbs">${['t','l','w','x']
+  .map((k,i)=>`<button type="button" class="rb ${k}" data-act="rate" data-id="${id}" data-v="${k}" aria-pressed="${now===k}">${t('name')[k]}<small>${t('sub')[k]}${now===undefined?` <kbd class="keys">${i+1}</kbd>`:''}</small></button>`).join('')}</div>`;
 
 function viewRate(m){
   if(!cur||state.r[cur]||!inFlt(BY[cur]))cur=(pickNext(m)||{}).id||null;
@@ -544,74 +863,77 @@ function viewRate(m){
   return `<div class="rate">
   <section class="now">${c?`
     <div class="now-head">${poster(c)}
-      <div class="info"><span class="q">Heb je deze gezien?</span><h2>${esc(c.title)}</h2>
-        <p class="meta">${meta(c)}</p><p>${esc(c.blurb)}</p>
-        <div class="chips">${c.tags.map(t=>`<span class="chip">${esc(lbl(t))}</span>`).join('')}</div></div>
+      <div class="info"><span class="q">${t('seenq')}</span><h2>${esc(ttl(c))}</h2>
+        <p class="meta">${meta(c)}</p><p>${esc(blurb(c))}</p>
+        <div class="chips">${c.tags.map(x=>`<span class="chip">${esc(lbl(x))}</span>`).join('')}</div></div>
     </div>
-    <div class="ask"><span class="ask-label">Ja, gezien. Ik vond het…</span>${rbs(c.id)}
-      <button type="button" class="rb n" data-act="rate" data-id="${c.id}" data-v="n">Niet gezien <kbd class="keys">spatie</kbd></button></div>
-    <div class="under"><span>${hist.length?`<button type="button" class="link" data-act="undo">Vorige terugdraaien</button>`:'Je kunt elk oordeel later aanpassen onder Mijn lijst.'}</span>
-      <span>${CAT.filter(x=>inFlt(x)&&!state.r[x.id]).length} titels te gaan</span></div>`
-   :`<h2>Je hebt alles gehad</h2><p>Er zijn geen titels meer om te beoordelen in deze selectie. Bekijk je tips.</p>
-     <div><button type="button" class="btn primary" data-act="tab" data-v="tips">Naar tips voor jou</button></div>`}
+    <div class="ask"><span class="ask-label">${t('ask')}</span>${rbs(c.id)}
+      <button type="button" class="rb n" data-act="rate" data-id="${c.id}" data-v="n">${t('notseen')} <kbd class="keys">${t('space')}</kbd></button></div>
+    <div class="under"><span>${hist.length?`<button type="button" class="link" data-act="undo">${t('undo')}</button>`:t('later')}</span>
+      <span>${t('togo',CAT.filter(x=>inFlt(x)&&!state.r[x.id]).length)}</span></div>`
+   :`<h2>${t('done_h')}</h2><p>${t('done_p')}</p>
+     <div><button type="button" class="btn primary" data-act="tab" data-v="tips">${t('to_tips')}</button></div>`}
   </section>
   <aside class="side">
-    <div class="panel"><h3>Jouw smaakprofiel</h3>
-      <div class="meter" role="img" aria-label="Profiel ${sharp}% scherp"><i style="width:${sharp}%"></i></div>
-      <p>${m.opinions===0?'Nog leeg. Na een handvol oordelen zie je hier waar je van houdt.':`${m.opinions} ${m.opinions===1?'titel':'titels'} beoordeeld${sharp<100?'. Hoe meer, hoe scherper de tips.':'. Je profiel is goed gevuld.'}`}</p>
+    <div class="panel"><h3>${t('profile')}</h3>
+      <div class="meter" role="img" aria-label="${t('sharp',sharp)}"><i style="width:${sharp}%"></i></div>
+      <p>${m.opinions===0?t('p_empty'):t('p_count',m.opinions,sharp>=100)}</p>
       ${pos.length||neg.length?`<div class="taste">${pos.map(f=>`<span>${esc(lbl(f[0]))}</span><span class="bar" style="width:${Math.round(f[1]/mx*100)}%"></span>`).join('')}
         ${neg.map(f=>`<span>${esc(lbl(f[0]))}</span><span class="bar neg" style="width:${Math.round(-f[1]/mx*100)}%"></span>`).join('')}</div>`:''}
     </div>
-    ${tips.length?`<div class="panel"><h3>Beste tips op dit moment</h3><div class="mini">${tips.map(t=>`<div class="mini-row">${poster(t.c,'sm')}
-      <div><b>${esc(t.c.title)}</b><span>${meta(t.c)}</span></div><span class="pct">${t.pct}%</span></div>`).join('')}</div>
-      <div><button type="button" class="link" data-act="tab" data-v="tips">Alle tips bekijken</button></div></div>`:''}
+    ${tips.length?`<div class="panel"><h3>${t('best')}</h3><div class="mini">${tips.map(x=>`<div class="mini-row">${poster(x.c,'sm')}
+      <div><b>${esc(ttl(x.c))}</b><span>${meta(x.c)}</span></div><span class="pct">${x.pct}%</span></div>`).join('')}</div>
+      <div><button type="button" class="link" data-act="tab" data-v="tips">${t('all_tips')}</button></div></div>`:''}
   </aside></div>`;
 }
 
 function viewTips(m){
   const list=tipsList(m),personal=m.opinions>=3;
-  const genres=[...new Set(CAT.flatMap(c=>c.genres))].sort();
+  const genres=[...new Set(CAT.flatMap(c=>c.genres))].sort((a,b)=>lbl(a).localeCompare(lbl(b)));
   return `<div class="wrap" style="padding:0;gap:16px">
-  <div class="bar-row"><p class="meta">${personal?`Gesorteerd op hoe goed het bij je past, op basis van ${m.opinions} oordelen.`:'Bekende aanraders, nog niet op jou afgestemd.'}</p>
-    <label class="meta">Genre <select id="genre" data-sel="genre"><option value="">Alle genres</option>${genres.map(g=>`<option value="${g}"${ui.genre===g?' selected':''}>${esc(lbl(g))}</option>`).join('')}</select></label></div>
-  ${personal?'':`<p class="note">Beoordeel eerst minstens 3 titels die je gezien hebt, dan worden dit persoonlijke tips. <button type="button" class="link" data-act="tab" data-v="rate">Naar beoordelen</button></p>`}
-  <div class="tips">${list.slice(0,ui.more).map(t=>{const c=t.c,r=state.r[c.id];return `<article class="tip">${poster(c,'sm')}
-    <div class="tip-body"><div class="tip-top"><div><h3>${esc(c.title)}</h3><p class="meta">${meta(c)}</p></div>
-      ${personal?`<div class="pct">${t.pct}%<small>match</small></div>`:''}</div>
-      ${personal&&t.because.length?`<p class="why">Omdat je ${t.because.map(b=>`<b>${esc(short(b.title))}</b>`).join(' en ')} goed vond.</p>`:''}
-      <p class="blurb">${esc(c.blurb)}</p>
-      <div class="chips">${c.tags.slice(0,5).map(x=>`<span class="chip${t.hits.includes(x)?' hit':''}">${esc(lbl(x))}</span>`).join('')}</div></div>
+  <div class="bar-row"><p class="meta">${personal?t('sorted',m.opinions):t('generic')}</p>
+    <label class="meta">${t('genre')} <select id="genre" data-sel="genre"><option value="">${t('all_genres')}</option>${genres.map(g=>`<option value="${g}"${ui.genre===g?' selected':''}>${esc(lbl(g))}</option>`).join('')}</select></label></div>
+  ${personal?'':`<p class="note">${t('note')} <button type="button" class="link" data-act="tab" data-v="rate">${t('to_rate')}</button></p>`}
+  <div class="tips">${list.slice(0,ui.more).map(x=>{const c=x.c,r=state.r[c.id];return `<article class="tip">${poster(c,'sm')}
+    <div class="tip-body"><div class="tip-top"><div><h3>${esc(ttl(c))}</h3><p class="meta">${meta(c)}</p></div>
+      ${personal?`<div class="pct">${x.pct}%<small>match</small></div>`:''}</div>
+      ${personal&&x.because.length?`<p class="why">${t('because',x.because.map(b=>`<b>${esc(short(b.title))}</b>`).join(t('and')))}</p>`:''}
+      <p class="blurb">${esc(blurb(c))}</p>
+      <div class="chips">${c.tags.slice(0,5).map(k=>`<span class="chip${x.hits.includes(k)?' hit':''}">${esc(lbl(k))}</span>`).join('')}</div></div>
     ${ui.open===c.id?rbs(c.id,null):''}
-    <div class="acts"><button type="button" class="btn${r==='k'?' on':''}" data-act="rate" data-id="${c.id}" data-v="${r==='k'?'':'k'}">${r==='k'?'Op kijklijst ✓':'Op kijklijst'}</button>
-      <button type="button" class="btn" data-act="open" data-id="${c.id}">Al gezien</button>
-      <button type="button" class="btn" data-act="rate" data-id="${c.id}" data-v="z">Lijkt me niks</button>
-      <a href="https://www.justwatch.com/nl/zoeken?q=${encodeURIComponent(short(c.title))}" target="_blank" rel="noopener">Waar te zien?</a></div>
+    <div class="acts"><button type="button" class="btn${r==='k'?' on':''}" data-act="rate" data-id="${c.id}" data-v="${r==='k'?'':'k'}">${r==='k'?t('wl_on'):t('wl')}</button>
+      <button type="button" class="btn" data-act="open" data-id="${c.id}">${t('seen')}</button>
+      <button type="button" class="btn" data-act="rate" data-id="${c.id}" data-v="z">${t('name').z}</button>
+      <a href="https://www.justwatch.com/nl/zoeken?q=${encodeURIComponent(short(c.title))}" target="_blank" rel="noopener">${t('where')}</a></div>
   </article>`}).join('')}</div>
-  ${list.length>ui.more?`<div class="center"><button type="button" class="btn" data-act="more">Toon meer tips</button></div>`:''}
-  ${list.length?'':'<p class="meta">Geen tips in deze selectie. Kies een ander genre of zet het filter op Alles.</p>'}</div>`;
+  ${list.length>ui.more?`<div class="center"><button type="button" class="btn" data-act="more">${t('more')}</button></div>`:''}
+  ${list.length?'':`<p class="meta">${t('none')}</p>`}</div>`;
 }
 
 function row(c){const r=state.r[c.id]||'';
-  return `<div class="row"><div><b>${esc(c.title)}</b> <span>${c.type==='f'?'film':'serie'}, ${c.year}</span></div>
-    <select data-sel="rate" data-id="${c.id}" aria-label="Oordeel over ${esc(c.title)}"><option value="">Nog geen oordeel</option>
-    ${'tlwxkzn'.split('').map(k=>`<option value="${k}"${r===k?' selected':''}>${NAME[k]}</option>`).join('')}</select></div>`}
+  return `<div class="row"><div><b>${esc(ttl(c))}</b> <span>${(c.type==='f'?t('film'):t('serie')).toLowerCase()}, ${c.year}</span></div>
+    <select data-sel="rate" data-id="${c.id}" aria-label="${esc(t('rate_aria',ttl(c)))}"><option value="">${t('no_rating')}</option>
+    ${'tlwxkzn'.split('').map(k=>`<option value="${k}"${r===k?' selected':''}>${t('name')[k]}</option>`).join('')}</select></div>`}
 function viewLijst(){
   const q=ui.q.trim().toLowerCase();
   const groups='ktlwxzn'.split('').map(k=>[k,CAT.filter(c=>state.r[c.id]===k)]).filter(g=>g[1].length);
   return `<div class="lijst">
-  <label class="meta" for="zoek">Zoek een titel om hem direct te beoordelen</label>
-  <input type="search" id="zoek" data-sel="q" placeholder="Bijvoorbeeld: Dark, Friends, Dune" value="${esc(ui.q)}" autocomplete="off">
+  <label class="meta" for="zoek">${t('search_l')}</label>
+  <input type="search" id="zoek" data-sel="q" placeholder="${t('search_ph')}" value="${esc(ui.q)}" autocomplete="off">
   <div id="hits">${q?hitsHtml(q):''}</div>
-  ${groups.length?groups.map(([k,l])=>`<details${k==='k'||k==='t'?' open':''}><summary>${NAME[k]}<span class="n">${l.length}</span></summary>${l.map(row).join('')}</details>`).join('')
-    :'<p class="meta">Je hebt nog niets beoordeeld. Begin bij Beoordelen, of zoek hierboven een titel.</p>'}
-  <div class="foot"><span>${sync==='account'?'Je oordelen worden bewaard in je Claude-account.':'Je oordelen worden bewaard in deze browser.'}</span>
-    ${Object.keys(state.r).length?(ui.confirm?`<span>Alles wissen?</span><button type="button" class="btn" data-act="reset-yes">Ja, wis alles</button><button type="button" class="btn" data-act="reset-no">Nee</button>`
-      :`<button type="button" class="link" data-act="reset">Opnieuw beginnen</button>`):''}</div></div>`;
+  ${groups.length?groups.map(([k,l])=>`<details${k==='k'||k==='t'?' open':''}><summary>${t('name')[k]}<span class="n">${l.length}</span></summary>${l.map(row).join('')}</details>`).join('')
+    :`<p class="meta">${t('empty_list')}</p>`}
+  <div class="foot"><span>${sync==='account'?t('saved_acc'):t('saved_loc')}</span>
+    ${Object.keys(state.r).length?(ui.confirm?`<span>${t('wipe_q')}</span><button type="button" class="btn" data-act="reset-yes">${t('wipe_yes')}</button><button type="button" class="btn" data-act="reset-no">${t('no')}</button>`
+      :`<button type="button" class="link" data-act="reset">${t('restart')}</button>`):''}</div></div>`;
 }
-function hitsHtml(q){const h=CAT.filter(c=>c.title.toLowerCase().includes(q)).slice(0,8);
-  return h.length?`<details open><summary>Gevonden<span class="n">${h.length}</span></summary>${h.map(row).join('')}</details>`:'<p class="meta">Die titel staat niet in de wijzer.</p>'}
+function hitsHtml(q){const h=CAT.filter(c=>c.title.toLowerCase().includes(q)||ttl(c).toLowerCase().includes(q)).slice(0,8);
+  return h.length?`<details open><summary>${t('found')}<span class="n">${h.length}</span></summary>${h.map(row).join('')}</details>`:`<p class="meta">${t('notfound')}</p>`}
 
 function render(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+  document.querySelectorAll('[data-act="lang"]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===lang));
   const m=buildModel();
   document.querySelectorAll('[data-act="flt"]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===ui.flt));
   document.querySelectorAll('[data-act="tab"][role="tab"]').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===ui.tab));
@@ -627,6 +949,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,v=b.dataset.v,id=b.dataset.id;
   if(a==='tab'){ui.tab=v;ui.more=24;ui.confirm=false;render();window.scrollTo(0,0)}
   else if(a==='flt'){ui.flt=v;saveLocal();render()}
+  else if(a==='lang'){lang=v;saveLocal();render()}
   else if(a==='rate')setRate(id,v)
   else if(a==='undo'){const h=hist.pop();if(h){cur=h[0];setRate(h[0],h[1],true)}}
   else if(a==='open'){ui.open=ui.open===id?null:id;render()}
@@ -646,5 +969,6 @@ document.addEventListener('keydown',e=>{
   if(k&&!(e.key===' '&&e.target.tagName==='BUTTON')){e.preventDefault();setRate(cur,k)}});
 
 document.getElementById('tmdb').hidden=!USE_IMG;
+try{if(!/^nl/i.test(navigator.language||'nl'))lang='en'}catch(e){}
 loadLocal();render();initCloud();
 </script>
