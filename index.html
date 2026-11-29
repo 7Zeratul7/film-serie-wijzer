@@ -163,9 +163,10 @@ summary .n{font:500 .8rem var(--body);color:var(--muted);margin-left:6px}
       <h1>Film- en Serie<em>wijzer</em></h1>
       <p data-t="intro">Vertel wat je gezien hebt en wat je ervan vond. De wijzer zoekt wat je hierna moet kijken.</p>
     </div>
-    <div class="ctrl"><div class="seg" role="group" aria-label="Taal / Language">
+    <div class="ctrl"><div class="seg" role="group" aria-label="Taal / Language / Idioma">
       <button type="button" data-act="lang" data-v="nl" aria-label="Nederlands">NL</button>
       <button type="button" data-act="lang" data-v="en" aria-label="English">EN</button>
+      <button type="button" data-act="lang" data-v="es" aria-label="Español">ES</button>
     </div>
     <div class="seg" role="group" aria-label="Films / Series">
       <button type="button" data-act="flt" data-v="a" data-t="f_all">Alles</button>
@@ -179,7 +180,7 @@ summary .n{font:500 .8rem var(--body);color:var(--muted);margin-left:6px}
     <button type="button" role="tab" data-act="tab" data-v="lijst"><span data-t="tab_list">Mijn lijst</span> <span class="n" id="n-lijst">0</span></button>
   </nav>
   <main id="view"></main>
-  <p class="foot" id="versie"><span data-t="version">Versie</span> 1.4 · 29-11-2026 22:05</p>
+  <p class="foot" id="versie"><span data-t="version">Versie</span> 1.5 · 29-11-2026 22:25</p>
   <footer class="foot" id="tmdb" data-t="tmdb" hidden>Posters via The Movie Database. Deze site gebruikt TMDB en de TMDB-API, maar is niet goedgekeurd of gecertificeerd door TMDB.</footer>
 </div>
 
@@ -454,7 +455,7 @@ const POSTERS={"the-shawshank-redemption-1994":"/9cqNxx0GxF0bflZmeSMuL5tnGzr.jpg
 const USE_IMG=!window.claude;
 const HUE={actie:14,avontuur:38,animatie:188,komedie:48,misdaad:226,docu:150,drama:264,fantasy:286,horror:352,mysterie:246,romantiek:334,scifi:204,thriller:216,oorlog:96,western:26,familie:170,historisch:30,muziek:312};
 const LBL={mindfuck:'mindbender',slowburn:'slow burn',zwartehumor:'zwarte humor',scandi:'Scandinavisch',ai:'AI',scifi:'sciencefiction',docu:'documentaire',karakters:'sterke personages',wereldbouw:'eigen wereld',visueel:'mooi gefilmd',twist:'plottwists',klasse:'arm en rijk',kostuum:'kostuumdrama',dialoog:'scherpe dialogen',humor:'grappig',spanning:'spannend'};
-/* Taal: Nederlands of Engels */
+/* Taal: Nederlands, Engels of Spaans */
 let lang='nl';
 const TX={nl:{
   intro:'Vertel wat je gezien hebt en wat je ervan vond. De wijzer zoekt wat je hierna moet kijken.',
@@ -512,13 +513,44 @@ const TX={nl:{
   gh_busy:'Syncing…',gh_ok:d=>`Synced at ${d}.`,gh_bad:'This token does not work. Check that it has Gist access.',
   gh_fail:'Sync failed. Please try again later.',gh_linked:u=>`Connected to GitHub account ${u}.`,
   gh_note:'The token stays in this browser only.'
+},es:{
+  intro:'Cuéntanos qué has visto y qué te pareció. La guía busca qué ver después.',
+  f_all:'Todo',f_films:'Películas',f_series:'Series',tab_rate:'Valorar',tab_tips:'Para ti',tab_list:'Mi lista',version:'Versión',
+  tmdb:'Pósteres de The Movie Database. Este sitio usa TMDB y las API de TMDB, pero no está respaldado, certificado ni aprobado por TMDB.',
+  film:'Película',serie:'Serie',
+  name:{t:'Me encantó',l:'Me gustó',w:'No estoy seguro',x:'No es lo mío',k:'Pendientes',z:'No me interesa',n:'No la he visto'},
+  sub:{t:'más como esta',l:'buen entretenimiento',w:'sensaciones encontradas',x:'mejor no'},
+  seenq:'¿Has visto esta?',ask:'Sí, la he visto. Me pareció…',notseen:'No la he visto',space:'espacio',undo:'Deshacer la última',
+  later:'Puedes cambiar cualquier valoración más tarde en Mi lista.',togo:n=>`Quedan ${n} títulos`,
+  done_h:'Ya lo has valorado todo',done_p:'No quedan títulos por valorar en esta selección. Echa un vistazo a tus recomendaciones.',to_tips:'Ver recomendaciones',
+  profile:'Tu perfil de gustos',sharp:n=>`Perfil completo al ${n}%`,p_empty:'Todavía vacío. Tras unas cuantas valoraciones verás aquí lo que te gusta.',
+  p_count:(n,full)=>`${n} ${n===1?'título valorado':'títulos valorados'}. ${full?'Tu perfil está bien completo.':'Cuantas más valores, más precisas serán las recomendaciones.'}`,
+  best:'Mejores recomendaciones ahora',all_tips:'Ver todas las recomendaciones',
+  sorted:n=>`Ordenadas según lo bien que encajan contigo, a partir de ${n} valoraciones.`,generic:'Favoritas conocidas, aún no adaptadas a ti.',
+  genre:'Género',all_genres:'Todos los géneros',note:'Valora primero al menos 3 títulos que hayas visto y estas serán recomendaciones personales.',to_rate:'Empezar a valorar',
+  because:s=>`Porque te gustó ${s}.`,and:' y ',wl:'Añadir a pendientes',wl_on:'En pendientes ✓',seen:'Ya la he visto',where:'¿Dónde verla?',
+  more:'Mostrar más recomendaciones',none:'No hay recomendaciones en esta selección. Elige otro género o pon el filtro en Todo.',
+  no_rating:'Sin valoración',rate_aria:s=>`Valoración de ${s}`,search_l:'Busca un título para valorarlo directamente',search_ph:'Por ejemplo: Dark, Friends, Dune',
+  empty_list:'Aún no has valorado nada. Empieza en Valorar o busca un título arriba.',found:'Encontrados',notfound:'Ese título no está en la guía.',
+  saved_acc:'Tus valoraciones se guardan en tu cuenta de Claude.',saved_loc:'Tus valoraciones se guardan en este navegador.',
+  wipe_q:'¿Borrarlo todo?',wipe_yes:'Sí, borrar todo',no:'No',restart:'Empezar de nuevo',
+  gh_h:'Sincronizar con GitHub',saved_gh:'Tus valoraciones se guardan en este navegador y en un Gist privado de GitHub.',
+  gh_intro:'Mantén tus valoraciones iguales en el móvil y el ordenador. Se guardan en un Gist privado de tu cuenta de GitHub.',
+  gh_how:'Crea un token solo con permisos para Gists, pégalo abajo y haz lo mismo en tu otro dispositivo.',
+  gh_make:'Crear un token en GitHub',gh_ph:'Pega tu token de GitHub',gh_connect:'Conectar',gh_now:'Sincronizar ahora',gh_off:'Desconectar',
+  gh_busy:'Sincronizando…',gh_ok:d=>`Sincronizado a las ${d}.`,gh_bad:'Este token no funciona. Comprueba que tiene permisos para Gists.',
+  gh_fail:'No se pudo sincronizar. Inténtalo de nuevo más tarde.',gh_linked:u=>`Conectado a la cuenta de GitHub ${u}.`,
+  gh_note:'El token solo se queda en este navegador.'
 }};
 const t=(k,...a)=>{const v=TX[lang][k];return typeof v==='function'?v(...a):v};
 const LBL_EN={actie:'action',avontuur:'adventure',animatie:'animation',komedie:'comedy',misdaad:'crime',docu:'documentary',mysterie:'mystery',romantiek:'romance',scifi:'science fiction',oorlog:'war',familie:'family',historisch:'historical',muziek:'music',
   gevangenis:'prison',vriendschap:'friendship',ontroerend:'moving',klassieker:'classic',maffia:'mafia',macht:'power',slowburn:'slow burn',dialoog:'sharp dialogue',geweld:'violent',zwartehumor:'dark humour',superhelden:'superheroes',duister:'dark',antiheld:'antihero',spanning:'suspenseful',mindfuck:'mind-bender',visueel:'beautifully shot',slim:'smart',ruimte:'space',tijdreizen:'time travel',episch:'epic',dystopie:'dystopia',ai:'AI',twist:'plot twists',psychologisch:'psychological',feelgood:'feel-good',nostalgie:'nostalgia',wereldbouw:'world-building',magie:'magic',wraak:'revenge',liefde:'love',waargebeurd:'true story',koreaans:'Korean',klasse:'rich and poor',humor:'funny',politiek:'politics',eenzaamheid:'loneliness',rijkdom:'wealth',seriemoordenaar:'serial killer',bovennatuurlijk:'supernatural',sekte:'sect',opgroeien:'coming of age',spionage:'espionage',brits:'British',kerst:'Christmas',tieners:'teens',kostuum:'period drama',nederlands:'Dutch',journalistiek:'journalism',rechtbank:'courtroom',avontuurlijk:'adventurous',roadtrip:'road trip',scandi:'Scandinavian',koken:'cooking',karakters:'strong characters',rauw:'gritty',miniserie:'miniseries',werkvloer:'workplace',middeleeuwen:'medieval',natuur:'nature'};
-const lbl=k=>lang==='en'?(LBL_EN[k]||k):(LBL[k]||k);
-const ttl=c=>lang==='en'?c.title.replace('(originele trilogie)','(original trilogy)').replace('(trilogie)','(trilogy)').replace('(filmreeks)','(film series)'):c.title;
-const blurb=c=>lang==='en'?c.en:c.blurb;
+const LBL_ES={actie:'acción',avontuur:'aventura',animatie:'animación',komedie:'comedia',misdaad:'crimen',docu:'documental',drama:'drama',fantasy:'fantasía',horror:'terror',mysterie:'misterio',romantiek:'romance',scifi:'ciencia ficción',thriller:'thriller',oorlog:'bélica',western:'western',familie:'familia',historisch:'histórica',muziek:'música',
+  absurd:'absurdo',ai:'IA',anime:'anime',antiheld:'antihéroe',avontuurlijk:'aventurero',bovennatuurlijk:'sobrenatural',brits:'británica',cult:'de culto',cyberpunk:'cyberpunk',detective:'detectives',dialoog:'diálogos afilados',drugs:'drogas',duister:'oscura',dystopie:'distopía',eenzaamheid:'soledad',ensemble:'reparto coral',episch:'épica',feelgood:'optimista',gevangenis:'cárcel',geweld:'violenta',heist:'atracos',humor:'divertida',journalistiek:'periodismo',karakters:'personajes potentes',kerst:'Navidad',klasse:'ricos y pobres',klassieker:'clásico',koken:'cocina',koreaans:'coreana',kostuum:'de época',liefde:'amor',macht:'poder',maffia:'mafia',magie:'magia',middeleeuwen:'medieval',mindfuck:'rompecabezas',miniserie:'miniserie',mockumentary:'falso documental',monsters:'monstruos',natuur:'naturaleza',nederlands:'neerlandesa',nostalgie:'nostalgia',ontroerend:'conmovedora',opgroeien:'hacerse mayor',politiek:'política',psychologisch:'psicológica',rauw:'cruda',rechtbank:'juicios',rijkdom:'riqueza',roadtrip:'road movie',ruimte:'espacio',satire:'sátira',scandi:'escandinava',sekte:'secta',seriemoordenaar:'asesino en serie',sitcom:'sitcom',slim:'inteligente',slowburn:'ritmo pausado',spanning:'tensa',spionage:'espionaje',sport:'deporte',superhelden:'superhéroes',survival:'supervivencia',tech:'tecnología',tieners:'adolescentes',tijdreizen:'viajes en el tiempo',twist:'giros de guion',visueel:'visualmente bella',vriendschap:'amistad',waargebeurd:'historia real',wereldbouw:'mundo propio',werkvloer:'trabajo',wraak:'venganza',zombies:'zombis',zwartehumor:'humor negro'};
+const lbl=k=>lang==='en'?(LBL_EN[k]||k):lang==='es'?(LBL_ES[k]||k):(LBL[k]||k);
+const ttl=c=>lang==='en'?c.title.replace('(originele trilogie)','(original trilogy)').replace('(trilogie)','(trilogy)').replace('(filmreeks)','(film series)')
+  :lang==='es'?c.title.replace('(originele trilogie)','(trilogía original)').replace('(trilogie)','(trilogía)').replace('(filmreeks)','(saga)'):c.title;
+const blurb=c=>lang==='en'?c.en:lang==='es'?c.es:c.blurb;
 const slug=s=>s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -793,6 +825,271 @@ A US ambassador in London in the middle of a crisis.
 A congressman schemes his way to the White House.
 `.trim().split('\n');
 CAT.forEach((c,i)=>c.en=EN[i]);
+/* Spaanse omschrijvingen: één regel per titel, in dezelfde volgorde als RAW en EN */
+const ES=`
+Un banquero condenado injustamente mantiene la esperanza durante décadas en prisión.
+El hijo menor de una familia mafiosa se convierte en su líder más despiadado.
+Sicarios, un boxeador y la mujer de un gánster en historias desordenadas que se entrelazan.
+Batman se enfrenta al Joker, que quiere sumir Gotham en el caos.
+Unos ladrones se cuelan en los sueños para implantar una idea.
+Un padre viaja por un agujero de gusano para salvar a la humanidad.
+Un hacker descubre que el mundo es una simulación.
+Un oficinista con insomnio y un vendedor de jabón montan un club de lucha clandestino.
+Un hombre de buen corazón tropieza con la historia de Estados Unidos.
+Un hobbit debe destruir un anillo antes de que gane el mal.
+Un general romano traicionado vuelve a abrirse camino como gladiador.
+Un amor imposible a bordo del barco que se hunde.
+Una familia pobre se infiltra poco a poco en la casa de una familia rica.
+Un joven batería y un profesor que no conoce límites.
+Una actriz y un pianista de jazz persiguen sus sueños en Los Ángeles.
+Un conserje y su botones se ven envueltos en una disputa por una herencia.
+Una larga persecución por el desierto tras el fin del mundo.
+Un fin de semana con los suegros sale muy distinto de lo esperado.
+La dueña de una lavandería tiene que salvar el multiverso, y a su familia.
+Un joven heredero llega a un planeta desértico que todos se disputan.
+El hombre que creó la bomba atómica y tuvo que vivir con ello.
+Barbie deja su mundo perfecto y descubre el mundo real.
+Un cómico fracasado cae en la locura y la violencia.
+Auge y caída de un estafador bursátil sin frenos.
+Un esclavo liberado y un cazarrecompensas salen a rescatar a su esposa.
+Soldados judíos y la dueña de un cine cazan nazis.
+Cómo empezó Facebook, y a quién traicionaron por el camino.
+Dos detectives persiguen a un asesino que escenifica los siete pecados capitales.
+Una aprendiz del FBI pide ayuda a un caníbal.
+Un alguacil busca a una paciente desaparecida en una isla llena de secretos.
+Una mujer desaparece y su marido se convierte en el principal sospechoso.
+Un padre se toma la justicia por su mano cuando desaparece su hija.
+Un detective excéntrico desentraña la muerte de un rico escritor.
+Dos magos se destruyen mutuamente por el truco perfecto.
+Una lingüista aprende a comunicarse con visitantes extraterrestres.
+Un cazador de replicantes descubre un secreto que podría cambiarlo todo.
+Un programador comprueba si un robot es realmente consciente.
+Un hombre solitario se enamora de su sistema operativo.
+Una pareja se borra mutuamente de la memoria.
+Un hombre descubre que toda su vida es un programa de televisión.
+Un adolescente viaja a la época en que sus padres eran jóvenes.
+Un parque temático con dinosaurios de verdad se descontrola.
+Un granjero se une a la rebelión contra el Imperio.
+La tripulación de una nave recoge a un pasajero mortal.
+Un escritor pierde la cabeza en un hotel aislado por la nieve.
+Tras la muerte de la abuela, una familia descubre una herencia aterradora.
+Una familia sobrevive sin hacer jamás ni un ruido.
+Unos investigadores paranormales ayudan a una familia en una casa encantada.
+Una fiesta de solsticio sueca se convierte en una pesadilla a plena luz del día.
+Una niña se pierde en una casa de baños para espíritus.
+Dos adolescentes intercambian sus cuerpos mientras duermen.
+Un adolescente se convierte en Spider-Man y conoce versiones de otros mundos.
+Los juguetes cobran vida cuando el dormitorio se queda vacío.
+Las emociones dentro de la cabeza de una niña pierden el rumbo.
+Un viudo lleva volando su casa a Sudamérica con un niño explorador.
+Un niño acaba en la Tierra de los Muertos mexicana.
+Un ogro rescata a regañadientes a una princesa.
+Un cachorro de león debe reclamar su lugar como rey.
+Todos los héroes de Marvel juntos contra Thanos.
+Una pandilla de inadaptados espaciales salva la galaxia al ritmo de música de los setenta.
+Un mercenario bocazas se vuelve inmortal y busca venganza.
+No deberían haber matado a su perro.
+Ethan Hunt corre contra el reloj para recuperar plutonio robado.
+La primera misión de James Bond termina en la mesa de póquer.
+Un piloto veterano entrena a una nueva promoción para una misión imposible.
+Un policía contra un rascacielos lleno de secuestradores.
+Once estafadores roban tres casinos a la vez.
+Un ladrón maestro y un detective igual de buenos.
+Treinta años en la mafia vistos por un aspirante.
+Un topo en la policía y un topo en la mafia se buscan mutuamente.
+Delincuentes londinenses, un diamante y un boxeador ininteligible.
+Un jugador de bolos vago es confundido con un millonario.
+Dos mejores amigos quieren una última fiesta antes de graduarse.
+Tras una despedida de soltero en Las Vegas, el novio ha desaparecido.
+Un aristócrata paralítico y su cuidador de la banlieue.
+Una camarera tímida hace felices a los demás en secreto.
+Un hombre puede viajar en el tiempo y lo usa para el amor.
+Un librero se enamora de una estrella de cine.
+Ocho historias de amor en las semanas antes de Navidad.
+Un hombre recién divorciado recibe lecciones de un seductor.
+Elizabeth Bennet y el estirado señor Darcy.
+Un primer amor en un verano italiano.
+Dos amigos de la infancia se reencuentran veinte años después.
+Dos desconocidos hablan durante toda una noche en Viena.
+Un conserje con talento para las matemáticas y un psicólogo que logra llegar a él.
+Un gigante en el corredor de la muerte resulta tener un don milagroso.
+Un empresario salva de la muerte a más de mil judíos.
+Tras el Día D, un pelotón busca a un solo soldado tras las líneas enemigas.
+Dos soldados deben llevar un mensaje a través de la tierra de nadie.
+La evacuación de Dunkerque por tierra, mar y aire.
+Un pianista judío sobrevive al gueto de Varsovia.
+Una cantante judía se infiltra entre los alemanes para la resistencia.
+Un maletín con dinero de la droga y un sicario que no se rinde.
+Un magnate del petróleo lo sacrifica todo a su codicia.
+Un trampero es dado por muerto y se arrastra de vuelta.
+Un joven estafador va siempre un paso por delante del FBI.
+Unos pocos outsiders ven venir la crisis financiera.
+Unos periodistas destapan los abusos en la Iglesia.
+Un miembro del jurado tiene dudas y se enfrenta a los otros once.
+¿Quién es Keyser Söze?
+Un hombre sin memoria a corto plazo busca al asesino de su mujer.
+Tras quince años encerrado, un hombre quiere saber por qué.
+Un brote zombi en un tren de alta velocidad en marcha.
+Una niña huye a un mundo de cuento bajo el régimen de Franco.
+Un huérfano resulta ser mago y va a Hogwarts.
+El capitán Jack Sparrow y un barco pirata maldito.
+Indiana Jones busca el Arca de la Alianza antes que los nazis.
+Un astronauta queda solo en Marte y empieza a cultivar patatas.
+Dos astronautas van a la deriva por el espacio.
+Un soldado revive la misma batalla una y otra vez.
+Unos extraterrestres varados viven en un suburbio de Johannesburgo.
+En un mundo sin niños, de repente hay una mujer embarazada.
+Quien no encuentra pareja es convertido en animal.
+En una isla irlandesa, un hombre pone fin de golpe a una amistad.
+Dos sicarios se esconden en Brujas.
+Una madre desafía a la policía con tres vallas publicitarias.
+Una familia que no para de discutir viaja en furgoneta a un concurso de belleza.
+El último curso de una chica testaruda y su madre.
+Unas vacaciones con papá, recordadas años después.
+Cuatro profesores comprueban si la vida va mejor con una copa.
+Una acusación falsa pone a un pueblo en contra de un maestro.
+Julie cumple treinta y sigue sin saber qué quiere.
+¿Se cayó o lo empujó su mujer?
+Freddie Mercury y Queen, hasta llegar al Live Aid.
+La rivalidad en la Fórmula 1 entre Hunt y Lauda.
+Ford construye un coche de carreras para vencer a Ferrari.
+Un profesor gruñón cuida de un alumno que se queda solo en Navidad.
+Una mujer devuelta a la vida explora el mundo sin vergüenza.
+Una cena exclusiva en una isla tiene un final mortal.
+Un cámara sin escrúpulos graba accidentes y crímenes por la noche.
+Un especialista callado conduce el coche de huida por la noche.
+Una agente del FBI se ve atrapada en la guerra contra los cárteles.
+Un joven conductor de fugas conduce al ritmo de su lista de canciones.
+La Novia va tachando su lista de venganzas.
+Un policía demasiado entusiasta en el pueblo más seguro de Inglaterra.
+El oso más educado de Londres acaba en la cárcel.
+Enredos amorosos en Ámsterdam en torno a Sinterklaas.
+Un profesor de química con cáncer se convierte en narcotraficante.
+Cómo un abogado bienintencionado se convirtió en el escurridizo Saul Goodman.
+Familias nobles luchan por el Trono de Hierro.
+Los Targaryen se destrozan entre sí en una guerra civil.
+Un jefe mafioso con ataques de pánico empieza a ir al psiquiatra.
+Baltimore, de la esquina de la calle al ayuntamiento.
+Los años ochenta: un niño desaparece y aparece una niña con poderes.
+Cuatro familias de un pueblo alemán, unidas por el tiempo.
+Historias independientes sobre una tecnología que va un poco demasiado lejos.
+A unos empleados les separan quirúrgicamente los recuerdos del trabajo y de la vida privada.
+Los robots de un parque temático empiezan a recordar cosas.
+Un contrabandista escolta a una chica inmune a través de unos Estados Unidos en ruinas.
+Unos supervivientes buscan un lugar seguro tras un brote zombi.
+El desastre nuclear de 1986 y las mentiras que lo rodearon.
+La Compañía Easy, de Normandía al Nido del Águila.
+Los hijos de un magnate de los medios se pelean por su imperio.
+Huéspedes ricos en un resort de lujo, y alguien acaba muerto.
+Publicistas en el Nueva York de los años sesenta.
+La vida de la reina Isabel II.
+Nobles y sirvientes en una finca inglesa.
+Una banda de Birmingham asciende tras la Primera Guerra Mundial.
+Sherlock Holmes en el Londres actual.
+Una unidad policial persigue a compañeros corruptos.
+El asesinato de un niño sacude un pueblo costero.
+Una policía de Yorkshire se enfrenta al hombre que destrozó su familia.
+Dos detectives y un asesinato ritual en Luisiana.
+Agentes del FBI entrevistan a asesinos en serie para entenderlos.
+Una detective en un pueblo pequeño donde todos se conocen.
+Gente decente en el nevado Minnesota toma una mala decisión.
+Un asesor financiero blanquea dinero para un cártel.
+La caza de Pablo Escobar.
+Ocho atracadores ocupan la Fábrica Nacional de Moneda y Timbre.
+Personas endeudadas juegan a juegos infantiles a muerte.
+Un ladrón de guante blanco venga a su padre.
+Una agente de inteligencia y una asesina se obsesionan la una con la otra.
+Una agente de la CIA no se fía de un héroe de guerra que ha vuelto.
+Espías británicos fracasados bajo un jefe insoportable.
+Dos espías del KGB viven como una familia estadounidense corriente.
+Un hacker con ansiedad quiere derribar la mayor empresa del mundo.
+Un chef de alta cocina se hace cargo de la tienda de bocadillos de su hermano.
+Un entrenador de fútbol americano se pone al frente de un club de fútbol inglés.
+El día a día en una empresa de papel con un jefe desastroso.
+Una funcionaria incansable en el departamento de parques de un pueblo.
+Los detectives de una comisaría de Nueva York.
+Seis amigos en Nueva York.
+Ted cuenta a sus hijos cómo conoció a su madre.
+Tres ramas muy distintas de una misma familia.
+Cuatro neoyorquinos y sus pequeñas manías.
+Cinco personas horribles llevan un bar.
+Un grupo de estudio en una universidad comunitaria de tercera.
+Una familia rica lo pierde todo excepto un pueblo perdido.
+Una londinense habla a la cámara y a nadie más.
+Un viudo decide decir a partir de ahora todo lo que piensa.
+Adolescentes en Irlanda del Norte en los años noventa.
+El hijo de una sexóloga monta una consulta en el instituto.
+Dos primos intentan triunfar en la escena del rap.
+Un sicario descubre su pasión por la interpretación.
+Unos vampiros comparten casa en Staten Island.
+Tres vecinos hacen un pódcast sobre un asesinato en su edificio.
+Una mujer acaba en el cielo por error.
+Un abuelo genio y borracho arrastra a su nieto por el multiverso.
+Una estrella de la tele venida a menos que resulta ser un caballo.
+Dos hermanas acaban en bandos opuestos en una ciudad dividida.
+Un niño debe dominar los cuatro elementos para detener una guerra.
+La humanidad vive tras unas murallas por miedo a los gigantes.
+Un estudiante encuentra un cuaderno que le permite matar.
+Un cazarrecompensas protege a una pequeña criatura verde.
+Cómo un ladrón se convirtió en rebelde en el universo de Star Wars.
+La Tierra, Marte y el Cinturón están al borde de la guerra.
+Aquí los superhéroes son famosos corruptos.
+Un cazador de monstruos, una hechicera y una princesa.
+Un piloto inglés naufraga en las costas de Japón en 1600.
+Ragnar Lothbrok saquea su camino hasta el trono.
+Un sajón criado por daneses lucha por su herencia.
+Una enfermera de 1945 aparece en la Escocia de 1743.
+Cotilleos y matrimonios en la alta sociedad londinense.
+Una niña huérfana se convierte en un prodigio del ajedrez.
+Dos adolescentes irlandeses que no pueden estar juntos ni separados.
+Emma y Dexter, cada año el mismo día.
+Una familia, a lo largo de las décadas.
+Médicos residentes de cirugía en un hospital de Seattle.
+Un médico insoportable resuelve enigmas médicos.
+Un abogado de élite contrata a alguien sin título de Derecho.
+Un hombre se hace encerrar para liberar a su hermano.
+Supervivientes de un accidente de avión en una isla llena de misterios.
+¿Quién mató a Laura Palmer?
+El dos por ciento de la humanidad ha desaparecido sin dejar rastro.
+Un equipo de fútbol femenino se estrella en plena naturaleza.
+Años después, una casa encantada sigue atormentando a una familia.
+Un nuevo sacerdote trae milagros a una isla remota.
+Miércoles Addams resuelve asesinatos en su internado.
+Un librero encantador acosa a las mujeres de las que se enamora.
+Un experto forense mata a asesinos en su tiempo libre.
+Un perfilador y su psiquiatra, Hannibal Lecter.
+Un cómico es acosado durante años.
+Un chico de trece años es detenido por asesinato.
+Un incidente de tráfico se descontrola por completo.
+Adolescentes, adicciones y todo lo que los padres no ven.
+En Gilead, las mujeres fértiles son propiedad del Estado.
+Madres del colegio en California, y una muerte en la fiesta escolar.
+Una familia de rancheros defiende su tierra contra todos.
+Una habitante de un refugio sale al mundo en ruinas de la superficie.
+Diez mil personas viven bajo tierra y no pueden preguntar por qué.
+¿Y si los soviéticos hubieran llegado primero a la Luna?
+Un duque hereda una finca con una plantación de marihuana debajo.
+La primera mujer primera ministra de Dinamarca.
+Un cadáver justo en la frontera entre Suecia y Dinamarca.
+Agentes se infiltran en un camping para acercarse a un capo del éxtasis.
+Amigos de la infancia se vuelven rivales en el tráfico de cocaína de Ámsterdam.
+Tras la muerte de su marido, Carmen toma el control del hampa.
+Padres y profesores en una escuela primaria neerlandesa.
+Padres y sus hijos adolescentes en un barrio residencial neerlandés.
+La naturaleza como nunca la has visto, con David Attenborough.
+Entre bastidores de una temporada de Fórmula 1.
+Michael Jordan y el último año de campeonato de los Bulls.
+Un hombre queda libre tras una condena injusta y vuelve a ser sospechoso.
+Un terapeuta en duelo empieza a decir la verdad a sus pacientes.
+Una leyenda de la comedia y una joven guionista que se necesitan mutuamente.
+Una ama de casa de los años cincuenta se convierte en cómica de stand-up.
+Un gánster se hace con el poder en los bajos fondos de Gotham.
+Un exmilitar gigantesco resuelve las cosas a su manera.
+Un agente del FBI contesta el teléfono equivocado.
+Una embajadora estadounidense en Londres en plena crisis.
+Un congresista maniobra hasta llegar a la Casa Blanca.
+`.trim().split('\n');
+CAT.forEach((c,i)=>c.es=ES[i]||c.en);
 const BY=Object.fromEntries(CAT.map(c=>[c.id,c]));
 (()=>{const df={};for(const c of CAT)for(const [k] of c.keys)df[k]=(df[k]||0)+1;
   for(const c of CAT){c.fw={};c.norm=0;for(const [k,w] of c.keys){const v=w*Math.log(1+CAT.length/df[k]);c.fw[k]=v;c.norm+=v}}})();
@@ -806,7 +1103,7 @@ let state={r:{},t:0},ui={tab:'rate',flt:'a',genre:'',more:24,open:null,q:'',conf
 
 function loadLocal(){try{const s=JSON.parse(localStorage.getItem(LS));if(s&&s.r)state={r:s.r,t:s.t||0};
   const f=localStorage.getItem(LS+'-flt');if(f)ui.flt=f;
-  const l=localStorage.getItem(LS+'-lang');if(l==='nl'||l==='en')lang=l}catch(e){}}
+  const l=localStorage.getItem(LS+'-lang');if(l==='nl'||l==='en'||l==='es')lang=l}catch(e){}}
 function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(state));localStorage.setItem(LS+'-flt',ui.flt);localStorage.setItem(LS+'-lang',lang)}catch(e){}}
 
 /* Bewaren in het Claude-account als de pagina als artifact draait; anders alleen in de browser. */
@@ -879,7 +1176,7 @@ function ghMsg(){
   if(gh.status==='busy')return `<span>${t('gh_busy')}</span>`;
   if(gh.status==='bad')return `<span class="err">${t('gh_bad')}</span>`;
   if(gh.status==='fail')return `<span class="err">${t('gh_fail')}</span>`;
-  if(gh.status==='ok')return `<span class="ok">${t('gh_ok',new Date(gh.at).toLocaleTimeString(lang==='en'?'en-GB':'nl-NL',{hour:'2-digit',minute:'2-digit'}))}</span>`;
+  if(gh.status==='ok')return `<span class="ok">${t('gh_ok',new Date(gh.at).toLocaleTimeString(lang==='en'?'en-GB':lang==='es'?'es-ES':'nl-NL',{hour:'2-digit',minute:'2-digit'}))}</span>`;
   return '';
 }
 function viewGh(){
@@ -1059,6 +1356,6 @@ document.addEventListener('keydown',e=>{
   if(k&&!(e.key===' '&&e.target.tagName==='BUTTON')){e.preventDefault();setRate(cur,k)}});
 
 document.getElementById('tmdb').hidden=!USE_IMG;
-try{if(!/^nl/i.test(navigator.language||'nl'))lang='en'}catch(e){}
+try{const n=navigator.language||'nl';if(/^es/i.test(n))lang='es';else if(!/^nl/i.test(n))lang='en'}catch(e){}
 loadLocal();ghLoad();render();initCloud();ghSync();
 </script>
