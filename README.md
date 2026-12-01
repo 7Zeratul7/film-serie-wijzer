@@ -11,7 +11,7 @@ Je oordelen worden in de browser bewaard (`localStorage`).
 
 ## Hoe het werkt
 
-- De catalogus (ruim 250 titels) staat bovenaan het script in `index.html`, één regel per titel:
+- De catalogus (ruim 380 titels) staat bovenaan het script in `index.html`, één regel per titel:
   `titel|jaar|f of s|genres|kenmerken|bekendheid 1-3|omschrijving`. Een titel toevoegen is een regel toevoegen.
 - De tips combineren een smaakprofiel per genre en kenmerk met de gelijkenis tussen een titel en wat je
   eerder goed of slecht vond.

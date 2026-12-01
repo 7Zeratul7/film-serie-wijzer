@@ -185,7 +185,7 @@ summary .n{font:500 .8rem var(--body);color:var(--muted);margin-left:6px}
     <button type="button" role="tab" data-act="tab" data-v="nieuw"><span data-t="tab_new">Nieuw toegevoegd</span> <span class="n" id="n-nieuw">0</span></button>
   </nav>
   <main id="view"></main>
-  <p class="foot" id="versie"><span data-t="version">Versie</span> 1.7 · 29-11-2026 22:18</p>
+  <p class="foot" id="versie"><span data-t="version">Versie</span> 1.8 · 01-12-2026 19:45</p>
   <footer class="foot" id="tmdb" data-t="tmdb" hidden>Posters via The Movie Database. Deze site gebruikt TMDB en de TMDB-API, maar is niet goedgekeurd of gecertificeerd door TMDB.</footer>
 </div>
 
@@ -554,6 +554,26 @@ The X-Files|1993|s|scifi,mysterie|bovennatuurlijk,klassieker,detective|2|Twee FB
 Arrested Development|2003|s|komedie|absurd,familie,satire|2|De enige normale zoon houdt zijn verwende, failliete familie bij elkaar.
 Veep|2012|s|komedie|politiek,satire,dialoog|2|Een Amerikaanse vicepresident en haar staf stuntelen door Washington.
 Six Feet Under|2001|s|drama|familie,zwartehumor,ontroerend|1|Een familie runt een uitvaartbedrijf in Los Angeles.
+Godzilla Minus Zero|2026|f|scifi,actie,drama|monsters,episch,visueel,spanning|2|Het directe vervolg op Godzilla Minus One: het naoorlogse Japan krijgt opnieuw met het monster te maken.
+Paper Tiger|2026|f|misdaad,drama|maffia,familie,slowburn,duister|2|Misdaaddrama van James Gray met Adam Driver en Scarlett Johansson, in de schaduw van de maffia.
+The Hunger Games: Sunrise on the Reaping|2026|f|scifi,actie,avontuur|dystopie,survival,spanning,politiek|3|De jonge Haymitch Abernathy moet zien te overleven in de wrede 50e Hongerspelen.
+Gentle Monster|2026|f|drama,thriller|psychologisch,slowburn,duister,muziek|1|Een concertpianiste ontdekt een schokkende waarheid over haar man. Met Léa Seydoux, geregisseerd door de Oostenrijkse Marie Kreutzer.
+Possible Love|2026|f|drama|koreaans,slowburn,liefde,politiek|1|De levens van twee echtparen raken verweven rond een documentaire over een staking. Winnaar van de Zilveren Leeuw in Venetië.
+Making Marie Antoinette|2026|f|docu|kostuum,nostalgie,werkvloer|1|Eleanor Coppola filmde haar dochter Sofia tijdens het maken van Marie Antoinette. Verteld door Diane Lane.
+The Mosquito Bowl|2026|f|oorlog,drama|sport,waargebeurd,vriendschap,ontroerend|2|Vier footballspelers spelen op Guadalcanal nog één laatste wedstrijd voordat ze de strijd in moeten. Van Peter Berg.
+Steps|2026|f|animatie,komedie,muziek,familie|feelgood,humor,muziek|2|Animatiemusical die het verhaal van Assepoester vertelt vanuit de stiefzussen, met de stemmen van Ali Wong en Stephanie Hsu.
+Being Heumann|2026|f|drama,historisch|waargebeurd,politiek,ontroerend|1|Activiste Judith Heumann vecht in de jaren zeventig voor de rechten van mensen met een beperking. Met Ruth Madeley en Mark Ruffalo.
+The Super Mario Galaxy Movie|2026|f|animatie,avontuur,familie,komedie|feelgood,ruimte,humor,visueel|3|In dit vervolg reizen Mario en zijn vrienden de ruimte in.
+Obsession|2026|f|horror,thriller|psychologisch,duister,spanning,liefde|2|Een wens zorgt dat een man boven alles wordt liefgehad, met angstaanjagende gevolgen. Een onverwachte wereldwijde hit.
+Tony|2026|f|drama|koken,waargebeurd,opgroeien|1|De jonge Anthony Bourdain zoekt zijn weg in de keukens van Provincetown. Met Dominic Sessa en Antonio Banderas.
+The Greatest|2026|s|drama,historisch|sport,waargebeurd,opgroeien|2|De jonge Cassius Clay, later Muhammad Ali, vecht zich omhoog naar de wereldtitel bij de zwaargewichten.
+12 12 12|2026|s|thriller,misdaad|heist,spanning,slim|2|Een kraak op een bankkluis in Zürich in drie tijdlijnen: twaalf maanden voorbereiding, twaalf uur kraak, twaalf dagen erna. Met Anthony Mackie en Jamie Dornan.
+Blade Runner 2099|2026|s|scifi,thriller|cyberpunk,dystopie,ai,visueel,miniserie|2|Vijftig jaar na Blade Runner 2049 werkt een Blade Runner samen met een replicant. Met Hunter Schafer en Michelle Yeoh.
+The Altruists|2026|s|drama|waargebeurd,miniserie,tech,rijkdom|2|Sam Bankman-Fried en Caroline Ellison bouwen een cryptorijk op dat spectaculair instort.
+Dig|2026|s|komedie,mysterie|humor,ensemble,avontuurlijk|1|Vier archeologen in Griekenland stuiten op een lang begraven geheim. Met Amy Poehler en Hugh Laurie.
+It Gets Worse|2026|s|komedie|brits,vriendschap,zwartehumor|1|Drie studievrienden dreigen uit hun Londense flat gezet te worden. Bedacht door en met Leo Reich.
+The Gilded Age|2022|s|drama,historisch|kostuum,rijkdom,klasse,macht|2|In het New York van 1882 belandt een jonge vrouw midden in de strijd tussen oud en nieuw geld. Van Julian Fellowes.
+Rivals|2024|s|drama,komedie|brits,macht,liefde,nostalgie|2|Rivaliserende tv-bazen, ambitie en overspel op het Engelse platteland van de jaren tachtig. Met David Tennant.
 `;
 
 /* Posters van The Movie Database (TMDB), opgehaald per titel. Buiten claude.ai geladen; valt terug op de getekende poster. */
@@ -561,7 +581,7 @@ const POSTERS={"the-shawshank-redemption-1994":"/9cqNxx0GxF0bflZmeSMuL5tnGzr.jpg
 /* Toevoegdatum per titel: titel-id (zoals in POSTERS: slug van de titel + '-' + jaar) → datum JJJJ-MM-DD (Nederlandse tijd).
    Een titel met een datum van minder dan NEW_DAYS dagen geleden krijgt het label "Nieuw" en staat onder Nieuw toegevoegd.
    Titels zonder datum (de oorspronkelijke catalogus) zijn nooit nieuw. Voeg bij elke nieuwe titel hier een regel toe. */
-const ADDED={"rocketman-2019":"2026-11-29","a-star-is-born-2018":"2026-11-29","elvis-2022":"2026-11-29","walk-the-line-2005":"2026-11-29","amadeus-1984":"2026-11-29","sing-street-2016":"2026-11-29","school-of-rock-2003":"2026-11-29","mamma-mia-2008":"2026-11-29","the-greatest-showman-2017":"2026-11-29","a-complete-unknown-2024":"2026-11-29","wicked-2024":"2026-11-29","free-solo-2018":"2026-11-29","my-octopus-teacher-2020":"2026-11-29","senna-2010":"2026-11-29","amy-2015":"2026-11-29","searching-for-sugar-man-2012":"2026-11-29","unforgiven-1992":"2026-11-29","true-grit-2010":"2026-11-29","the-good-the-bad-and-the-ugly-1966":"2026-11-29","once-upon-a-time-in-the-west-1968":"2026-11-29","the-power-of-the-dog-2021":"2026-11-29","hell-or-high-water-2016":"2026-11-29","killers-of-the-flower-moon-2023":"2026-11-29","wonka-2023":"2026-11-29","the-wild-robot-2024":"2026-11-29","how-to-train-your-dragon-2010":"2026-11-29","ratatouille-2007":"2026-11-29","wall-e-2008":"2026-11-29","finding-nemo-2003":"2026-11-29","zootopia-2016":"2026-11-29","inside-out-2-2024":"2026-11-29","matilda-1996":"2026-11-29","home-alone-1990":"2026-11-29","kruimeltje-1999":"2026-11-29","flow-2024":"2026-11-29","im-westen-nichts-neues-2022":"2026-11-29","hacksaw-ridge-2016":"2026-11-29","full-metal-jacket-1987":"2026-11-29","apocalypse-now-1979":"2026-11-29","soldaat-van-oranje-1977":"2026-11-29","the-zone-of-interest-2023":"2026-11-29","fury-2014":"2026-11-29","das-boot-1981":"2026-11-29","bankier-van-het-verzet-2018":"2026-11-29","la-vita-e-bella-1997":"2026-11-29","dune-part-two-2024":"2026-11-29","conclave-2024":"2026-11-29","anora-2024":"2026-11-29","the-substance-2024":"2026-11-29","sinners-2025":"2026-11-29","one-battle-after-another-2025":"2026-11-29","gladiator-ii-2024":"2026-11-29","the-brutalist-2024":"2026-11-29","civil-war-2024":"2026-11-29","challengers-2024":"2026-11-29","f1-2025":"2026-11-29","weapons-2025":"2026-11-29","turks-fruit-1973":"2026-11-29","la-haine-1995":"2026-11-29","das-leben-der-anderen-2006":"2026-11-29","cinema-paradiso-1988":"2026-11-29","the-pitt-2025":"2026-11-29","the-studio-2025":"2026-11-29","dept-q-2025":"2026-11-29","pluribus-2025":"2026-11-29","mobland-2025":"2026-11-29","black-doves-2024":"2026-11-29","ripley-2024":"2026-11-29","the-simpsons-1989":"2026-11-29","rome-2005":"2026-11-29","deadwood-2004":"2026-11-29","1883-2021":"2026-11-29","godless-2017":"2026-11-29","the-pacific-2010":"2026-11-29","masters-of-the-air-2024":"2026-11-29","our-planet-2019":"2026-11-29","blue-planet-ii-2017":"2026-11-29","the-jinx-2015":"2026-11-29","tiger-king-2020":"2026-11-29","beckham-2023":"2026-11-29","welcome-to-wrexham-2022":"2026-11-29","daisy-jones-the-six-2023":"2026-11-29","glee-2009":"2026-11-29","bluey-2018":"2026-11-29","gravity-falls-2012":"2026-11-29","anne-with-an-e-2017":"2026-11-29","heartstopper-2022":"2026-11-29","baantjer-1995":"2026-11-29","flikken-maastricht-2007":"2026-11-29","toon-2016":"2026-11-29","babylon-berlin-2017":"2026-11-29","gomorra-2014":"2026-11-29","dix-pour-cent-2015":"2026-11-29","the-office-uk-2001":"2026-11-29","unorthodox-2020":"2026-11-29","kingdom-2019":"2026-11-29","fauda-2015":"2026-11-29","the-x-files-1993":"2026-11-29","arrested-development-2003":"2026-11-29","veep-2012":"2026-11-29","six-feet-under-2001":"2026-11-29"};
+const ADDED={"godzilla-minus-zero-2026":"2026-12-01","paper-tiger-2026":"2026-12-01","the-hunger-games-sunrise-on-the-reaping-2026":"2026-12-01","gentle-monster-2026":"2026-12-01","possible-love-2026":"2026-12-01","making-marie-antoinette-2026":"2026-12-01","the-mosquito-bowl-2026":"2026-12-01","steps-2026":"2026-12-01","being-heumann-2026":"2026-12-01","the-super-mario-galaxy-movie-2026":"2026-12-01","obsession-2026":"2026-12-01","tony-2026":"2026-12-01","the-greatest-2026":"2026-12-01","12-12-12-2026":"2026-12-01","blade-runner-2099-2026":"2026-12-01","the-altruists-2026":"2026-12-01","dig-2026":"2026-12-01","it-gets-worse-2026":"2026-12-01","the-gilded-age-2022":"2026-12-01","rivals-2024":"2026-12-01","rocketman-2019":"2026-11-29","a-star-is-born-2018":"2026-11-29","elvis-2022":"2026-11-29","walk-the-line-2005":"2026-11-29","amadeus-1984":"2026-11-29","sing-street-2016":"2026-11-29","school-of-rock-2003":"2026-11-29","mamma-mia-2008":"2026-11-29","the-greatest-showman-2017":"2026-11-29","a-complete-unknown-2024":"2026-11-29","wicked-2024":"2026-11-29","free-solo-2018":"2026-11-29","my-octopus-teacher-2020":"2026-11-29","senna-2010":"2026-11-29","amy-2015":"2026-11-29","searching-for-sugar-man-2012":"2026-11-29","unforgiven-1992":"2026-11-29","true-grit-2010":"2026-11-29","the-good-the-bad-and-the-ugly-1966":"2026-11-29","once-upon-a-time-in-the-west-1968":"2026-11-29","the-power-of-the-dog-2021":"2026-11-29","hell-or-high-water-2016":"2026-11-29","killers-of-the-flower-moon-2023":"2026-11-29","wonka-2023":"2026-11-29","the-wild-robot-2024":"2026-11-29","how-to-train-your-dragon-2010":"2026-11-29","ratatouille-2007":"2026-11-29","wall-e-2008":"2026-11-29","finding-nemo-2003":"2026-11-29","zootopia-2016":"2026-11-29","inside-out-2-2024":"2026-11-29","matilda-1996":"2026-11-29","home-alone-1990":"2026-11-29","kruimeltje-1999":"2026-11-29","flow-2024":"2026-11-29","im-westen-nichts-neues-2022":"2026-11-29","hacksaw-ridge-2016":"2026-11-29","full-metal-jacket-1987":"2026-11-29","apocalypse-now-1979":"2026-11-29","soldaat-van-oranje-1977":"2026-11-29","the-zone-of-interest-2023":"2026-11-29","fury-2014":"2026-11-29","das-boot-1981":"2026-11-29","bankier-van-het-verzet-2018":"2026-11-29","la-vita-e-bella-1997":"2026-11-29","dune-part-two-2024":"2026-11-29","conclave-2024":"2026-11-29","anora-2024":"2026-11-29","the-substance-2024":"2026-11-29","sinners-2025":"2026-11-29","one-battle-after-another-2025":"2026-11-29","gladiator-ii-2024":"2026-11-29","the-brutalist-2024":"2026-11-29","civil-war-2024":"2026-11-29","challengers-2024":"2026-11-29","f1-2025":"2026-11-29","weapons-2025":"2026-11-29","turks-fruit-1973":"2026-11-29","la-haine-1995":"2026-11-29","das-leben-der-anderen-2006":"2026-11-29","cinema-paradiso-1988":"2026-11-29","the-pitt-2025":"2026-11-29","the-studio-2025":"2026-11-29","dept-q-2025":"2026-11-29","pluribus-2025":"2026-11-29","mobland-2025":"2026-11-29","black-doves-2024":"2026-11-29","ripley-2024":"2026-11-29","the-simpsons-1989":"2026-11-29","rome-2005":"2026-11-29","deadwood-2004":"2026-11-29","1883-2021":"2026-11-29","godless-2017":"2026-11-29","the-pacific-2010":"2026-11-29","masters-of-the-air-2024":"2026-11-29","our-planet-2019":"2026-11-29","blue-planet-ii-2017":"2026-11-29","the-jinx-2015":"2026-11-29","tiger-king-2020":"2026-11-29","beckham-2023":"2026-11-29","welcome-to-wrexham-2022":"2026-11-29","daisy-jones-the-six-2023":"2026-11-29","glee-2009":"2026-11-29","bluey-2018":"2026-11-29","gravity-falls-2012":"2026-11-29","anne-with-an-e-2017":"2026-11-29","heartstopper-2022":"2026-11-29","baantjer-1995":"2026-11-29","flikken-maastricht-2007":"2026-11-29","toon-2016":"2026-11-29","babylon-berlin-2017":"2026-11-29","gomorra-2014":"2026-11-29","dix-pour-cent-2015":"2026-11-29","the-office-uk-2001":"2026-11-29","unorthodox-2020":"2026-11-29","kingdom-2019":"2026-11-29","fauda-2015":"2026-11-29","the-x-files-1993":"2026-11-29","arrested-development-2003":"2026-11-29","veep-2012":"2026-11-29","six-feet-under-2001":"2026-11-29"};
 const NEW_DAYS=7;
 const USE_IMG=!window.claude;
 const HUE={actie:14,avontuur:38,animatie:188,komedie:48,misdaad:226,docu:150,drama:264,fantasy:286,horror:352,mysterie:246,romantiek:334,scifi:204,thriller:216,oorlog:96,western:26,familie:170,historisch:30,muziek:312};
@@ -1047,6 +1067,26 @@ Two FBI agents investigate alien and unexplained cases.
 The only sane son holds his spoiled, bankrupt family together.
 An American vice president and her staff blunder through Washington.
 A family runs a funeral home in Los Angeles.
+The direct sequel to Godzilla Minus One: post-war Japan has to face the monster once again.
+Crime drama from James Gray with Adam Driver and Scarlett Johansson, in the shadow of the mob.
+A young Haymitch Abernathy fights to survive the brutal 50th Hunger Games.
+A concert pianist learns a shocking truth about her husband. Starring Léa Seydoux, directed by Austria's Marie Kreutzer.
+The lives of two married couples intertwine around a documentary about a strike. Silver Lion winner in Venice.
+Eleanor Coppola's footage of her daughter Sofia making Marie Antoinette, narrated by Diane Lane.
+Four college football players play one last game on Guadalcanal before heading into battle. From Peter Berg.
+Animated musical that retells Cinderella from the stepsisters' side, voiced by Ali Wong and Stephanie Hsu.
+Activist Judith Heumann fights for disability rights in the 1970s. With Ruth Madeley and Mark Ruffalo.
+In this sequel, Mario and his friends head into outer space.
+A wish makes a man loved above all else, with terrifying results. A surprise worldwide hit.
+A young Anthony Bourdain finds his way in the kitchens of Provincetown. With Dominic Sessa and Antonio Banderas.
+A young Cassius Clay, later Muhammad Ali, fights his way toward the heavyweight title.
+A Zurich bank-vault heist across three timelines: 12 months of planning, 12 hours of the job, 12 days after. With Anthony Mackie and Jamie Dornan.
+Fifty years after Blade Runner 2049, a Blade Runner teams up with a replicant. With Hunter Schafer and Michelle Yeoh.
+Sam Bankman-Fried and Caroline Ellison build a crypto empire that collapses spectacularly.
+Four archaeologists in Greece uncover a long-buried secret. With Amy Poehler and Hugh Laurie.
+Three college friends face eviction from their London flat. Created by and starring Leo Reich.
+In 1882 New York, a young woman lands in the middle of the war between old and new money. From Julian Fellowes.
+Rival TV bosses, ambition and affairs in the English countryside of the 1980s. With David Tennant.
 `.trim().split('\n');
 CAT.forEach((c,i)=>{c.en=EN[i];c.added=ADDED[c.id]||''});
 /* Spaanse omschrijvingen: één regel per titel, in dezelfde volgorde als RAW en EN */
@@ -1413,6 +1453,26 @@ Dos agentes del FBI investigan casos extraterrestres e inexplicables.
 El único hijo sensato mantiene unida a su familia mimada y arruinada.
 Una vicepresidenta estadounidense y su equipo meten la pata en Washington.
 Una familia regenta una funeraria en Los Ángeles.
+La secuela directa de Godzilla Minus One: el Japón de posguerra vuelve a enfrentarse al monstruo.
+Drama criminal de James Gray con Adam Driver y Scarlett Johansson, a la sombra de la mafia.
+Un joven Haymitch Abernathy lucha por sobrevivir a los crueles 50.º Juegos del Hambre.
+Una pianista de concierto descubre una verdad estremecedora sobre su marido. Con Léa Seydoux y dirigida por la austriaca Marie Kreutzer.
+Las vidas de dos matrimonios se entrelazan en torno a un documental sobre una huelga. León de Plata en Venecia.
+Las imágenes de Eleanor Coppola de su hija Sofia rodando Marie Antoinette, narradas por Diane Lane.
+Cuatro jugadores de fútbol americano juegan un último partido en Guadalcanal antes de entrar en combate. De Peter Berg.
+Musical animado que cuenta Cenicienta desde el punto de vista de las hermanastras, con las voces de Ali Wong y Stephanie Hsu.
+La activista Judith Heumann lucha por los derechos de las personas con discapacidad en los años setenta. Con Ruth Madeley y Mark Ruffalo.
+En esta secuela, Mario y sus amigos viajan al espacio.
+Un deseo hace que un hombre sea amado por encima de todo, con consecuencias aterradoras. Un éxito mundial inesperado.
+Un joven Anthony Bourdain se abre camino en las cocinas de Provincetown. Con Dominic Sessa y Antonio Banderas.
+El joven Cassius Clay, más tarde Muhammad Ali, se abre paso hacia el título de los pesos pesados.
+El atraco a una cámara acorazada en Zúrich en tres líneas temporales: 12 meses de preparación, 12 horas de golpe y 12 días después. Con Anthony Mackie y Jamie Dornan.
+Cincuenta años después de Blade Runner 2049, una Blade Runner hace equipo con una replicante. Con Hunter Schafer y Michelle Yeoh.
+Sam Bankman-Fried y Caroline Ellison levantan un imperio cripto que se derrumba de forma espectacular.
+Cuatro arqueólogas en Grecia desentierran un secreto enterrado durante siglos. Con Amy Poehler y Hugh Laurie.
+Tres amigos de la universidad están a punto de ser desahuciados de su piso en Londres. Creada y protagonizada por Leo Reich.
+En el Nueva York de 1882, una joven acaba en plena guerra entre el dinero viejo y el nuevo. De Julian Fellowes.
+Jefes de televisión rivales, ambición e infidelidades en la campiña inglesa de los años ochenta. Con David Tennant.
 `.trim().split('\n');
 CAT.forEach((c,i)=>c.es=ES[i]||c.en);
 const BY=Object.fromEntries(CAT.map(c=>[c.id,c]));
