@@ -158,6 +158,20 @@ summary .n{font:500 .8rem var(--body);color:var(--muted);margin-left:6px}
 .gh .acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .gh input{background:var(--surface);border:1.5px solid var(--line);border-radius:9px;padding:7px 10px;flex:1 1 220px;min-width:0}
 .gh .ok{color:var(--good)} .gh .err{color:var(--bad)}
+.stats{display:flex;flex-direction:column;gap:22px;max-width:900px}
+.st-head{display:flex;flex-direction:column;gap:6px}.st-head h2{font-size:clamp(1.4rem,4vw,1.9rem);font-weight:800}
+.st-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px}
+.st-tile{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:2px}
+.st-tile b{font-family:var(--display);font-size:1.6rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.st-tile span{font-weight:600;font-size:.9rem}.st-tile small{color:var(--muted);font-size:.78rem;line-height:1.3}
+.st-chart{overflow-x:auto}.st-chart svg{max-width:100%;height:auto;display:block}
+.st-grid{stroke:var(--line);stroke-width:1}.st-ax{fill:var(--muted);font-size:10px;font-family:var(--body)}
+.st-bar{fill:var(--accent)}.st-bar.part{fill:var(--accent-soft)}
+.st-scroll{overflow-x:auto}.st-tab{border-collapse:collapse;font-size:.9rem;font-variant-numeric:tabular-nums;min-width:100%}
+.st-tab th,.st-tab td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.st-tab td.ok{background:var(--good-soft);color:var(--good);font-weight:600}.st-tab td.bad{color:var(--bad);font-weight:600}
+.st-list td:first-child{white-space:normal;min-width:160px}
+.feedback{font-size:.85rem;color:var(--muted)}.feedback b{color:var(--ink);font-weight:600}
 .foot{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;color:var(--muted);font-size:.85rem}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -186,7 +200,8 @@ summary .n{font:500 .8rem var(--body);color:var(--muted);margin-left:6px}
     <button type="button" role="tab" data-act="tab" data-v="nieuw"><span data-t="tab_new">Nieuw toegevoegd</span> <span class="n" id="n-nieuw">0</span></button>
   </nav>
   <main id="view"></main>
-  <p class="foot" id="versie"><span data-t="version">Versie</span> 2.4 · 20-12-2026 17:40</p>
+  <p class="foot"><button type="button" class="link" data-act="tab" data-v="stats" data-t="stats_link">Statistieken (beheer)</button></p>
+  <p class="foot" id="versie"><span data-t="version">Versie</span> 2.5 · 21-12-2026 00:24</p>
   <footer class="foot" id="tmdb" data-t="tmdb" hidden>Posters via The Movie Database. Deze site gebruikt TMDB en de TMDB-API, maar is niet goedgekeurd of gecertificeerd door TMDB.</footer>
 </div>
 
@@ -702,6 +717,16 @@ const TX={nl:{
   gh_busy:'Bezig met synchroniseren…',gh_ok:d=>`Gesynchroniseerd om ${d}.`,gh_bad:'Dit token werkt niet. Controleer of het de rechten voor Gists heeft.',
   gh_fail:'Synchroniseren lukte niet. Probeer het later opnieuw.',gh_linked:u=>`Gekoppeld aan GitHub-account ${u}.`,
   gh_note:'Het token blijft alleen in deze browser.',
+  stats_link:'Statistieken (beheer)',st_h:'Hoe goed voorspelt de wijzer?',st_intro:'Bij elk oordeel noteert de wijzer eerst wat hij dacht dat je zou geven. Hier zie je hoe vaak dat klopte en of hij beter wordt. Deze cijfers gaan over de oordelen op dit apparaat of account.',
+  st_live:'Voorspellingen tot nu toe',st_n:'voorspellingen',st_exact:'precies goed',st_exact_h:'zelfde oordeel als jij',st_near:'bijna goed',st_near_h:'hooguit één stap ernaast',st_mae:'gemiddelde afwijking',st_mae_h:'punten op een schaal van 100',
+  st_prec:'trefzekerheid tips',st_prec_h:n=>`deel van de ${n} titels die hij zou aanraden dat je goed of leuk vond`,st_recall:'gevonden favorieten',st_recall_h:n=>`deel van de ${n} titels die je goed of leuk vond dat hij had zien aankomen`,
+  st_calib:(a,b)=>`Zonder zelfcorrectie zat hij er gemiddeld ${a} punten naast, met zelfcorrectie ${b}.`,
+  st_trend:'Wordt hij beter?',st_trend_note:'Elke balk is een blok van 10 oordelen, met het percentage dat precies goed voorspeld was. Een lichte balk is een blok dat nog niet vol is.',st_block:(a,b)=>`Oordeel ${a} t/m ${b}`,
+  st_none:'Nog geen voorspellingen. Beoordeel een paar titels die je gezien hebt.',st_matrix:'Voorspeld tegenover werkelijk',st_matrix_h:'Rijen zijn wat de wijzer voorspelde, kolommen wat jij gaf. De gemarkeerde vakjes zijn precies goed.',
+  st_pred:'Voorspeld',st_act:'Jij',st_recent:'Laatste voorspellingen',st_title:'Titel',st_diff:'Verschil',
+  st_bt:'Terugtest op al je oordelen',st_bt_h:'Wat het huidige model zou voorspellen voor elke titel die je al beoordeeld hebt, telkens zonder die titel mee te tellen. Handig om een aanpassing aan het model meteen te testen.',st_n_bt:'titels getest',
+  st_export:'Gegevens exporteren',st_export_h:'Kopieer alle voorspellingen als JSON, om ze elders te analyseren.',st_copy:'Kopieer als JSON',st_copied:'Gekopieerd.',st_copy_fail:'Kopiëren lukte niet. De gegevens staan nu in het tekstvak.',st_back:'Terug naar beoordelen',
+  st_feedback:(p,a)=>`Voorspeld: ${p}. Jij gaf: ${a}.`,
   tab_new:'Nieuw toegevoegd',new_badge:'Nieuw',added_on:d=>`Toegevoegd op ${d}`,
   new_intro:n=>`${n} ${n===1?'titel':'titels'} die de afgelopen week aan de wijzer ${n===1?'is':'zijn'} toegevoegd, nieuwste eerst.`,
   new_none:'Er zijn de afgelopen week geen nieuwe titels toegevoegd. Elke dinsdag komen er nieuwe bij.',
@@ -734,6 +759,16 @@ const TX={nl:{
   gh_busy:'Syncing…',gh_ok:d=>`Synced at ${d}.`,gh_bad:'This token does not work. Check that it has Gist access.',
   gh_fail:'Sync failed. Please try again later.',gh_linked:u=>`Connected to GitHub account ${u}.`,
   gh_note:'The token stays in this browser only.',
+  stats_link:'Statistics (admin)',st_h:'How well does the guide predict?',st_intro:'Before every rating, the guide notes what it expected you to give. Here you can see how often it was right and whether it is improving. These figures cover the ratings on this device or account.',
+  st_live:'Predictions so far',st_n:'predictions',st_exact:'exactly right',st_exact_h:'same rating as yours',st_near:'nearly right',st_near_h:'at most one step off',st_mae:'average error',st_mae_h:'points on a 100-point scale',
+  st_prec:'tip accuracy',st_prec_h:n=>`share of ${n} titles it would recommend that you loved or liked`,st_recall:'favourites found',st_recall_h:n=>`share of ${n} titles you loved or liked that it predicted`,
+  st_calib:(a,b)=>`Without self-correction it was off by ${a} points on average, with self-correction ${b}.`,
+  st_trend:'Is it improving?',st_trend_note:'Each bar is a block of 10 ratings, showing the share predicted exactly right. A light bar is a block that is not full yet.',st_block:(a,b)=>`Ratings ${a} to ${b}`,
+  st_none:'No predictions yet. Rate a few titles you have seen.',st_matrix:'Predicted versus actual',st_matrix_h:'Rows are what the guide predicted, columns what you gave. Highlighted cells are exactly right.',
+  st_pred:'Predicted',st_act:'You',st_recent:'Latest predictions',st_title:'Title',st_diff:'Difference',
+  st_bt:'Backtest on all your ratings',st_bt_h:'What the current model would predict for every title you have rated, each time leaving that title out. Useful for testing a change to the model straight away.',st_n_bt:'titles tested',
+  st_export:'Export data',st_export_h:'Copy all predictions as JSON to analyse them elsewhere.',st_copy:'Copy as JSON',st_copied:'Copied.',st_copy_fail:'Copying failed. The data is now in the text box.',st_back:'Back to rating',
+  st_feedback:(p,a)=>`Predicted: ${p}. You gave: ${a}.`,
   tab_new:'Recently added',new_badge:'New',added_on:d=>`Added on ${d}`,
   new_intro:n=>`${n} ${n===1?'title':'titles'} added to the guide in the past week, newest first.`,
   new_none:'No new titles were added in the past week. New ones arrive every Tuesday.',
@@ -766,6 +801,16 @@ const TX={nl:{
   gh_busy:'Sincronizando…',gh_ok:d=>`Sincronizado a las ${d}.`,gh_bad:'Este token no funciona. Comprueba que tiene permisos para Gists.',
   gh_fail:'No se pudo sincronizar. Inténtalo de nuevo más tarde.',gh_linked:u=>`Conectado a la cuenta de GitHub ${u}.`,
   gh_note:'El token solo se queda en este navegador.',
+  stats_link:'Estadísticas (administración)',st_h:'¿Qué tan bien predice la guía?',st_intro:'Antes de cada valoración, la guía anota lo que esperaba que dieras. Aquí ves cuántas veces acertó y si va mejorando. Estas cifras se refieren a las valoraciones de este dispositivo o cuenta.',
+  st_live:'Predicciones hasta ahora',st_n:'predicciones',st_exact:'acierto exacto',st_exact_h:'la misma valoración que tú',st_near:'casi acierto',st_near_h:'como mucho un paso de diferencia',st_mae:'error medio',st_mae_h:'puntos en una escala de 100',
+  st_prec:'precisión de recomendaciones',st_prec_h:n=>`parte de ${n} títulos que recomendaría que te encantaron o gustaron`,st_recall:'favoritos encontrados',st_recall_h:n=>`parte de ${n} títulos que te encantaron o gustaron que había predicho`,
+  st_calib:(a,b)=>`Sin autocorrección fallaba por ${a} puntos de media, con autocorrección por ${b}.`,
+  st_trend:'¿Está mejorando?',st_trend_note:'Cada barra es un bloque de 10 valoraciones, con el porcentaje de aciertos exactos. Una barra clara es un bloque aún incompleto.',st_block:(a,b)=>`Valoraciones ${a} a ${b}`,
+  st_none:'Aún no hay predicciones. Valora algunos títulos que hayas visto.',st_matrix:'Predicho frente a real',st_matrix_h:'Las filas son lo que predijo la guía y las columnas lo que diste tú. Las casillas resaltadas son aciertos exactos.',
+  st_pred:'Predicho',st_act:'Tú',st_recent:'Últimas predicciones',st_title:'Título',st_diff:'Diferencia',
+  st_bt:'Prueba retrospectiva con todas tus valoraciones',st_bt_h:'Lo que predeciría el modelo actual para cada título que ya valoraste, dejando fuera ese título cada vez. Útil para probar enseguida un cambio en el modelo.',st_n_bt:'títulos probados',
+  st_export:'Exportar datos',st_export_h:'Copia todas las predicciones como JSON para analizarlas en otro sitio.',st_copy:'Copiar como JSON',st_copied:'Copiado.',st_copy_fail:'No se pudo copiar. Los datos están ahora en el cuadro de texto.',st_back:'Volver a valorar',
+  st_feedback:(p,a)=>`Predicho: ${p}. Tú diste: ${a}.`,
   tab_new:'Recién añadidos',new_badge:'Nuevo',added_on:d=>`Añadido el ${d}`,
   new_intro:n=>`${n} ${n===1?'título añadido':'títulos añadidos'} a la guía en la última semana, los más recientes primero.`,
   new_none:'No se han añadido títulos nuevos en la última semana. Cada martes llegan títulos nuevos.',
@@ -1736,9 +1781,9 @@ const W={t:2,l:1,w:0,x:-1.5,k:.6,z:-.6};
 const SEEN='tlwx';
 const seen=id=>!!state.r[id]&&SEEN.includes(state.r[id]);
 const LS='filmseriewijzer-v1';
-let state={r:{},t:0},ui={tab:'rate',flt:'a',genre:'',more:24,open:null,q:'',confirm:false},cur=null,hist=[],sync='lokaal';
+let state={r:{},t:0,p:[]},ui={tab:'rate',last:null,flt:'a',genre:'',more:24,open:null,q:'',confirm:false},cur=null,hist=[],sync='lokaal';
 
-function loadLocal(){try{const s=JSON.parse(localStorage.getItem(LS));if(s&&s.r)state={r:s.r,t:s.t||0};
+function loadLocal(){try{const s=JSON.parse(localStorage.getItem(LS));if(s&&s.r)state={r:s.r,t:s.t||0,p:Array.isArray(s.p)?s.p:[]};
   const f=localStorage.getItem(LS+'-flt');if(f)ui.flt=f;
   const l=localStorage.getItem(LS+'-lang');if(l==='nl'||l==='en'||l==='es')lang=l}catch(e){}}
 function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(state));localStorage.setItem(LS+'-flt',ui.flt);localStorage.setItem(LS+'-lang',lang)}catch(e){}}
@@ -1753,7 +1798,7 @@ async function initCloud(){
     const uid=await user.id();if(!uid)return;
     cloud=db.collection('data/users/'+uid).doc('oordelen');
     const snap=await cloud.get(),d=snap.exists?snap.data():null;
-    if(d&&d.r&&(d.t||0)>(state.t||0)){state={r:d.r,t:d.t};cur=null;saveLocal()}
+    if(d&&d.r&&(d.t||0)>(state.t||0)){state={r:d.r,t:d.t,p:Array.isArray(d.p)?d.p:state.p};cur=null;saveLocal()}
     else if(Object.keys(state.r).length)pushCloud();
     sync='account';render();
   }catch(e){cloud=null}
@@ -1761,7 +1806,7 @@ async function initCloud(){
 function pushCloud(){if(!cloud)return;dirty=true;clearTimeout(timer);timer=setTimeout(flush,900)}
 async function flush(){
   if(saving||!dirty||!cloud)return;saving=true;dirty=false;
-  try{await cloud.set({r:state.r,t:state.t})}catch(e){sync='lokaal'}
+  try{await cloud.set({r:state.r,t:state.t,p:state.p})}catch(e){sync='lokaal'}
   saving=false;if(dirty)flush();
 }
 
@@ -1778,7 +1823,7 @@ async function ghReq(path,opt={}){
   if(!r.ok){const e=new Error('http '+r.status);e.status=r.status;throw e}
   return r.json();
 }
-const ghBody=()=>JSON.stringify({files:{[GH_FILE]:{content:JSON.stringify({app:'filmseriewijzer',r:state.r,t:state.t})}}});
+const ghBody=()=>JSON.stringify({files:{[GH_FILE]:{content:JSON.stringify({app:'filmseriewijzer',r:state.r,t:state.t,p:state.p})}}});
 async function ghFind(){
   for(let page=1;page<=10;page++){const l=await ghReq(`/gists?per_page=100&page=${page}`);
     const g=l.find(x=>x.files&&x.files[GH_FILE]);if(g)return g.id;if(l.length<100)break}
@@ -1798,9 +1843,9 @@ async function ghSync(){
       try{d=JSON.parse(txt||'null')}catch(e){}}
     const first=gh.first;gh.first=false;
     if(first&&d&&d.r&&Object.keys(d.r).length&&Object.keys(state.r).length){
-      state={r:{...state.r,...d.r},t:Date.now()};cur=null;hist=[];saveLocal();pushCloud();
+      state={r:{...state.r,...d.r},t:Date.now(),p:mergeLog(state.p,d.p)};cur=null;hist=[];saveLocal();pushCloud();
       await ghReq('/gists/'+gh.gist,{method:'PATCH',body:ghBody()})}
-    else if(d&&d.r&&(d.t||0)>(state.t||0)){state={r:d.r,t:d.t};cur=null;hist=[];saveLocal();pushCloud()}
+    else if(d&&d.r&&(d.t||0)>(state.t||0)){state={r:d.r,t:d.t,p:Array.isArray(d.p)?d.p:state.p};cur=null;hist=[];saveLocal();pushCloud()}
     else if(!g)gh.gist=(await ghReq('/gists',{method:'POST',body:JSON.stringify({description:'Film- en Seriewijzer: mijn oordelen',public:false,files:JSON.parse(ghBody()).files})})).id;
     else if(!d||(d.t||0)<(state.t||0))await ghReq('/gists/'+gh.gist,{method:'PATCH',body:ghBody()});
     gh.status='ok';gh.at=Date.now();ghSave();
@@ -1845,9 +1890,95 @@ function score(c,m){
   const near=m.rated.filter(([r,w])=>w&&r!==c).map(([r,w])=>[sim(c,r),w,r]).sort((a,b)=>b[0]-a[0]).slice(0,8);
   let ks=0,kn=.35;for(const [s,w] of near){ks+=s*w;kn+=s}
   const S=p*1.1+ks/kn*.9+c.pop*.03;
-  return {S,p,pct:Math.max(1,Math.min(99,Math.round(50+49*Math.tanh(S*.6)))),
+  const raw=Math.max(1,Math.min(99,Math.round(50+49*Math.tanh(S*.6))));
+  return {S,p,raw,pct:calib(raw),
     because:near.filter(([s,w])=>w>=1&&s>.14).slice(0,2).map(x=>x[2]),
     hits:Object.keys(c.fw).filter(k=>/^[gt]:/.test(k)&&m.aff(k)>.25).sort((a,b)=>m.aff(b)-m.aff(a)).slice(0,3).map(k=>k.slice(2))};
+}
+function mergeLog(a,b){const m=new Map();for(const e of [...(a||[]),...(Array.isArray(b)?b:[])])m.set(e.i+'@'+e.t,e);return [...m.values()].sort((x,y)=>x.t-y.t)}
+/* Voorspellingen: vóór elk oordeel noteert de wijzer wat hij verwachtte, en leert van het verschil. */
+const VAL={t:90,l:70,w:50,x:20};
+const clsOf=v=>v>=80?'t':v>=60?'l':v>=35?'w':'x';
+const ORD='xwlt';
+let calKey='',calP=null;
+function calib(raw){
+  const key=state.p.length+':'+(state.p.length?state.p[state.p.length-1].t+state.p[state.p.length-1].a:'');
+  if(key!==calKey){calKey=key;calP=calFit(state.p)}
+  if(!calP)return raw;const {w,mx,my,b}=calP;
+  return Math.max(1,Math.min(99,Math.round((1-w)*raw+w*(my+b*(raw-mx)))));
+}
+function calFit(log){
+  const L=log.filter(e=>e.r!=null&&VAL[e.a]!=null).slice(-80),n=L.length;
+  if(n<8)return null;
+  const mx=L.reduce((s,e)=>s+e.r,0)/n,my=L.reduce((s,e)=>s+VAL[e.a],0)/n;
+  let sxy=0,sxx=0;for(const e of L){sxy+=(e.r-mx)*(VAL[e.a]-my);sxx+=(e.r-mx)**2}
+  return {b:Math.max(0,Math.min(2,sxx>1?sxy/sxx:1)),w:n/(n+12),mx,my};
+}
+function predictFor(id){
+  const keep=state.r[id];delete state.r[id];
+  const m=buildModel(),raw=score(BY[id],m).raw;
+  if(keep!==undefined)state.r[id]=keep;
+  return {raw,cal:calib(raw),n:m.opinions};
+}
+function logRating(id,prev,v){
+  const wasSeen=!!prev&&SEEN.includes(prev),isSeen=!!v&&SEEN.includes(v);
+  const last=[...state.p].reverse().find(e=>e.i===id);
+  if(isSeen&&!wasSeen){const p=predictFor(id);
+    state.p.push({i:id,r:p.raw,c:p.cal,a:v,t:Date.now(),n:p.n,s:ui.tab});
+    if(state.p.length>2000)state.p=state.p.slice(-2000);
+    ui.last={id,c:p.cal,a:v}}
+  else if(isSeen&&wasSeen&&last){last.a=v;ui.last=null}
+  else if(!isSeen&&wasSeen&&last&&Date.now()-last.t<6e5){state.p=state.p.filter(e=>e!==last);ui.last=null}
+}
+function backtest(){
+  const ids=Object.keys(state.r).filter(id=>BY[id]&&SEEN.includes(state.r[id]));
+  return ids.map(id=>{const p=predictFor(id);return {i:id,r:p.raw,c:p.raw,a:state.r[id]}});
+}
+function statsOf(L){
+  const n=L.length;if(!n)return null;
+  const err=L.map(e=>Math.abs(e.c-VAL[e.a]));
+  const exact=L.filter(e=>clsOf(e.c)===e.a).length;
+  const near=L.filter(e=>Math.abs(ORD.indexOf(clsOf(e.c))-ORD.indexOf(e.a))<=1).length;
+  const rec=L.filter(e=>e.c>=60),hit=rec.filter(e=>'tl'.includes(e.a)).length;
+  const liked=L.filter(e=>'tl'.includes(e.a)),found=liked.filter(e=>e.c>=60).length;
+  return {n,exact:exact/n,near:near/n,mae:err.reduce((a,b)=>a+b,0)/n,
+    prec:rec.length?hit/rec.length:null,recN:rec.length,recall:liked.length?found/liked.length:null,likedN:liked.length};
+}
+const pc=x=>x==null?'–':Math.round(x*100)+'%';
+function viewStats(){
+  const L=state.p.filter(e=>BY[e.i]&&VAL[e.a]!=null),s=statsOf(L);
+  const bt=statsOf(backtest());
+  const raw=L.length?L.reduce((a,e)=>a+Math.abs(e.r-VAL[e.a]),0)/L.length:null;
+  const blocks=[];for(let i=0;i<L.length;i+=10)blocks.push(statsOf(L.slice(i,i+10)));
+  const mat={};for(const p of ORD)for(const a of ORD)mat[p+a]=0;for(const e of L)mat[clsOf(e.c)+e.a]++;
+  const tile=(v,l,h)=>`<div class="st-tile"><b>${v}</b><span>${l}</span>${h?`<small>${h}</small>`:''}</div>`;
+  const W0=Math.max(1,blocks.length),bw=Math.min(48,560/W0);
+  const chart=blocks.length?`<div class="st-chart"><svg viewBox="0 0 ${W0*bw+40} 150" width="${W0*bw+40}" height="150" role="img" aria-label="${t('st_trend')}">
+    ${[0,50,100].map(y=>`<line x1="34" x2="${W0*bw+40}" y1="${130-y*1.1}" y2="${130-y*1.1}" class="st-grid"/><text x="28" y="${134-y*1.1}" text-anchor="end" class="st-ax">${y}%</text>`).join('')}
+    ${blocks.map((b,i)=>`<rect x="${40+i*bw+3}" y="${130-b.exact*110}" width="${bw-6}" height="${Math.max(1,b.exact*110)}" rx="3" class="st-bar${b.n<10?' part':''}"><title>${t('st_block',i*10+1,i*10+b.n)}: ${pc(b.exact)}</title></rect>
+      <text x="${40+i*bw+bw/2}" y="146" text-anchor="middle" class="st-ax">${i*10+b.n}</text>`).join('')}</svg></div>
+    <p class="meta">${t('st_trend_note')}</p>`:`<p class="meta">${t('st_none')}</p>`;
+  const nm=k=>t('name')[k];
+  return `<div class="stats">
+  <div class="st-head"><h2>${t('st_h')}</h2><p class="meta">${t('st_intro')}</p></div>
+  <section class="panel"><h3>${t('st_live')}</h3>
+    ${s?`<div class="st-tiles">${tile(s.n,t('st_n'))}${tile(pc(s.exact),t('st_exact'),t('st_exact_h'))}${tile(pc(s.near),t('st_near'),t('st_near_h'))}
+      ${tile(Math.round(s.mae),t('st_mae'),t('st_mae_h'))}${tile(pc(s.prec),t('st_prec'),t('st_prec_h',s.recN))}${tile(pc(s.recall),t('st_recall'),t('st_recall_h',s.likedN))}</div>
+      <p class="meta">${raw!=null?t('st_calib',Math.round(raw),Math.round(s.mae)):''}</p>`
+     :`<p class="meta">${t('st_none')}</p>`}
+  </section>
+  <section class="panel"><h3>${t('st_trend')}</h3>${chart}</section>
+  ${s?`<section class="panel"><h3>${t('st_matrix')}</h3><p class="meta">${t('st_matrix_h')}</p>
+    <div class="st-scroll"><table class="st-tab"><thead><tr><th>${t('st_pred')} ↓ / ${t('st_act')} →</th>${'tlwx'.split('').map(a=>`<th>${nm(a)}</th>`).join('')}</tr></thead>
+    <tbody>${'tlwx'.split('').map(p=>`<tr><th>${nm(p)}</th>${'tlwx'.split('').map(a=>`<td class="${p===a?'ok':''}">${mat[p+a]||''}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>
+  <section class="panel"><h3>${t('st_recent')}</h3><div class="st-scroll"><table class="st-tab st-list"><thead><tr><th>${t('st_title')}</th><th>${t('st_pred')}</th><th>${t('st_act')}</th><th>${t('st_diff')}</th></tr></thead>
+    <tbody>${L.slice(-25).reverse().map(e=>{const d=VAL[e.a]-e.c;return `<tr><td>${esc(ttl(BY[e.i]))}</td><td>${nm(clsOf(e.c))} <span class="meta">${e.c}%</span></td><td>${nm(e.a)}</td><td class="${clsOf(e.c)===e.a?'ok':Math.abs(d)>30?'bad':''}">${d>0?'+':''}${d}</td></tr>`}).join('')}</tbody></table></div></section>`:''}
+  <section class="panel"><h3>${t('st_bt')}</h3><p class="meta">${t('st_bt_h')}</p>
+    ${bt?`<div class="st-tiles">${tile(bt.n,t('st_n_bt'))}${tile(pc(bt.exact),t('st_exact'))}${tile(pc(bt.near),t('st_near'))}${tile(Math.round(bt.mae),t('st_mae'))}${tile(pc(bt.prec),t('st_prec'))}</div>`:`<p class="meta">${t('st_none')}</p>`}
+  </section>
+  <section class="panel"><h3>${t('st_export')}</h3><p class="meta">${t('st_export_h')}</p>
+    <div class="foot"><button type="button" class="btn" data-act="st-copy">${t('st_copy')}</button><span id="st-msg" class="meta" aria-live="polite"></span></div></section>
+  <div><button type="button" class="link" data-act="tab" data-v="rate">${t('st_back')}</button></div></div>`;
 }
 const inFlt=c=>ui.flt==='a'||c.type===ui.flt;
 function tipsList(m){
@@ -1891,6 +2022,7 @@ function viewRate(m){
     </div>
     <div class="ask"><span class="ask-label">${t('ask')}</span>${rbs(c.id)}
       <button type="button" class="rb n" data-act="rate" data-id="${c.id}" data-v="n">${t('notseen')} <kbd class="keys">${t('space')}</kbd></button></div>
+    ${ui.last&&BY[ui.last.id]?`<p class="feedback">${esc(ttl(BY[ui.last.id]))}: ${t('st_feedback',`<b>${t('name')[clsOf(ui.last.c)]}</b>`,`<b>${t('name')[ui.last.a]}</b>`)}</p>`:''}
     <div class="under"><span>${hist.length?`<button type="button" class="link" data-act="undo">${t('undo')}</button>`:t('later')}</span>
       <span>${t('togo',CAT.filter(x=>inFlt(x)&&!state.r[x.id]).length)}</span></div>`
    :`<h2>${t('done_h')}</h2><p>${t('done_p')}</p>
@@ -1981,16 +2113,18 @@ function render(){
   document.querySelectorAll('[data-act="tab"][role="tab"]').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===ui.tab));
   document.getElementById('n-lijst').textContent=Object.values(state.r).filter(c=>c!=='n').length;
   document.getElementById('n-nieuw').textContent=newList().filter(inFlt).length;
-  document.getElementById('view').innerHTML=ui.tab==='rate'?viewRate(m):ui.tab==='tips'?viewTips(m):ui.tab==='nieuw'?viewNieuw(m):viewLijst();
+  document.getElementById('view').innerHTML=ui.tab==='rate'?viewRate(m):ui.tab==='tips'?viewTips(m):ui.tab==='nieuw'?viewNieuw(m):ui.tab==='stats'?viewStats():viewLijst();
+  try{const h=ui.tab==='stats'?'#stats':'';if(location.hash!==h)history.replaceState(null,'',h||location.pathname+location.search)}catch(e){}
 }
 function setRate(id,v,keep){
   if(!keep)hist.push([id,state.r[id]]);
+  logRating(id,state.r[id],v);
   if(v)state.r[id]=v;else delete state.r[id];
   state.t=Date.now();if(ui.open===id)ui.open=null;saveLocal();pushCloud();ghPush();render();
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,v=b.dataset.v,id=b.dataset.id;
-  if(a==='tab'){ui.tab=v;ui.more=24;ui.confirm=false;render();window.scrollTo(0,0)}
+  if(a==='tab'){ui.tab=v;ui.more=24;ui.confirm=false;ui.last=null;render();window.scrollTo(0,0)}
   else if(a==='flt'){ui.flt=v;saveLocal();render()}
   else if(a==='lang'){lang=v;saveLocal();render()}
   else if(a==='rate')setRate(id,v)
@@ -1999,10 +2133,13 @@ document.addEventListener('click',e=>{
   else if(a==='more'){ui.more+=24;render()}
   else if(a==='reset'){ui.confirm=true;render()}
   else if(a==='reset-no'){ui.confirm=false;render()}
-  else if(a==='reset-yes'){state={r:{},t:Date.now()};hist=[];cur=null;ui.confirm=false;saveLocal();pushCloud();ghPush();render()}
+  else if(a==='reset-yes'){state={r:{},t:Date.now(),p:[]};hist=[];ui.last=null;cur=null;ui.confirm=false;saveLocal();pushCloud();ghPush();render()}
   else if(a==='gh-on'){const i=document.getElementById('gh-token'),v=(i&&i.value||'').trim();if(!v)return;
     gh={token:v,gist:'',user:'',status:'',at:0,busy:false,first:true};ghSync()}
   else if(a==='gh-now')ghSync();
+  else if(a==='st-copy'){const txt=JSON.stringify(state.p.map(e=>({...e,titel:BY[e.i]?BY[e.i].title:e.i,voorspeld:clsOf(e.c)})),null,1),msg=document.getElementById('st-msg');
+    const fail=()=>{msg.textContent=t('st_copy_fail');let ta=document.getElementById('st-json');if(!ta){ta=document.createElement('textarea');ta.id='st-json';ta.rows=6;ta.style.width='100%';msg.parentNode.after(ta)}ta.value=txt;ta.select()};
+    try{navigator.clipboard.writeText(txt).then(()=>msg.textContent=t('st_copied'),fail)}catch(err){fail()}}
   else if(a==='gh-off'){clearTimeout(ghTimer);gh={token:'',gist:'',user:'',status:'',at:0,busy:false};ghSave();render()}
 });
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&gh.token&&Date.now()-gh.at>20000)ghSync()});
@@ -2019,5 +2156,7 @@ document.addEventListener('keydown',e=>{
 
 document.getElementById('tmdb').hidden=!USE_IMG;
 try{const n=navigator.language||'nl';if(/^es/i.test(n))lang='es';else if(!/^nl/i.test(n))lang='en'}catch(e){}
-loadLocal();ghLoad();render();initCloud();ghSync();
+loadLocal();ghLoad();if(location.hash==='#stats')ui.tab='stats';
+window.addEventListener('hashchange',()=>{if(location.hash==='#stats'&&ui.tab!=='stats'){ui.tab='stats';render()}});
+render();initCloud();ghSync();
 </script>
