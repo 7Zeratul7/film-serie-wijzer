@@ -16,6 +16,11 @@ Je oordelen worden in de browser bewaard (`localStorage`).
 - De tips combineren een smaakprofiel per genre en kenmerk met de gelijkenis tussen een titel en wat je
   eerder goed of slecht vond.
 
+## Hoofdacteurs
+
+De hoofdacteurs (of stemmen bij animatie) staan per titel in `CAST` in `index.html`, met de titel-id als sleutel.
+Ze verschijnen onder de titel en je kunt er in Mijn lijst op zoeken. Documentaires en anthologieseries hebben er geen.
+
 ## Posters
 
 De posters komen van [The Movie Database](https://www.themoviedb.org/). De paden staan in `POSTERS` in `index.html`.
