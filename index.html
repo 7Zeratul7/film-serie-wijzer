@@ -89,6 +89,16 @@ p{margin:0}
 .chip.hit{background:var(--gold-soft);color:var(--gold);font-weight:600}
 .ask{display:flex;flex-direction:column;gap:8px}
 .ask-label{font-size:.85rem;color:var(--muted);font-weight:500}
+/* Telefoon: oordeelknoppen vast onderin, zodat ze niet verspringen met de tekstlengte */
+@media (max-width:859px){
+  .ask{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);
+    box-shadow:0 -10px 24px -14px rgb(0 0 0/.45);gap:6px;
+    padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+  .ask .rbs{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .ask .rb{padding:9px 6px}
+  .ask .rb.n{padding:11px}
+  body.has-ask .wrap{padding-bottom:calc(var(--askh,230px) + 24px)}
+}
 .rbs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 @media(min-width:560px){.rbs{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .rb{border:1.5px solid var(--line);background:var(--surface);border-radius:11px;padding:11px 8px;font-weight:600;line-height:1.2;
@@ -205,7 +215,7 @@ summary .n{font:500 .8rem var(--body);color:var(--muted);margin-left:6px}
   </nav>
   <main id="view"></main>
   <p class="foot"><button type="button" class="link" data-act="tab" data-v="stats" data-t="stats_link">Statistieken (beheer)</button></p>
-  <p class="foot" id="versie"><span data-t="version">Versie</span> 2.6 · 21-12-2026 00:40</p>
+  <p class="foot" id="versie"><span data-t="version">Versie</span> 2.7 · 21-12-2026 00:47</p>
   <footer class="foot" id="tmdb" data-t="tmdb" hidden>Posters via The Movie Database. Deze site gebruikt TMDB en de TMDB-API, maar is niet goedgekeurd of gecertificeerd door TMDB.</footer>
 </div>
 
@@ -1786,6 +1796,8 @@ const dropWatchlist=()=>{for(const id in state.r)if(state.r[id]==='k')delete sta
 const SEEN='tlwx';
 const seen=id=>!!state.r[id]&&SEEN.includes(state.r[id]);
 const LS='filmseriewijzer-v1';
+let lastRate=0;
+const focusCard=()=>{if(ui.tab!=='rate'||innerWidth>=860)return;requestAnimationFrame(()=>{const n=document.querySelector('.now');if(n)window.scrollTo({top:Math.max(0,n.getBoundingClientRect().top+scrollY-12)})})};
 let state={r:{},t:0,p:[]},ui={tab:'rate',last:null,flt:'a',genre:'',more:24,open:null,q:'',confirm:false},cur=null,hist=[],sync='lokaal';
 
 function loadLocal(){try{const s=JSON.parse(localStorage.getItem(LS));if(s&&s.r)state={r:s.r,t:s.t||0,p:Array.isArray(s.p)?s.p:[]};
@@ -2110,6 +2122,7 @@ function hitsHtml(q){const h=CAT.filter(c=>c.title.toLowerCase().includes(q)||tt
   return h.length?`<details open><summary>${t('found')}<span class="n">${h.length}</span></summary>${h.map(row).join('')}</details>`:`<p class="meta">${t('notfound')}</p>`}
 
 function render(){
+  requestAnimationFrame(()=>{const a=document.querySelector('.ask');document.body.classList.toggle('has-ask',!!a);if(a)document.documentElement.style.setProperty('--askh',a.offsetHeight+'px')});
   dropWatchlist();
   document.documentElement.lang=lang;
   document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
@@ -2133,7 +2146,7 @@ document.addEventListener('click',e=>{
   if(a==='tab'){ui.tab=v;ui.more=24;ui.confirm=false;ui.last=null;render();window.scrollTo(0,0)}
   else if(a==='flt'){ui.flt=v;saveLocal();render()}
   else if(a==='lang'){lang=v;saveLocal();render()}
-  else if(a==='rate')setRate(id,v)
+  else if(a==='rate'){if(Date.now()-lastRate<450)return;lastRate=Date.now();setRate(id,v);focusCard()}
   else if(a==='undo'){const h=hist.pop();if(h){cur=h[0];setRate(h[0],h[1],true)}}
   else if(a==='open'){ui.open=ui.open===id?null:id;render()}
   else if(a==='more'){ui.more+=24;render()}
