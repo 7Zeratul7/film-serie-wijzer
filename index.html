@@ -96,7 +96,8 @@ p{margin:0}
     padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
   .ask .rbs{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
   .ask .rb{padding:9px 6px}
-  .ask .rb.n{padding:11px}
+  .ask .rb.n,.ask .rb.u{padding:11px 6px}
+  .ask .ask-row{gap:6px}
   body.has-ask .wrap{padding-bottom:calc(var(--askh,230px) + 24px)}
 }
 .rbs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -111,6 +112,9 @@ p{margin:0}
 .rb.l small,.rb.x small{color:inherit;opacity:.8}
 .rb.t kbd,.rb.l kbd,.rb.x kbd{background:none;border-color:currentColor}
 .rb.n{border-style:dashed;flex-direction:row;justify-content:center;gap:8px;padding:13px}
+.ask-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:8px}
+.rb.u{flex-direction:row;justify-content:center;gap:4px;padding:13px 6px;color:var(--muted);font-weight:600}
+.rb.u:disabled{opacity:.4;cursor:default}
 .rb[aria-pressed="true"]{outline:3px solid var(--ink);outline-offset:1px}
 .under{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:.85rem;color:var(--muted)}
 .link{border:0;background:none;padding:0;color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:3px}
@@ -215,7 +219,7 @@ summary .n{font:500 .8rem var(--body);color:var(--muted);margin-left:6px}
   </nav>
   <main id="view"></main>
   <p class="foot"><button type="button" class="link" data-act="tab" data-v="stats" data-t="stats_link">Statistieken (beheer)</button></p>
-  <p class="foot" id="versie"><span data-t="version">Versie</span> 2.7 · 21-12-2026 00:47</p>
+  <p class="foot" id="versie"><span data-t="version">Versie</span> 2.8 · 21-12-2026 00:54</p>
   <footer class="foot" id="tmdb" data-t="tmdb" hidden>Posters via The Movie Database. Deze site gebruikt TMDB en de TMDB-API, maar is niet goedgekeurd of gecertificeerd door TMDB.</footer>
 </div>
 
@@ -710,7 +714,7 @@ const TX={nl:{
   film:'Film',serie:'Serie',
   name:{t:'Geweldig',l:'Leuk',w:'Weet niet goed',x:'Niet mijn ding',z:'Lijkt me niks',n:'Niet gezien'},
   sub:{t:'meer hiervan',l:'prima vermaak',w:'twijfel of half gezien',x:'liever niet'},
-  seenq:'Heb je deze gezien?',ask:'Ja, gezien. Ik vond het…',notseen:'Niet gezien',space:'spatie',undo:'Vorige terugdraaien',
+  seenq:'Heb je deze gezien?',ask:'Ja, gezien. Ik vond het…',notseen:'Niet gezien',space:'spatie',undo:'Vorige terugdraaien',undo_s:'Terug',
   later:'Je kunt elk oordeel later aanpassen onder Mijn lijst.',togo:n=>`${n} titels te gaan`,
   done_h:'Je hebt alles gehad',done_p:'Er zijn geen titels meer om te beoordelen in deze selectie. Bekijk je tips.',to_tips:'Naar tips voor jou',
   profile:'Jouw smaakprofiel',sharp:n=>`Profiel ${n}% scherp`,p_empty:'Nog leeg. Na een handvol oordelen zie je hier waar je van houdt.',
@@ -752,7 +756,7 @@ const TX={nl:{
   film:'Film',serie:'Series',
   name:{t:'Loved it',l:'Liked it',w:'Not sure',x:'Not for me',z:'Not interested',n:'Not seen'},
   sub:{t:'more like this',l:'good fun',w:'unsure or half watched',x:'no thanks'},
-  seenq:'Have you seen this?',ask:'Yes, I have. My verdict:',notseen:'Not seen',space:'space',undo:'Undo last',
+  seenq:'Have you seen this?',ask:'Yes, I have. My verdict:',notseen:'Not seen',space:'space',undo:'Undo last',undo_s:'Undo',
   later:'You can change any rating later under My list.',togo:n=>`${n} titles to go`,
   done_h:'You have been through them all',done_p:'There are no titles left to rate in this selection. Have a look at your picks.',to_tips:'Go to your picks',
   profile:'Your taste profile',sharp:n=>`Profile ${n}% complete`,p_empty:'Still empty. After a handful of ratings you will see what you like here.',
@@ -794,7 +798,7 @@ const TX={nl:{
   film:'Película',serie:'Serie',
   name:{t:'Me encantó',l:'Me gustó',w:'No estoy seguro',x:'No es lo mío',z:'No me interesa',n:'No la he visto'},
   sub:{t:'más como esta',l:'buen entretenimiento',w:'dudas o vista a medias',x:'mejor no'},
-  seenq:'¿Has visto esta?',ask:'Sí, la he visto. Me pareció…',notseen:'No la he visto',space:'espacio',undo:'Deshacer la última',
+  seenq:'¿Has visto esta?',ask:'Sí, la he visto. Me pareció…',notseen:'No la he visto',space:'espacio',undo:'Deshacer la última',undo_s:'Deshacer',
   later:'Puedes cambiar cualquier valoración más tarde en Mi lista.',togo:n=>`Quedan ${n} títulos`,
   done_h:'Ya lo has valorado todo',done_p:'No quedan títulos por valorar en esta selección. Echa un vistazo a tus recomendaciones.',to_tips:'Ver recomendaciones',
   profile:'Tu perfil de gustos',sharp:n=>`Perfil completo al ${n}%`,p_empty:'Todavía vacío. Tras unas cuantas valoraciones verás aquí lo que te gusta.',
@@ -2040,9 +2044,10 @@ function viewRate(m){
         <div class="chips">${isNew(c)?`<span class="chip new">${t('added_on',fmtDay(c))}</span>`:''}${c.tags.map(x=>`<span class="chip">${esc(lbl(x))}</span>`).join('')}</div></div>
     </div>
     <div class="ask"><span class="ask-label">${t('ask')}</span>${rbs(c.id)}
-      <button type="button" class="rb n" data-act="rate" data-id="${c.id}" data-v="n">${t('notseen')} <kbd class="keys">${t('space')}</kbd></button></div>
+      <div class="ask-row"><button type="button" class="rb u" data-act="undo"${hist.length?'':' disabled'} aria-label="${t('undo')}">↶ ${t('undo_s')}</button>
+      <button type="button" class="rb n" data-act="rate" data-id="${c.id}" data-v="n">${t('notseen')} <kbd class="keys">${t('space')}</kbd></button></div></div>
     ${ui.last&&BY[ui.last.id]?`<p class="feedback">${esc(ttl(BY[ui.last.id]))}: ${t('st_feedback',`<b>${t('name')[clsOf(ui.last.c)]}</b>`,`<b>${t('name')[ui.last.a]}</b>`)}</p>`:''}
-    <div class="under"><span>${hist.length?`<button type="button" class="link" data-act="undo">${t('undo')}</button>`:t('later')}</span>
+    <div class="under"><span>${t('later')}</span>
       <span>${t('togo',CAT.filter(x=>inFlt(x)&&!state.r[x.id]).length)}</span></div>`
    :`<h2>${t('done_h')}</h2><p>${t('done_p')}</p>
      <div><button type="button" class="btn primary" data-act="tab" data-v="tips">${t('to_tips')}</button></div>`}
@@ -2147,7 +2152,7 @@ document.addEventListener('click',e=>{
   else if(a==='flt'){ui.flt=v;saveLocal();render()}
   else if(a==='lang'){lang=v;saveLocal();render()}
   else if(a==='rate'){if(Date.now()-lastRate<450)return;lastRate=Date.now();setRate(id,v);focusCard()}
-  else if(a==='undo'){const h=hist.pop();if(h){cur=h[0];setRate(h[0],h[1],true)}}
+  else if(a==='undo'){if(Date.now()-lastRate<450)return;lastRate=Date.now();const h=hist.pop();if(h){cur=h[0];setRate(h[0],h[1],true);focusCard()}}
   else if(a==='open'){ui.open=ui.open===id?null:id;render()}
   else if(a==='more'){ui.more+=24;render()}
   else if(a==='reset'){ui.confirm=true;render()}
