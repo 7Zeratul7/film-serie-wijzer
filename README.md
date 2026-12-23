@@ -21,6 +21,11 @@ Je oordelen worden in de browser bewaard (`localStorage`).
 De hoofdacteurs (of stemmen bij animatie) staan per titel in `CAST` in `index.html`, met de titel-id als sleutel.
 Ze verschijnen onder de titel en je kunt er in Mijn lijst op zoeken. Documentaires en anthologieseries hebben er geen.
 
+## Eerst kijken
+
+Onder een titel staat wat je beter eerst kijkt, zoals een eerder deel of de serie waar een spin-off uit komt, met of je
+het al gezien hebt en je oordeel. De adviezen staan per titel-id in `FIRST` in `index.html`; de uitleg van de letters staat erboven.
+
 ## Trailers
 
 De knop Trailer speelt de trailer af in de speler van YouTube zelf. De YouTube-id's staan per titel-id in `TRAILERS` in
