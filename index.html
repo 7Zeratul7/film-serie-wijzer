@@ -203,6 +203,9 @@ summary{cursor:pointer;padding:10px 0;font-family:var(--display);font-weight:700
 summary .n{font:500 .8rem var(--body);color:var(--muted);margin-left:6px}
 .row{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)}
 .row div{min-width:0} .row b{font-weight:600} .row span{color:var(--muted);font-size:.85rem}
+.row-t{flex:1 1 auto;min-width:0;display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px;align-items:center;border:0;background:none;padding:0;text-align:left}
+.row-t .p-new{display:none}
+@media(hover:hover){.row-t:hover b{text-decoration:underline;text-underline-offset:3px}}
 .row select{flex:none;max-width:46%;font-size:.88rem}
 .gh{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
 .gh .acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -251,7 +254,7 @@ summary .n{font:500 .8rem var(--body);color:var(--muted);margin-left:6px}
   </nav>
   <main id="view"></main>
   <p class="foot"><button type="button" class="link" data-act="tab" data-v="stats" data-t="stats_link">Statistieken (beheer)</button></p>
-  <p class="foot" id="versie"><span data-t="version">Versie</span> 3.2 · 23-12-2026 02:27</p>
+  <p class="foot" id="versie"><span data-t="version">Versie</span> 3.3 · 23-12-2026 02:38</p>
   <footer class="foot" id="tmdb" data-t="tmdb" hidden>Posters via The Movie Database. Deze site gebruikt TMDB en de TMDB-API, maar is niet goedgekeurd of gecertificeerd door TMDB.</footer>
 </div>
 <dialog id="dlg-info" aria-labelledby="dlg-t"></dialog>
@@ -2504,7 +2507,7 @@ const seen=id=>!!state.r[id]&&SEEN.includes(state.r[id]);
 const LS='filmseriewijzer-v1';
 let lastRate=0;
 const focusCard=()=>{if(ui.tab!=='rate'||innerWidth>=860)return;requestAnimationFrame(()=>{const n=document.querySelector('.now');if(n)window.scrollTo({top:Math.max(0,n.getBoundingClientRect().top+scrollY-12)})})};
-let state={r:{},t:0,p:[]},ui={tab:'rate',last:null,flt:'a',genre:'',more:24,open:null,q:'',confirm:false},cur=null,hist=[],sync='lokaal';
+let state={r:{},t:0,p:[]},ui={grp:{t:true},tab:'rate',last:null,flt:'a',genre:'',more:24,open:null,q:'',confirm:false},cur=null,hist=[],sync='lokaal';
 
 function loadLocal(){try{const s=JSON.parse(localStorage.getItem(LS));if(s&&s.r)state={r:s.r,t:s.t||0,p:Array.isArray(s.p)?s.p:[]};
   const f=localStorage.getItem(LS+'-flt');if(f)ui.flt=f;
@@ -2825,7 +2828,7 @@ function viewNieuw(m){
 }
 
 function row(c){const r=state.r[c.id]||'';
-  return `<div class="row"><div><b>${esc(ttl(c))}</b> <span>${(c.type==='f'?t('film'):t('serie')).toLowerCase()}, ${c.year}</span></div>
+  return `<div class="row"><button type="button" class="row-t" data-act="info" data-id="${c.id}">${poster(c,'sm').replace('/w342/','/w154/')}<div><b>${esc(ttl(c))}</b> <span>${(c.type==='f'?t('film'):t('serie')).toLowerCase()}, ${c.year}</span></div></button>
     <select data-sel="rate" data-id="${c.id}" aria-label="${esc(t('rate_aria',ttl(c)))}"><option value="">${t('no_rating')}</option>
     ${'tlwxzn'.split('').map(k=>`<option value="${k}"${r===k?' selected':''}>${t('name')[k]}</option>`).join('')}</select></div>`}
 function viewLijst(){
@@ -2835,7 +2838,7 @@ function viewLijst(){
   <label class="meta" for="zoek">${t('search_l')}</label>
   <input type="search" id="zoek" data-sel="q" placeholder="${t('search_ph')}" value="${esc(ui.q)}" autocomplete="off">
   <div id="hits">${q?hitsHtml(q):''}</div>
-  ${groups.length?groups.map(([k,l])=>`<details${k==='t'?' open':''}><summary>${t('name')[k]}<span class="n">${l.length}</span></summary>${l.map(row).join('')}</details>`).join('')
+  ${groups.length?groups.map(([k,l])=>`<details data-grp="${k}"${ui.grp[k]?' open':''}><summary>${t('name')[k]}<span class="n">${l.length}</span></summary>${l.map(row).join('')}</details>`).join('')
     :`<p class="meta">${t('empty_list')}</p>`}
   ${sync==='account'?'':viewGh()}
   <div class="foot"><span>${sync==='account'?t('saved_acc'):gh.token&&gh.status!=='bad'?t('saved_gh'):t('saved_loc')}</span>
@@ -2852,12 +2855,12 @@ function openInfo(c){
   const m=buildModel(),x=score(c,m),r=state.r[c.id],personal=m.opinions>=3&&!seen(c.id);
   dlgInfo.innerHTML=`${closeBtn()}<div class="dlg-in">${posterBtn(c)}
     <div class="info"><h2 id="dlg-t">${esc(ttl(c))}</h2><p class="meta">${meta(c)}</p>
-      ${personal?`<p class="pct">${x.pct}% match</p>`:''}${castHtml(c)}<p>${esc(blurb(c))}</p>
+      ${r?`<p class="why"><b>${t('your_rating',t('name')[r])}</b></p>`:''}${personal?`<p class="pct">${x.pct}% match</p>`:''}${castHtml(c)}<p>${esc(blurb(c))}</p>
       ${personal&&x.because.length?`<p class="why">${t('because',x.because.map(b=>`<b>${esc(short(b.title))}</b>`).join(t('and')))}</p>`:''}
       <div class="chips">${c.tags.map(k=>`<span class="chip${x.hits.includes(k)?' hit':''}">${esc(lbl(k))}</span>`).join('')}</div></div>
-    ${quickRate(c.id,SEEN.includes(r||'-')?r:null)}
+    ${quickRate(c.id,SEEN.includes(r||'-')?r:null).replace('data-v=""',`data-v="${r}"`)}
     <div class="acts">${trailerBtn(c)}
-      <button type="button" class="btn" data-act="rate" data-id="${c.id}" data-v="z">${t('name').z}</button>
+      ${['n','z'].map(k=>`<button type="button" class="btn${r===k?' on':''}" data-act="rate" data-id="${c.id}" data-v="${k}" aria-pressed="${r===k}">${t('name')[k]}</button>`).join('')}
       <a href="https://www.justwatch.com/nl/zoeken?q=${encodeURIComponent(short(c.title))}" target="_blank" rel="noopener">${t('where')}</a></div></div>`;
   dlgInfo.showModal();dlgInfo.querySelector('.dlg-in').scrollTop=0;
 }
@@ -2902,7 +2905,7 @@ document.addEventListener('click',e=>{
   if(a==='tab'){ui.tab=v;ui.more=24;ui.confirm=false;ui.last=null;render();window.scrollTo(0,0)}
   else if(a==='flt'){ui.flt=v;saveLocal();render()}
   else if(a==='lang'){lang=v;saveLocal();render()}
-  else if(a==='rate'){if(Date.now()-lastRate<450)return;lastRate=Date.now();if(dlgInfo.open)dlgInfo.close();setRate(id,v);focusCard()}
+  else if(a==='rate'){if(Date.now()-lastRate<450)return;lastRate=Date.now();if(dlgInfo.open){dlgInfo.close();if(state.r[id]===v)return}setRate(id,v);focusCard()}
   else if(a==='info')openInfo(BY[id]);
   else if(a==='trailer')openTrailer(BY[id]);
   else if(a==='zoom')openZoom(BY[id]);
@@ -2922,6 +2925,8 @@ document.addEventListener('click',e=>{
   else if(a==='gh-off'){clearTimeout(ghTimer);gh={token:'',gist:'',user:'',status:'',at:0,busy:false};ghSave();render()}
 });
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&gh.token&&Date.now()-gh.at>20000)ghSync()});
+/* Onthoud welke groepen in Mijn lijst open staan, zodat ze open blijven na een nieuw oordeel */
+document.addEventListener('toggle',e=>{const g=e.target.dataset&&e.target.dataset.grp;if(g&&e.target.isConnected)ui.grp[g]=e.target.open},true);
 document.addEventListener('change',e=>{const s=e.target.dataset.sel;
   if(s==='rate')setRate(e.target.dataset.id,e.target.value);
   else if(s==='genre'){ui.genre=e.target.value;ui.more=24;render()}});
