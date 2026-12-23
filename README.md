@@ -11,7 +11,7 @@ Je oordelen worden in de browser bewaard (`localStorage`).
 
 ## Hoe het werkt
 
-- De catalogus (ruim 700 titels) staat bovenaan het script in `index.html`, één regel per titel:
+- De catalogus (ruim 950 titels) staat bovenaan het script in `index.html`, één regel per titel:
   `titel|jaar|f of s|genres|kenmerken|bekendheid 1-3|omschrijving`. Een titel toevoegen is een regel toevoegen.
 - De tips combineren een smaakprofiel per genre en kenmerk met de gelijkenis tussen een titel en wat je
   eerder goed of slecht vond.
@@ -25,6 +25,9 @@ Ze verschijnen onder de titel en je kunt er in Mijn lijst op zoeken. Documentair
 
 Onder een titel staat wat je beter eerst kijkt, zoals een eerder deel of de serie waar een spin-off uit komt, met of je
 het al gezien hebt en je oordeel. De adviezen staan per titel-id in `FIRST` in `index.html`; de uitleg van de letters staat erboven.
+
+Daaronder staat Hierna kijken: het volgende deel, een vervolg, een spin-off of een prequel. Dat volgt vanzelf uit `FIRST`,
+dus een nieuwe titel met een regel in `FIRST` verschijnt ook bij zijn voorganger.
 
 ## Trailers
 
