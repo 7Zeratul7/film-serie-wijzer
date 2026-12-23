@@ -140,6 +140,27 @@ kbd{font:600 .72rem var(--body);border:1px solid var(--line);border-radius:5px;p
 .mini-row span{font-size:.8rem;color:var(--muted)}
 .pct{font-family:var(--display);font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums}
 
+button.mini-row{border:0;background:none;padding:6px;margin:0 -6px;width:calc(100% + 12px);border-radius:10px;text-align:left}
+@media(hover:hover){button.mini-row:hover{background:var(--sunk)} button.mini-row:hover b{text-decoration:underline;text-underline-offset:3px}}
+
+/* poster vergroten en titelvenster */
+.pz{display:block;align-self:start;width:100%;min-width:0;border:0;padding:0;background:none;text-align:left;border-radius:10px;cursor:zoom-in}
+html:has(dialog[open]){overflow:hidden}
+dialog{border:0;padding:0;color:var(--ink);background:var(--surface)}
+dialog::backdrop{background:rgb(8 9 20/.78)}
+.dlg-x{position:absolute;z-index:2;top:10px;right:10px;width:40px;height:40px;border:0;border-radius:999px;background:var(--sunk);color:var(--ink);font-size:1.1rem;line-height:1}
+#dlg-info{position:fixed;width:min(720px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);border-radius:var(--r);overflow:hidden}
+#dlg-info .dlg-in{max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain;padding:20px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+#dlg-info .pz{max-width:210px;margin-inline:auto}
+#dlg-info h2{font-size:clamp(1.35rem,4.4vw,1.8rem);font-weight:800;padding-right:44px}
+#dlg-info .pct{font-size:1.25rem}
+#dlg-info .acts,#dlg-info .qr{grid-column:1/-1}
+@media(min-width:600px){#dlg-info .dlg-in{grid-template-columns:240px minmax(0,1fr);align-items:start} #dlg-info .pz{max-width:none}}
+#dlg-zoom{background:none;overflow:visible;width:min(94vw,calc(92dvh*2/3),780px);max-width:none;max-height:none;cursor:zoom-out}
+#dlg-zoom .poster{font-size:clamp(1rem,4vw,1.7rem);box-shadow:none}
+#dlg-zoom .p-new{display:none}
+#dlg-zoom .dlg-x{background:rgb(8 9 20/.7);color:#fff}
+
 /* tips */
 .bar-row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
 .note{background:var(--gold-soft);color:var(--gold);padding:10px 14px;border-radius:10px;font-size:.92rem;font-weight:500}
@@ -223,9 +244,11 @@ summary .n{font:500 .8rem var(--body);color:var(--muted);margin-left:6px}
   </nav>
   <main id="view"></main>
   <p class="foot"><button type="button" class="link" data-act="tab" data-v="stats" data-t="stats_link">Statistieken (beheer)</button></p>
-  <p class="foot" id="versie"><span data-t="version">Versie</span> 3.0 · 22-12-2026 19:45</p>
+  <p class="foot" id="versie"><span data-t="version">Versie</span> 3.1 · 23-12-2026 01:35</p>
   <footer class="foot" id="tmdb" data-t="tmdb" hidden>Posters via The Movie Database. Deze site gebruikt TMDB en de TMDB-API, maar is niet goedgekeurd of gecertificeerd door TMDB.</footer>
 </div>
+<dialog id="dlg-info" aria-labelledby="dlg-t"></dialog>
+<dialog id="dlg-zoom"></dialog>
 
 <script>
 /* Catalogus: titel|jaar|f(ilm)/s(erie)|genres|kenmerken|bekendheid 1-3|omschrijving */
@@ -973,7 +996,7 @@ const TX={nl:{
   tab_new:'Nieuw toegevoegd',new_badge:'Nieuw',added_on:d=>`Toegevoegd op ${d}`,
   new_intro:n=>`${n} ${n===1?'titel':'titels'} die de afgelopen week aan de wijzer ${n===1?'is':'zijn'} toegevoegd, nieuwste eerst.`,
   new_none:'Er zijn de afgelopen week geen nieuwe titels toegevoegd. Elke dinsdag komen er nieuwe bij.',
-  new_none_flt:'Geen nieuwe titels in deze selectie. Zet het filter op Alles.',your_rating:s=>`Jouw oordeel: ${s}`
+  new_none_flt:'Geen nieuwe titels in deze selectie. Zet het filter op Alles.',your_rating:s=>`Jouw oordeel: ${s}`,close:'Sluiten',zoom:s=>`Poster van ${s} groter bekijken`
 },en:{
   intro:'Tell us what you have seen and what you thought of it. The guide finds what to watch next.',
   f_all:'All',f_films:'Films',f_series:'Series',tab_rate:'Rate',tab_tips:'Your picks',tab_list:'My list',version:'Version',
@@ -1016,7 +1039,7 @@ const TX={nl:{
   tab_new:'Recently added',new_badge:'New',added_on:d=>`Added on ${d}`,
   new_intro:n=>`${n} ${n===1?'title':'titles'} added to the guide in the past week, newest first.`,
   new_none:'No new titles were added in the past week. New ones arrive every Tuesday.',
-  new_none_flt:'No new titles in this selection. Set the filter to All.',your_rating:s=>`Your rating: ${s}`
+  new_none_flt:'No new titles in this selection. Set the filter to All.',your_rating:s=>`Your rating: ${s}`,close:'Close',zoom:s=>`View larger poster of ${s}`
 },es:{
   intro:'Cuéntanos qué has visto y qué te pareció. La guía busca qué ver después.',
   f_all:'Todo',f_films:'Películas',f_series:'Series',tab_rate:'Valorar',tab_tips:'Para ti',tab_list:'Mi lista',version:'Versión',
@@ -1059,7 +1082,7 @@ const TX={nl:{
   tab_new:'Recién añadidos',new_badge:'Nuevo',added_on:d=>`Añadido el ${d}`,
   new_intro:n=>`${n} ${n===1?'título añadido':'títulos añadidos'} a la guía en la última semana, los más recientes primero.`,
   new_none:'No se han añadido títulos nuevos en la última semana. Cada martes llegan títulos nuevos.',
-  new_none_flt:'No hay títulos nuevos en esta selección. Pon el filtro en Todo.',your_rating:s=>`Tu valoración: ${s}`
+  new_none_flt:'No hay títulos nuevos en esta selección. Pon el filtro en Todo.',your_rating:s=>`Tu valoración: ${s}`,close:'Cerrar',zoom:s=>`Ver más grande el póster de ${s}`
 }};
 const t=(k,...a)=>{const v=TX[lang][k];return typeof v==='function'?v(...a):v};
 const LBL_EN={actie:'action',avontuur:'adventure',animatie:'animation',komedie:'comedy',misdaad:'crime',docu:'documentary',mysterie:'mystery',romantiek:'romance',scifi:'science fiction',oorlog:'war',familie:'family',historisch:'historical',muziek:'music',
@@ -2688,7 +2711,9 @@ const addedAt=c=>c.added?new Date(c.added+'T00:00:00').getTime():0;
 const isNew=c=>!!c.added&&Date.now()-addedAt(c)<NEW_DAYS*864e5&&addedAt(c)<=Date.now();
 const newList=()=>CAT.filter(isNew).sort((a,b)=>addedAt(b)-addedAt(a)||a.title.localeCompare(b.title));
 const fmtDay=c=>new Date(addedAt(c)).toLocaleDateString(lang==='en'?'en-GB':lang==='es'?'es-ES':'nl-NL',{weekday:'long',day:'numeric',month:'long'});
-const poster=(c,cls='')=>`<div class="poster ${cls}" style="--h:${c.hue}" aria-hidden="true"><span class="p-type">${c.type==='f'?t('film'):t('serie')}</span><span class="p-title">${esc(short(c.title))}</span><span class="p-year">${c.year}</span>${isNew(c)?`<span class="p-new">${t('new_badge')}</span>`:''}${USE_IMG&&POSTERS[c.id]?`<img src="https://image.tmdb.org/t/p/w342${POSTERS[c.id]}" alt="" loading="lazy" onerror="this.remove()">`:''}</div>`;
+const poster=(c,cls='',big=false)=>`<div class="poster ${cls}" style="--h:${c.hue}" aria-hidden="true"><span class="p-type">${c.type==='f'?t('film'):t('serie')}</span><span class="p-title">${esc(short(c.title))}</span><span class="p-year">${c.year}</span>${isNew(c)?`<span class="p-new">${t('new_badge')}</span>`:''}${USE_IMG&&POSTERS[c.id]?`<img src="https://image.tmdb.org/t/p/w342${POSTERS[c.id]}" alt="" loading="lazy" onerror="this.remove()">${big?`<img src="https://image.tmdb.org/t/p/w780${POSTERS[c.id]}" alt="" onerror="this.remove()">`:''}`:''}</div>`;
+/* Poster als knop: opent hem groot */
+const posterBtn=(c,cls='')=>`<button type="button" class="pz" data-act="zoom" data-id="${c.id}" aria-label="${esc(t('zoom',ttl(c)))}">${poster(c,cls)}</button>`;
 const castHtml=c=>CAST[c.id]?`<p class="cast">${t('cast')} ${esc(CAST[c.id])}</p>`:'';
 const meta=c=>`${c.type==='f'?t('film'):t('serie')} · ${c.year} · ${c.genres.map(lbl).join(', ')}`;
 const rbs=(id,now)=>`<div class="rbs">${['t','l','w','x']
@@ -2713,7 +2738,7 @@ function viewRate(m){
   const sharp=Math.min(100,Math.round(m.opinions/25*100));
   return `<div class="rate">
   <section class="now">${c?`
-    <div class="now-head">${poster(c)}
+    <div class="now-head">${posterBtn(c)}
       <div class="info"><span class="q">${t('seenq')}</span><h2>${esc(ttl(c))}</h2>
         <p class="meta">${meta(c)}</p>${castHtml(c)}<p>${esc(blurb(c))}</p>
         <div class="chips">${isNew(c)?`<span class="chip new">${t('added_on',fmtDay(c))}</span>`:''}${c.tags.map(x=>`<span class="chip">${esc(lbl(x))}</span>`).join('')}</div></div>
@@ -2734,8 +2759,8 @@ function viewRate(m){
       ${pos.length||neg.length?`<div class="taste">${pos.map(f=>`<span>${esc(lbl(f[0]))}</span><span class="bar" style="width:${Math.round(f[1]/mx*100)}%"></span>`).join('')}
         ${neg.map(f=>`<span>${esc(lbl(f[0]))}</span><span class="bar neg" style="width:${Math.round(-f[1]/mx*100)}%"></span>`).join('')}</div>`:''}
     </div>
-    ${tips.length?`<div class="panel"><h3>${t('best')}</h3><div class="mini">${tips.map(x=>`<div class="mini-row">${poster(x.c,'sm')}
-      <div><b>${esc(ttl(x.c))}</b><span>${meta(x.c)}</span></div><span class="pct">${x.pct}%</span></div>`).join('')}</div>
+    ${tips.length?`<div class="panel"><h3>${t('best')}</h3><div class="mini">${tips.map(x=>`<button type="button" class="mini-row" data-act="info" data-id="${x.c.id}">${poster(x.c,'sm')}
+      <div><b>${esc(ttl(x.c))}</b><span>${meta(x.c)}</span></div><span class="pct">${x.pct}%</span></button>`).join('')}</div>
       <div><button type="button" class="link" data-act="tab" data-v="tips">${t('all_tips')}</button></div></div>`:''}
   </aside></div>`;
 }
@@ -2748,7 +2773,7 @@ function viewTips(m){
     <label class="meta">${t('genre')} <select id="genre" data-sel="genre"><option value="">${t('all_genres')}</option>${genres.map(g=>`<option value="${g}"${ui.genre===g?' selected':''}>${esc(lbl(g))}</option>`).join('')}</select></label></div>
   ${lastFb()}
   ${personal?'':`<p class="note">${t('note')} <button type="button" class="link" data-act="tab" data-v="rate">${t('to_rate')}</button></p>`}
-  <div class="tips">${list.slice(0,ui.more).map(x=>{const c=x.c,r=state.r[c.id];return `<article class="tip">${poster(c,'sm')}
+  <div class="tips">${list.slice(0,ui.more).map(x=>{const c=x.c,r=state.r[c.id];return `<article class="tip">${posterBtn(c,'sm')}
     <div class="tip-body"><div class="tip-top"><div><h3>${esc(ttl(c))}</h3><p class="meta">${meta(c)}</p>${castHtml(c)}</div>
       ${personal?`<div class="pct">${x.pct}%<small>match</small></div>`:''}</div>
       ${personal&&x.because.length?`<p class="why">${t('because',x.because.map(b=>`<b>${esc(short(b.title))}</b>`).join(t('and')))}</p>`:''}
@@ -2767,7 +2792,7 @@ function viewNieuw(m){
   return `<div class="wrap" style="padding:0;gap:16px">
   <p class="meta">${all.length?t('new_intro',list.length):t('new_none')}</p>
   ${lastFb()}
-  <div class="tips">${list.map(c=>{const r=state.r[c.id],x=score(c,m);return `<article class="tip">${poster(c,'sm')}
+  <div class="tips">${list.map(c=>{const r=state.r[c.id],x=score(c,m);return `<article class="tip">${posterBtn(c,'sm')}
     <div class="tip-body"><div class="tip-top"><div><h3>${esc(ttl(c))}</h3><p class="meta">${meta(c)}</p>${castHtml(c)}</div>
       ${personal&&!seen(c.id)?`<div class="pct">${x.pct}%<small>match</small></div>`:''}</div>
       <p class="why"><b>${t('added_on',fmtDay(c))}</b>${r?` · ${t('your_rating',t('name')[r])}`:''}</p>
@@ -2801,6 +2826,27 @@ function viewLijst(){
 function hitsHtml(q){const h=CAT.filter(c=>c.title.toLowerCase().includes(q)||ttl(c).toLowerCase().includes(q)||(CAST[c.id]||'').toLowerCase().includes(q)).slice(0,40);
   return h.length?`<details open><summary>${t('found')}<span class="n">${h.length}</span></summary>${h.map(row).join('')}</details>`:`<p class="meta">${t('notfound')}</p>`}
 
+/* Vensters: alles over één titel, en de poster groot. De poster kan bovenop het titelvenster openen. */
+const dlgInfo=document.getElementById('dlg-info'),dlgZoom=document.getElementById('dlg-zoom');
+const closeBtn=()=>`<button type="button" class="dlg-x" data-act="close" aria-label="${t('close')}">✕</button>`;
+function openInfo(c){
+  const m=buildModel(),x=score(c,m),r=state.r[c.id],personal=m.opinions>=3&&!seen(c.id);
+  dlgInfo.innerHTML=`${closeBtn()}<div class="dlg-in">${posterBtn(c)}
+    <div class="info"><h2 id="dlg-t">${esc(ttl(c))}</h2><p class="meta">${meta(c)}</p>
+      ${personal?`<p class="pct">${x.pct}% match</p>`:''}${castHtml(c)}<p>${esc(blurb(c))}</p>
+      ${personal&&x.because.length?`<p class="why">${t('because',x.because.map(b=>`<b>${esc(short(b.title))}</b>`).join(t('and')))}</p>`:''}
+      <div class="chips">${c.tags.map(k=>`<span class="chip${x.hits.includes(k)?' hit':''}">${esc(lbl(k))}</span>`).join('')}</div></div>
+    ${quickRate(c.id,SEEN.includes(r||'-')?r:null)}
+    <div class="acts"><button type="button" class="btn" data-act="rate" data-id="${c.id}" data-v="z">${t('name').z}</button>
+      <a href="https://www.justwatch.com/nl/zoeken?q=${encodeURIComponent(short(c.title))}" target="_blank" rel="noopener">${t('where')}</a></div></div>`;
+  dlgInfo.showModal();dlgInfo.querySelector('.dlg-in').scrollTop=0;
+}
+function openZoom(c){
+  dlgZoom.setAttribute('aria-label',ttl(c));dlgZoom.innerHTML=closeBtn()+poster(c,'',true);dlgZoom.showModal();
+}
+dlgInfo.addEventListener('click',e=>{if(e.target===dlgInfo)dlgInfo.close()});
+dlgZoom.addEventListener('click',()=>dlgZoom.close());
+
 function render(){
   requestAnimationFrame(()=>{const a=document.querySelector('.ask');document.body.classList.toggle('has-ask',!!a);if(a)document.documentElement.style.setProperty('--askh',a.offsetHeight+'px')});
   dropWatchlist();
@@ -2826,7 +2872,10 @@ document.addEventListener('click',e=>{
   if(a==='tab'){ui.tab=v;ui.more=24;ui.confirm=false;ui.last=null;render();window.scrollTo(0,0)}
   else if(a==='flt'){ui.flt=v;saveLocal();render()}
   else if(a==='lang'){lang=v;saveLocal();render()}
-  else if(a==='rate'){if(Date.now()-lastRate<450)return;lastRate=Date.now();setRate(id,v);focusCard()}
+  else if(a==='rate'){if(Date.now()-lastRate<450)return;lastRate=Date.now();if(dlgInfo.open)dlgInfo.close();setRate(id,v);focusCard()}
+  else if(a==='info')openInfo(BY[id]);
+  else if(a==='zoom')openZoom(BY[id]);
+  else if(a==='close'){const d=b.closest('dialog');if(d.open)d.close()}
   else if(a==='undo'){if(Date.now()-lastRate<450)return;lastRate=Date.now();const h=hist.pop();if(h){cur=h[0];setRate(h[0],h[1],true);focusCard()}}
   else if(a==='open'){ui.open=ui.open===id?null:id;render()}
   else if(a==='more'){ui.more+=24;render()}
@@ -2849,7 +2898,7 @@ document.addEventListener('input',e=>{if(e.target.dataset.sel==='q'){ui.q=e.targ
   document.getElementById('hits').innerHTML=q?hitsHtml(q):''}});
 document.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&e.target.id==='gh-token'){document.querySelector('[data-act="gh-on"]').click();return}
-  if(ui.tab!=='rate'||!cur||e.metaKey||e.ctrlKey||e.altKey||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+  if(ui.tab!=='rate'||!cur||dlgInfo.open||dlgZoom.open||e.metaKey||e.ctrlKey||e.altKey||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
   const k={'1':'t','2':'l','3':'w','4':'x',' ':'n'}[e.key];
   if(k&&!(e.key===' '&&e.target.tagName==='BUTTON')){e.preventDefault();setRate(cur,k)}});
 
