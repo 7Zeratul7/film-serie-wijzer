@@ -21,6 +21,14 @@ Je oordelen worden in de browser bewaard (`localStorage`).
 De hoofdacteurs (of stemmen bij animatie) staan per titel in `CAST` in `index.html`, met de titel-id als sleutel.
 Ze verschijnen onder de titel en je kunt er in Mijn lijst op zoeken. Documentaires en anthologieseries hebben er geen.
 
+## Trailers
+
+De knop Trailer speelt de trailer af in de speler van YouTube zelf. De YouTube-id's staan per titel-id in `TRAILERS` in
+`index.html`. Titels zonder regel krijgen een knop die op YouTube naar de trailer zoekt. De speler werkt alleen op de
+website: open je `index.html` als los bestand, dan opent de knop YouTube.
+De trailers zijn opgezocht met [KinoCheck](https://kinocheck.com/), Wikidata en de
+[trailerlijst van W2TCH](https://huggingface.co/datasets/w2tch/youtube-trailers-top250) (CC BY 4.0).
+
 ## Posters
 
 De posters komen van [The Movie Database](https://www.themoviedb.org/). De paden staan in `POSTERS` in `index.html`.
