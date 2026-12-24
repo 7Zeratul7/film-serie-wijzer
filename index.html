@@ -49,6 +49,17 @@ p{margin:0}
 .seg button{border:0;background:none;padding:6px 14px;border-radius:999px;font-weight:500;font-size:.9rem;color:var(--muted)}
 .seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgb(0 0 0/.15)}
 .ctrl{display:flex;flex-wrap:wrap;gap:8px}
+/* filter films/series: eigen balk onder de tabs, blijft bovenin staan bij scrollen */
+.fbar{position:sticky;top:0;z-index:15;background:var(--bg);display:flex;align-items:center;gap:10px;
+  margin:-12px 0 -8px;padding:max(8px,env(safe-area-inset-top,0px)) 0 8px}
+.fbar-l{font-size:.85rem;font-weight:600;color:var(--muted)}
+.fseg{flex:1;max-width:520px;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--sunk);border:1px solid var(--line);border-radius:12px;padding:4px}
+.fseg button{border:0;background:none;border-radius:9px;padding:9px 6px;font-weight:600;font-size:.95rem;color:var(--muted);
+  display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;min-width:0}
+.fseg button:hover{color:var(--ink)}
+.fseg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);box-shadow:0 1px 3px rgb(0 0 0/.25)}
+.fseg .fc{font:500 .75rem var(--body);opacity:.75;font-variant-numeric:tabular-nums}
+@media(max-width:380px){.fseg .fc{display:none}.fbar-l{display:none}}
 .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto}
 .tabs button{border:0;background:none;padding:10px 14px;font-family:var(--display);font-weight:700;font-size:1.02rem;color:var(--muted);
   border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap}
@@ -257,11 +268,6 @@ summary .n{font:500 .8rem var(--body);color:var(--muted);margin-left:6px}
       <button type="button" data-act="lang" data-v="nl" aria-label="Nederlands">NL</button>
       <button type="button" data-act="lang" data-v="en" aria-label="English">EN</button>
       <button type="button" data-act="lang" data-v="es" aria-label="Español">ES</button>
-    </div>
-    <div class="seg" role="group" aria-label="Films / Series">
-      <button type="button" data-act="flt" data-v="a" data-t="f_all">Alles</button>
-      <button type="button" data-act="flt" data-v="f" data-t="f_films">Films</button>
-      <button type="button" data-act="flt" data-v="s" data-t="f_series">Series</button>
     </div></div>
   </header>
   <nav class="tabs" role="tablist">
@@ -270,9 +276,15 @@ summary .n{font:500 .8rem var(--body);color:var(--muted);margin-left:6px}
     <button type="button" role="tab" data-act="tab" data-v="lijst"><span data-t="tab_list">Mijn lijst</span> <span class="n" id="n-lijst">0</span></button>
     <button type="button" role="tab" data-act="tab" data-v="nieuw"><span data-t="tab_new">Nieuw toegevoegd</span> <span class="n" id="n-nieuw">0</span></button>
   </nav>
+  <div class="fbar" role="group" aria-label="Films / Series"><span class="fbar-l" data-t="f_show">Toon</span>
+    <div class="fseg">
+      <button type="button" data-act="flt" data-v="a"><span aria-hidden="true">🍿</span> <span data-t="f_all">Alles</span> <span class="fc" id="fc-a"></span></button>
+      <button type="button" data-act="flt" data-v="f"><span aria-hidden="true">🎬</span> <span data-t="f_films">Films</span> <span class="fc" id="fc-f"></span></button>
+      <button type="button" data-act="flt" data-v="s"><span aria-hidden="true">📺</span> <span data-t="f_series">Series</span> <span class="fc" id="fc-s"></span></button>
+    </div></div>
   <main id="view"></main>
   <p class="foot"><button type="button" class="link" data-act="tab" data-v="stats" data-t="stats_link">Statistieken (beheer)</button></p>
-  <p class="foot" id="versie"><span data-t="version">Versie</span> 3.9 · 25-12-2026 00:36</p>
+  <p class="foot" id="versie"><span data-t="version">Versie</span> 4.0 · 25-12-2026 00:43</p>
   <footer class="foot" id="tmdb" data-t="tmdb" hidden>Posters via The Movie Database. Deze site gebruikt TMDB en de TMDB-API, maar is niet goedgekeurd of gecertificeerd door TMDB.</footer>
 </div>
 <dialog id="dlg-info" aria-labelledby="dlg-t"></dialog>
@@ -1673,7 +1685,7 @@ const LBL={mindfuck:'mindbender',slowburn:'slow burn',zwartehumor:'zwarte humor'
 let lang='nl';
 const TX={nl:{
   intro:'Vertel wat je gezien hebt en wat je ervan vond. De wijzer zoekt wat je hierna moet kijken.',
-  f_all:'Alles',f_films:'Films',f_series:'Series',tab_rate:'Beoordelen',tab_tips:'Tips voor jou',tab_list:'Mijn lijst',version:'Versie',
+  f_show:'Toon',f_all:'Alles',f_films:'Films',f_series:'Series',tab_rate:'Beoordelen',tab_tips:'Tips voor jou',tab_list:'Mijn lijst',version:'Versie',
   tmdb:'Posters via The Movie Database. Deze site gebruikt TMDB en de TMDB-API, maar is niet goedgekeurd of gecertificeerd door TMDB.',
   film:'Film',serie:'Serie',
   name:{t:'Geweldig',l:'Leuk',w:'Weet niet goed',x:'Niet mijn ding',z:'Lijkt me niks',n:'Niet gezien'},
@@ -1726,7 +1738,7 @@ const TX={nl:{
   new_none_flt:'Geen nieuwe titels in deze selectie. Zet het filter op Alles.',your_rating:s=>`Jouw oordeel: ${s}`,nx_h:'Hierna kijken',nx_r:{v:'Volgend deel',s:'Het verhaal gaat hier verder',o:'Spin-off hiervan',p:'Prequel, speelt zich eerder af'},fw_h:'Eerst kijken',fw_nice:'Handig om vooraf te zien',fw_all:'Alles gezien',fw_un:'Nog niet gezien',fw_ext:'Niet in de wijzer',fw_more:n=>`+${n} meer`,fw_r:{v:'Eerder deel',s:'Het verhaal gaat hierop verder',o:'Hier komt deze spin-off uit voort',p:'Kwam eerder uit, dit is de voorgeschiedenis',w:'Zelfde wereld of personages',x:'Deze titel verwijst ernaar'},close:'Sluiten',trailer:'Trailer',tr_find:'Trailer zoeken op YouTube',tr_of:s=>`Trailer van ${s}`,tr_no:'Speelt de trailer niet?',tr_yt:'Bekijk hem op YouTube',zoom:s=>`Poster van ${s} groter bekijken`
 },en:{
   intro:'Tell us what you have seen and what you thought of it. The guide finds what to watch next.',
-  f_all:'All',f_films:'Films',f_series:'Series',tab_rate:'Rate',tab_tips:'Your picks',tab_list:'My list',version:'Version',
+  f_show:'Show',f_all:'All',f_films:'Films',f_series:'Series',tab_rate:'Rate',tab_tips:'Your picks',tab_list:'My list',version:'Version',
   tmdb:'Posters via The Movie Database. This site uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.',
   film:'Film',serie:'Series',
   name:{t:'Loved it',l:'Liked it',w:'Not sure',x:'Not for me',z:'Not interested',n:'Not seen'},
@@ -1779,7 +1791,7 @@ const TX={nl:{
   new_none_flt:'No new titles in this selection. Set the filter to All.',your_rating:s=>`Your rating: ${s}`,nx_h:'Watch next',nx_r:{v:'Next part',s:'The story continues here',o:'Spin-off of this',p:'Prequel, set earlier'},fw_h:'Watch first',fw_nice:'Good to see beforehand',fw_all:'All seen',fw_un:'Not seen yet',fw_ext:'Not in the guide',fw_more:n=>`+${n} more`,fw_r:{v:'Earlier part',s:'The story continues from this',o:'This spin-off grew out of it',p:'Came out earlier, this is its prequel',w:'Same world or characters',x:'This title refers to it'},close:'Close',trailer:'Trailer',tr_find:'Find trailer on YouTube',tr_of:s=>`Trailer for ${s}`,tr_no:'Trailer not playing?',tr_yt:'Watch it on YouTube',zoom:s=>`View larger poster of ${s}`
 },es:{
   intro:'Cuéntanos qué has visto y qué te pareció. La guía busca qué ver después.',
-  f_all:'Todo',f_films:'Películas',f_series:'Series',tab_rate:'Valorar',tab_tips:'Para ti',tab_list:'Mi lista',version:'Versión',
+  f_show:'Mostrar',f_all:'Todo',f_films:'Películas',f_series:'Series',tab_rate:'Valorar',tab_tips:'Para ti',tab_list:'Mi lista',version:'Versión',
   tmdb:'Pósteres de The Movie Database. Este sitio usa TMDB y las API de TMDB, pero no está respaldado, certificado ni aprobado por TMDB.',
   film:'Película',serie:'Serie',
   name:{t:'Me encantó',l:'Me gustó',w:'No estoy seguro',x:'No es lo mío',z:'No me interesa',n:'No la he visto'},
@@ -4286,6 +4298,7 @@ function render(){
   document.querySelectorAll('[data-act="lang"]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===lang));
   const m=buildModel();
   document.querySelectorAll('[data-act="flt"]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===ui.flt));
+  {const nf=CAT.filter(c=>c.type==='f').length;document.getElementById('fc-a').textContent=CAT.length;document.getElementById('fc-f').textContent=nf;document.getElementById('fc-s').textContent=CAT.length-nf}
   document.querySelectorAll('[data-act="tab"][role="tab"]').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===ui.tab));
   document.getElementById('n-lijst').textContent=Object.values(state.r).filter(c=>c!=='n').length;
   document.getElementById('n-nieuw').textContent=newList().filter(inFlt).length;
