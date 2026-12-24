@@ -272,7 +272,7 @@ summary .n{font:500 .8rem var(--body);color:var(--muted);margin-left:6px}
   </nav>
   <main id="view"></main>
   <p class="foot"><button type="button" class="link" data-act="tab" data-v="stats" data-t="stats_link">Statistieken (beheer)</button></p>
-  <p class="foot" id="versie"><span data-t="version">Versie</span> 3.7 · 24-12-2026 21:35</p>
+  <p class="foot" id="versie"><span data-t="version">Versie</span> 3.8 · 25-12-2026 00:21</p>
   <footer class="foot" id="tmdb" data-t="tmdb" hidden>Posters via The Movie Database. Deze site gebruikt TMDB en de TMDB-API, maar is niet goedgekeurd of gecertificeerd door TMDB.</footer>
 </div>
 <dialog id="dlg-info" aria-labelledby="dlg-t"></dialog>
@@ -1707,6 +1707,7 @@ const TX={nl:{
   acc_merge:(n,k)=>`Op dit apparaat staan ${k} oordelen. Die worden toegevoegd aan het account van ${n}. Doorgaan?`,
   acc_keep:k=>`Je ${k} oordelen op dit apparaat gaan mee naar het account dat je kiest of maakt.`,
   acc_nosw:'Wisselen lukt pas als alles gesynchroniseerd is. Probeer het zo opnieuw.',acc_ren_q:'Nieuwe naam voor dit account:',
+  acc_pin:'Pincode instellen',acc_pin_q:'Kies een pincode van minstens 4 cijfers voor dit account:',acc_pin_ask:n=>`Pincode van ${n}:`,acc_pin_bad:'Verkeerde pincode.',acc_pin_short:'Een pincode moet minstens 4 cijfers zijn.',acc_pin_ok:'Pincode ingesteld. Wie dit account kiest, moet hem invullen.',acc_pin_on:'Dit account heeft een pincode.',
   stats_link:'Statistieken (beheer)',st_h:'Hoe goed voorspelt de wijzer?',st_intro:'Bij elk oordeel noteert de wijzer eerst wat hij dacht dat je zou geven. Hier zie je hoe vaak dat klopte en of hij beter wordt. Deze cijfers gaan over de oordelen op dit apparaat of account.',
   st_live:'Voorspellingen tot nu toe',st_n:'voorspellingen',st_exact:'precies goed',st_exact_h:'zelfde oordeel als jij',st_near:'bijna goed',st_near_h:'hooguit één stap ernaast',st_mae:'gemiddelde afwijking',st_mae_h:'punten op een schaal van 100',
   st_prec:'trefzekerheid tips',st_prec_h:n=>`deel van de ${n} titels die hij zou aanraden dat je goed of leuk vond`,st_recall:'gevonden favorieten',st_recall_h:n=>`deel van de ${n} titels die je goed of leuk vond dat hij had zien aankomen`,
@@ -1757,6 +1758,7 @@ const TX={nl:{
   acc_merge:(n,k)=>`This device has ${k} ratings. They will be added to ${n}'s account. Continue?`,
   acc_keep:k=>`Your ${k} ratings on this device move to the account you pick or create.`,
   acc_nosw:'You can switch once everything is synced. Please try again in a moment.',acc_ren_q:'New name for this account:',
+  acc_pin:'Set PIN',acc_pin_q:'Choose a PIN of at least 4 digits for this account:',acc_pin_ask:n=>`PIN for ${n}:`,acc_pin_bad:'Wrong PIN.',acc_pin_short:'A PIN needs at least 4 digits.',acc_pin_ok:'PIN set. Anyone who picks this account has to enter it.',acc_pin_on:'This account has a PIN.',
   stats_link:'Statistics (admin)',st_h:'How well does the guide predict?',st_intro:'Before every rating, the guide notes what it expected you to give. Here you can see how often it was right and whether it is improving. These figures cover the ratings on this device or account.',
   st_live:'Predictions so far',st_n:'predictions',st_exact:'exactly right',st_exact_h:'same rating as yours',st_near:'nearly right',st_near_h:'at most one step off',st_mae:'average error',st_mae_h:'points on a 100-point scale',
   st_prec:'tip accuracy',st_prec_h:n=>`share of ${n} titles it would recommend that you loved or liked`,st_recall:'favourites found',st_recall_h:n=>`share of ${n} titles you loved or liked that it predicted`,
@@ -1807,6 +1809,7 @@ const TX={nl:{
   acc_merge:(n,k)=>`Este dispositivo tiene ${k} valoraciones. Se añadirán a la cuenta de ${n}. ¿Continuar?`,
   acc_keep:k=>`Tus ${k} valoraciones de este dispositivo pasan a la cuenta que elijas o crees.`,
   acc_nosw:'Podrás cambiar cuando todo esté sincronizado. Inténtalo de nuevo en un momento.',acc_ren_q:'Nuevo nombre para esta cuenta:',
+  acc_pin:'Poner PIN',acc_pin_q:'Elige un PIN de al menos 4 cifras para esta cuenta:',acc_pin_ask:n=>`PIN de ${n}:`,acc_pin_bad:'PIN incorrecto.',acc_pin_short:'Un PIN necesita al menos 4 cifras.',acc_pin_ok:'PIN establecido. Quien elija esta cuenta tendrá que introducirlo.',acc_pin_on:'Esta cuenta tiene PIN.',
   stats_link:'Estadísticas (administración)',st_h:'¿Qué tan bien predice la guía?',st_intro:'Antes de cada valoración, la guía anota lo que esperaba que dieras. Aquí ves cuántas veces acertó y si va mejorando. Estas cifras se refieren a las valoraciones de este dispositivo o cuenta.',
   st_live:'Predicciones hasta ahora',st_n:'predicciones',st_exact:'acierto exacto',st_exact_h:'la misma valoración que tú',st_near:'casi acierto',st_near_h:'como mucho un paso de diferencia',st_mae:'error medio',st_mae_h:'puntos en una escala de 100',
   st_prec:'precisión de recomendaciones',st_prec_h:n=>`parte de ${n} títulos que recomendaría que te encantaron o gustaron`,st_recall:'favoritos encontrados',st_recall_h:n=>`parte de ${n} títulos que te encantaron o gustaron que había predicho`,
@@ -3842,10 +3845,11 @@ async function flush(){
 const GH_FILE='filmseriewijzer.json',GH_API='https://api.github.com',GH_RX=/^filmseriewijzer(-[a-z0-9-]+)?\.json$/;
 /* Accounts: ieder account is een eigen bestand in dezelfde Gist. filmseriewijzer.json is het eerste account
    (van wie het token is), nieuwe accounts krijgen filmseriewijzer-<naam>.json. Het apparaat onthoudt welk bestand van hem is. */
-let gh={token:'',gist:'',user:'',file:'',name:'',status:'',at:0,busy:false,profs:[]},ghTimer=0,ghDirty=false;
+let gh={token:'',gist:'',user:'',file:'',name:'',pin:'',status:'',at:0,busy:false,profs:[]},ghTimer=0,ghDirty=false;
 function ghLoad(){try{const g=JSON.parse(localStorage.getItem(LS+'-gh'));if(g&&g.token)Object.assign(gh,{token:g.token,gist:g.gist||'',user:g.user||'',
   file:g.file===undefined?GH_FILE:g.file,name:g.name||''})}catch(e){}}
 function ghSave(){try{gh.token?localStorage.setItem(LS+'-gh',JSON.stringify({token:gh.token,gist:gh.gist,user:gh.user,file:gh.file,name:gh.name})):localStorage.removeItem(LS+'-gh')}catch(e){}}
+async function pinHash(f,v){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('fsw:'+f+':'+v));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 function backup(){try{if(Object.keys(state.r).length)localStorage.setItem(LS+'-backup',JSON.stringify({at:Date.now(),file:gh.file,name:gh.name,state}))}catch(e){}}
 async function ghReq(path,opt={}){
   const r=await fetch(GH_API+path,{...opt,cache:'no-store',headers:{Authorization:'Bearer '+gh.token,Accept:'application/vnd.github+json',
@@ -3854,7 +3858,7 @@ async function ghReq(path,opt={}){
   if(!r.ok){const e=new Error('http '+r.status);e.status=r.status;throw e}
   return r.json();
 }
-const ghFiles=()=>({[gh.file]:{content:JSON.stringify({app:'filmseriewijzer',name:gh.name,r:state.r,t:state.t,p:state.p})}});
+const ghFiles=()=>({[gh.file]:{content:JSON.stringify({app:'filmseriewijzer',name:gh.name,pin:gh.pin||undefined,r:state.r,t:state.t,p:state.p})}});
 async function ghFind(){
   for(let page=1;page<=10;page++){const l=await ghReq(`/gists?per_page=100&page=${page}`);
     const g=l.find(x=>x.files&&Object.keys(x.files).some(f=>GH_RX.test(f)));if(g)return g.id;if(l.length<100)break}
@@ -3869,7 +3873,7 @@ async function ghRead(g,f){const x=g&&g.files[f];if(!x)return null;let txt=x.con
   try{return JSON.parse(txt||'null')}catch(e){return null}}
 async function ghProfiles(g){const out=[];if(!g)return out;
   for(const f of Object.keys(g.files).filter(f=>GH_RX.test(f))){const d=await ghRead(g,f);
-    out.push({file:f,name:(d&&d.name)||(f===GH_FILE?gh.user:f.slice(16,-5)),n:d&&d.r?Object.values(d.r).filter(v=>SEEN.includes(v)).length:0})}
+    out.push({file:f,name:(d&&d.name)||(f===GH_FILE?gh.user:f.slice(16,-5)),n:d&&d.r?Object.values(d.r).filter(v=>SEEN.includes(v)).length:0,pin:(d&&d.pin)||''})}
   return out.sort((x,y)=>(x.file===GH_FILE?-1:y.file===GH_FILE?1:x.name.localeCompare(y.name)));
 }
 async function ghSync(){
@@ -3879,6 +3883,7 @@ async function ghSync(){
     const g=await ghRemote();gh.profs=await ghProfiles(g);
     if(!gh.file){gh.status='pick';ghSave();gh.busy=false;render();return}
     const d=await ghRead(g,gh.file);
+    if(d&&!gh.pinNew)gh.pin=d.pin||'';
     if(!gh.name)gh.name=(d&&d.name)||(gh.profs.find(x=>x.file===gh.file)||{}).name||gh.user;
     const first=gh.first;gh.first=false;
     if(first&&d&&d.r&&Object.keys(d.r).length&&Object.keys(state.r).length){
@@ -3886,12 +3891,13 @@ async function ghSync(){
       await ghReq('/gists/'+gh.gist,{method:'PATCH',body:JSON.stringify({files:ghFiles()})})}
     else if(d&&d.r&&(d.t||0)>(state.t||0)){state={r:d.r,t:d.t,p:Array.isArray(d.p)?d.p:state.p};cur=null;hist=[];saveLocal();pushCloud()}
     else if(!g)gh.gist=(await ghReq('/gists',{method:'POST',body:JSON.stringify({description:'Film- en Seriewijzer: oordelen',public:false,files:ghFiles()})})).id;
-    else if(!d||(d.t||0)<(state.t||0)||d.name!==gh.name)await ghReq('/gists/'+gh.gist,{method:'PATCH',body:JSON.stringify({files:ghFiles()})});
+    else if(!d||(d.t||0)<(state.t||0)||d.name!==gh.name||(d.pin||'')!==(gh.pin||''))await ghReq('/gists/'+gh.gist,{method:'PATCH',body:JSON.stringify({files:ghFiles()})});
     if(!d||d.name!==gh.name)gh.profs=gh.profs.filter(x=>x.file!==gh.file).concat({file:gh.file,name:gh.name,n:0});
-    gh.status='ok';gh.at=Date.now();ghSave();
+    gh.profs=gh.profs.map(x=>x.file===gh.file?{...x,pin:gh.pin||''}:x);
+    gh.status=gh.pinNew?'pinok':'ok';gh.pinNew=false;gh.at=Date.now();ghSave();
   }catch(e){gh.status=e.auth?'bad':'fail';if(e.auth){gh.token='';gh.user='';gh.gist='';gh.file='';gh.name='';ghSave()}}
   gh.busy=false;render();
-  if(ghDirty&&gh.status==='ok')ghPush();
+  if(ghDirty&&(gh.status==='ok'||gh.status==='pinok'))ghPush();
 }
 function ghPush(){if(!gh.token||!gh.file)return;ghDirty=true;clearTimeout(ghTimer);ghTimer=setTimeout(ghSync,1500)}
 function ghMsg(){
@@ -3899,6 +3905,9 @@ function ghMsg(){
   if(gh.status==='bad')return `<span class="err">${t('gh_bad')}</span>`;
   if(gh.status==='fail')return `<span class="err">${t('gh_fail')}</span>`;
   if(gh.status==='taken')return `<span class="err">${t('acc_taken')}</span>`;
+  if(gh.status==='pinbad')return `<span class="err">${t('acc_pin_bad')}</span>`;
+  if(gh.status==='pinshort')return `<span class="err">${t('acc_pin_short')}</span>`;
+  if(gh.status==='pinok')return `<span class="ok">${t('acc_pin_ok')}</span>`;
   if(gh.status==='nosw')return `<span class="err">${t('acc_nosw')}</span>`;
   if(gh.status==='ok')return `<span class="ok">${t('gh_ok',new Date(gh.at).toLocaleTimeString(lang==='en'?'en-GB':lang==='es'?'es-ES':'nl-NL',{hour:'2-digit',minute:'2-digit'}))}</span>`;
   return '';
@@ -3907,7 +3916,7 @@ function viewGh(){
   const k=Object.values(state.r).filter(v=>v).length;
   if(gh.token&&!gh.file)return `<section class="gh panel" aria-labelledby="gh-h"><h3 id="gh-h">${t('acc_pick')}</h3>
     <p>${t('acc_intro')}</p>
-    ${gh.profs.length?`<div class="acts">${gh.profs.map(x=>`<button type="button" class="btn" data-act="acc-pick" data-f="${esc(x.file)}">${esc(x.name)}</button>`).join('')}</div>`:''}
+    ${gh.profs.length?`<div class="acts">${gh.profs.map(x=>`<button type="button" class="btn" data-act="acc-pick" data-f="${esc(x.file)}">${x.pin?'🔒 ':''}${esc(x.name)}</button>`).join('')}</div>`:''}
     <p class="meta" style="margin-top:12px">${t('acc_new')}</p>
     <div class="acts"><input type="text" id="acc-name" placeholder="${t('acc_name')}" maxlength="30" autocomplete="off" aria-label="${t('acc_name')}">
       <button type="button" class="btn primary" data-act="acc-new">${t('acc_make')}</button></div>
@@ -3915,10 +3924,12 @@ function viewGh(){
     <div class="acts" style="margin-top:8px"><button type="button" class="btn" data-act="gh-off">${t('gh_off')}</button></div></section>`;
   return `<section class="gh panel" aria-labelledby="gh-h"><h3 id="gh-h">${t('gh_h')}</h3>
   ${gh.token?`<p><b>${esc(t('acc_cur',gh.name||gh.user))}</b> <span id="gh-msg" aria-live="polite">${ghMsg()}</span></p>
+    ${gh.pin?`<p class="meta">🔒 ${t('acc_pin_on')}</p>`:''}
     ${gh.profs.length>1?`<p class="meta">${esc(t('acc_all',gh.profs.map(x=>x.name).join(', ')))}</p>`:''}
     <div class="acts"><button type="button" class="btn primary" data-act="gh-now">${t('gh_now')}</button>
       <button type="button" class="btn" data-act="acc-switch">${t('acc_switch')}</button>
       <button type="button" class="btn" data-act="acc-rename">${t('acc_rename')}</button>
+      <button type="button" class="btn" data-act="acc-pin">${t('acc_pin')}</button>
       <button type="button" class="btn" data-act="gh-off">${t('gh_off')}</button></div>`
   :`<p>${t('gh_intro')} ${t('gh_how')}</p>
     <p><a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=Film-%20en%20Seriewijzer" target="_blank" rel="noopener">${t('gh_make')}</a></p>
@@ -4289,17 +4300,23 @@ document.addEventListener('click',e=>{
   else if(a==='reset-no'){ui.confirm=false;render()}
   else if(a==='reset-yes'){state={r:{},t:Date.now(),p:[]};hist=[];ui.last=null;cur=null;ui.confirm=false;saveLocal();pushCloud();ghPush();render()}
   else if(a==='gh-on'){const i=document.getElementById('gh-token'),v=(i&&i.value||'').trim();if(!v)return;
-    gh={token:v,gist:'',user:'',file:'',name:'',status:'',at:0,busy:false,profs:[],first:true};ghSync()}
+    gh={token:v,gist:'',user:'',file:'',name:'',pin:'',status:'',at:0,busy:false,profs:[],first:true};ghSync()}
   else if(a==='acc-pick'){const f=b.dataset.f,pr=gh.profs.find(x=>x.file===f);if(!pr)return;
+    (async()=>{if(pr.pin){const v=(prompt(t('acc_pin_ask',pr.name))||'').trim();if(!v)return;
+      if(await pinHash(f,v)!==pr.pin){gh.status='pinbad';paintGh();return}}
     const k=Object.values(state.r).filter(v=>v).length;if(k&&pr.n&&!confirm(t('acc_merge',pr.name,k)))return;
-    gh.file=f;gh.name=pr.name;gh.first=true;gh.status='';ghSave();ghSync()}
+    gh.file=f;gh.name=pr.name;gh.pin=pr.pin;gh.first=true;gh.status='';ghSave();ghSync()})()}
+  else if(a==='acc-pin'){(async()=>{const v=(prompt(t('acc_pin_q'))||'').trim();if(!v)return;
+    if(!/^\d{4,}$/.test(v)){gh.status='pinshort';paintGh();return}
+    clearTimeout(ghTimer);await ghSync();if(gh.status!=='ok')return;
+    gh.pin=await pinHash(gh.file,v);gh.pinNew=true;ghSync()})()}
   else if(a==='acc-new'){const i=document.getElementById('acc-name'),v=(i&&i.value||'').trim().slice(0,30);if(!v)return;
     if(gh.profs.some(x=>x.name.toLowerCase()===v.toLowerCase())){gh.status='taken';paintGh();return}
     let base='filmseriewijzer-'+(slug(v)||'account'),f=base+'.json',n=2;while(gh.profs.some(x=>x.file===f))f=base+'-'+(n++)+'.json';
     gh.file=f;gh.name=v;gh.first=true;gh.status='';ghSave();ghSync()}
   else if(a==='acc-switch'){(async()=>{clearTimeout(ghTimer);if(gh.busy)return;await ghSync();
     if(gh.status!=='ok'){gh.status='nosw';paintGh();return}
-    backup();state={r:{},t:0,p:[]};hist=[];cur=null;ui.last=null;saveLocal();gh.file='';gh.name='';gh.status='';ghSave();ghSync()})()}
+    backup();state={r:{},t:0,p:[]};hist=[];cur=null;ui.last=null;saveLocal();gh.file='';gh.name='';gh.pin='';gh.status='';ghSave();ghSync()})()}
   else if(a==='acc-rename'){const v=(prompt(t('acc_ren_q'),gh.name||'')||'').trim().slice(0,30);if(!v||v===gh.name)return;
     if(gh.profs.some(x=>x.file!==gh.file&&x.name.toLowerCase()===v.toLowerCase())){gh.status='taken';paintGh();return}
     gh.name=v;ghSave();ghSync()}
@@ -4307,7 +4324,7 @@ document.addEventListener('click',e=>{
   else if(a==='st-copy'){const txt=JSON.stringify(state.p.map(e=>({...e,titel:BY[e.i]?BY[e.i].title:e.i,voorspeld:clsOf(e.c)})),null,1),msg=document.getElementById('st-msg');
     const fail=()=>{msg.textContent=t('st_copy_fail');let ta=document.getElementById('st-json');if(!ta){ta=document.createElement('textarea');ta.id='st-json';ta.rows=6;ta.style.width='100%';msg.parentNode.after(ta)}ta.value=txt;ta.select()};
     try{navigator.clipboard.writeText(txt).then(()=>msg.textContent=t('st_copied'),fail)}catch(err){fail()}}
-  else if(a==='gh-off'){clearTimeout(ghTimer);gh={token:'',gist:'',user:'',file:'',name:'',status:'',at:0,busy:false,profs:[]};ghSave();render()}
+  else if(a==='gh-off'){clearTimeout(ghTimer);gh={token:'',gist:'',user:'',file:'',name:'',pin:'',status:'',at:0,busy:false,profs:[]};ghSave();render()}
 });
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&gh.token&&gh.file&&Date.now()-gh.at>20000)ghSync()});
 /* Onthoud welke groepen in Mijn lijst open staan, zodat ze open blijven na een nieuw oordeel */
