@@ -9,7 +9,7 @@
    Elke titel krijgt een getekende "poster" in de kleur van zijn genre. */
 :root{
   --bg:#eceef6; --surface:#ffffff; --sunk:#e1e4f0; --ink:#171a30; --muted:#5a6080; --line:#d3d7e6;
-  --accent:#b3134f; --accent-ink:#ffffff; --accent-soft:#f7dde7;
+  --accent:#3b4bd8; --accent-ink:#ffffff; --accent-soft:#e0e4fb;
   --gold:#8a5a00; --gold-soft:#f6e9c9;
   --good:#17754c; --good-soft:#d9f0e4; --bad:#a23226; --bad-soft:#f6dedb;
   --display:"Bricolage Grotesque","Avenir Next","Segoe UI",system-ui,sans-serif;
@@ -19,12 +19,12 @@
 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
   --bg:#0f1124; --surface:#191c37; --sunk:#141630; --ink:#eceefa; --muted:#9ba1c2; --line:#2b3056;
-  --accent:#ff6a9c; --accent-ink:#2a0514; --accent-soft:#3a1a36;
+  --accent:#8f9cff; --accent-ink:#0d1240; --accent-soft:#232a5c;
   --gold:#ffc861; --gold-soft:#3a3020;
   --good:#63d6a2; --good-soft:#173a33; --bad:#ff8f80; --bad-soft:#41202c; color-scheme:dark } }
 :root[data-theme="dark"]{
   --bg:#0f1124; --surface:#191c37; --sunk:#141630; --ink:#eceefa; --muted:#9ba1c2; --line:#2b3056;
-  --accent:#ff6a9c; --accent-ink:#2a0514; --accent-soft:#3a1a36;
+  --accent:#8f9cff; --accent-ink:#0d1240; --accent-soft:#232a5c;
   --gold:#ffc861; --gold-soft:#3a3020;
   --good:#63d6a2; --good-soft:#173a33; --bad:#ff8f80; --bad-soft:#41202c; color-scheme:dark }
 
@@ -49,6 +49,7 @@ p{margin:0}
 .seg button{border:0;background:none;padding:6px 14px;border-radius:999px;font-weight:500;font-size:.9rem;color:var(--muted)}
 .seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgb(0 0 0/.15)}
 .ctrl{display:flex;flex-wrap:wrap;gap:8px}
+.seg .flag-e{margin-right:6px;font-size:1rem;line-height:1}
 .seg .flag{width:20px;height:14px;border-radius:3px;margin-right:6px;vertical-align:-2px;box-shadow:0 0 0 1px rgb(0 0 0/.12)}
 /* filter films/series: eigen balk onder de tabs, blijft bovenin staan bij scrollen */
 .fbar{position:sticky;top:0;z-index:15;background:var(--bg);display:flex;align-items:center;gap:10px;
@@ -270,7 +271,11 @@ summary .n{font:500 .8rem var(--body);color:var(--muted);margin-left:6px}
     <div class="ctrl"><div class="seg" role="group" aria-label="Taal / Language / Idioma">
       <button type="button" data-act="lang" data-v="nl" aria-label="Nederlands"><svg class="flag" viewBox="0 0 9 6" aria-hidden="true"><path fill="#ae1c28" d="M0 0h9v2H0z"/><path fill="#fff" d="M0 2h9v2H0z"/><path fill="#21468b" d="M0 4h9v2H0z"/></svg>NL</button>
       <button type="button" data-act="lang" data-v="en" aria-label="English"><svg class="flag" viewBox="0 0 60 30" preserveAspectRatio="none" aria-hidden="true"><clipPath id="fl-t"><path d="M30 15h30v15zv15H0zH0V0zV0h30z"/></clipPath><path fill="#012169" d="M0 0h60v30H0z"/><path stroke="#fff" stroke-width="6" d="M0 0l60 30m0-30L0 30"/><path stroke="#c8102e" stroke-width="4" clip-path="url(#fl-t)" d="M0 0l60 30m0-30L0 30"/><path stroke="#fff" stroke-width="10" d="M30 0v30M0 15h60"/><path stroke="#c8102e" stroke-width="6" d="M30 0v30M0 15h60"/></svg>EN</button>
-      <button type="button" data-act="lang" data-v="es" aria-label="Español"><svg class="flag" viewBox="0 0 9 6" aria-hidden="true"><path fill="#aa151b" d="M0 0h9v6H0z"/><path fill="#f1bf00" d="M0 1.5h9v3H0z"/></svg>ES</button>
+      <button type="button" data-act="lang" data-v="es" aria-label="Español"><span id="es-flag"></span>ES</button>
+    </div>
+    <div class="seg" id="esv" role="group" aria-label="Variante del español" hidden>
+      <button type="button" data-act="esv" data-v="la"><span class="flag-e" aria-hidden="true">🌎</span>Latinoamérica</button>
+      <button type="button" data-act="esv" data-v="es"><svg class="flag" viewBox="0 0 9 6" aria-hidden="true"><path fill="#aa151b" d="M0 0h9v6H0z"/><path fill="#f1bf00" d="M0 1.5h9v3H0z"/></svg>España</button>
     </div></div>
   </header>
   <nav class="tabs" role="tablist">
@@ -287,7 +292,7 @@ summary .n{font:500 .8rem var(--body);color:var(--muted);margin-left:6px}
     </div></div>
   <main id="view"></main>
   <p class="foot"><button type="button" class="link" data-act="tab" data-v="stats" data-t="stats_link">Statistieken (beheer)</button></p>
-  <p class="foot" id="versie"><span data-t="version">Versie</span> 4.1 · 25-12-2026 00:49</p>
+  <p class="foot" id="versie"><span data-t="version">Versie</span> 4.1 · 25-12-2026 00:54</p>
   <footer class="foot" id="tmdb" data-t="tmdb" hidden>Posters via The Movie Database. Deze site gebruikt TMDB en de TMDB-API, maar is niet goedgekeurd of gecertificeerd door TMDB.</footer>
 </div>
 <dialog id="dlg-info" aria-labelledby="dlg-t"></dialog>
@@ -1846,15 +1851,20 @@ const TX={nl:{
   new_none:'No se han añadido títulos nuevos en la última semana. Cada martes llegan títulos nuevos.',
   new_none_flt:'No hay títulos nuevos en esta selección. Pon el filtro en Todo.',your_rating:s=>`Tu valoración: ${s}`,nx_h:'Ver después',nx_r:{v:'Siguiente parte',s:'La historia sigue aquí',o:'Spin-off de este título',p:'Precuela, ocurre antes'},fw_h:'Ver primero',fw_nice:'Conviene verlo antes',fw_all:'Todo visto',fw_un:'Aún no visto',fw_ext:'No está en la guía',fw_more:n=>`+${n} más`,fw_r:{v:'Parte anterior',s:'La historia continúa desde aquí',o:'De aquí nace este spin-off',p:'Se estrenó antes, esta es su precuela',w:'Mismo mundo o personajes',x:'Este título hace referencia a ella'},close:'Cerrar',trailer:'Tráiler',tr_find:'Buscar tráiler en YouTube',tr_of:s=>`Tráiler de ${s}`,tr_no:'¿No se reproduce el tráiler?',tr_yt:'Míralo en YouTube',zoom:s=>`Ver más grande el póster de ${s}`
 }};
-const t=(k,...a)=>{const v=TX[lang][k];return typeof v==='function'?v(...a):v};
+TX.esla={...TX.es,gh_intro:"Mantén tus valoraciones iguales en el celular y la computadora. Se guardan en un Gist privado de tu cuenta de GitHub.",gh_bad:"Este token no funciona. Verifica que tiene permisos para Gists.",acc_how:"Escribe tu nombre, el token y un PIN, y presiona Conectar. Si tu nombre es nuevo, se crea una cuenta para ti con ese PIN. En otro dispositivo, escribe el mismo nombre y PIN. Tus valoraciones de este dispositivo se incluyen.",tab_new:"Recién agregados",added_on:d=>`Agregado el ${d}`,new_intro:n=>`${n} ${n===1?'título agregado':'títulos agregados'} a la guía en la última semana, los más recientes primero.`,new_none:"No se han agregado títulos nuevos en la última semana. Cada martes llegan títulos nuevos."};
+let esv='la';/* Spaans: 'la' = Latijns-Amerikaans (standaard), 'es' = Spanje */
+const LK=()=>lang==='es'&&esv==='la'?'esla':lang;
+const LOC=()=>lang==='en'?'en-GB':lang==='es'?(esv==='la'?'es-419':'es-ES'):'nl-NL';
+const t=(k,...a)=>{const v=TX[LK()][k];return typeof v==='function'?v(...a):v};
 const LBL_EN={actie:'action',avontuur:'adventure',animatie:'animation',komedie:'comedy',misdaad:'crime',docu:'documentary',mysterie:'mystery',romantiek:'romance',scifi:'science fiction',oorlog:'war',familie:'family',historisch:'historical',muziek:'music',
   gevangenis:'prison',vriendschap:'friendship',ontroerend:'moving',klassieker:'classic',maffia:'mafia',macht:'power',slowburn:'slow burn',dialoog:'sharp dialogue',geweld:'violent',zwartehumor:'dark humour',superhelden:'superheroes',duister:'dark',antiheld:'antihero',spanning:'suspenseful',mindfuck:'mind-bender',visueel:'beautifully shot',slim:'smart',ruimte:'space',tijdreizen:'time travel',episch:'epic',dystopie:'dystopia',ai:'AI',twist:'plot twists',psychologisch:'psychological',feelgood:'feel-good',nostalgie:'nostalgia',wereldbouw:'world-building',magie:'magic',wraak:'revenge',liefde:'love',waargebeurd:'true story',koreaans:'Korean',klasse:'rich and poor',humor:'funny',politiek:'politics',eenzaamheid:'loneliness',rijkdom:'wealth',seriemoordenaar:'serial killer',bovennatuurlijk:'supernatural',sekte:'sect',opgroeien:'coming of age',spionage:'espionage',brits:'British',kerst:'Christmas',tieners:'teens',kostuum:'period drama',nederlands:'Dutch',journalistiek:'journalism',rechtbank:'courtroom',avontuurlijk:'adventurous',roadtrip:'road trip',scandi:'Scandinavian',koken:'cooking',karakters:'strong characters',rauw:'gritty',miniserie:'miniseries',werkvloer:'workplace',middeleeuwen:'medieval',natuur:'nature'};
 const LBL_ES={actie:'acción',avontuur:'aventura',animatie:'animación',komedie:'comedia',misdaad:'crimen',docu:'documental',drama:'drama',fantasy:'fantasía',horror:'terror',mysterie:'misterio',romantiek:'romance',scifi:'ciencia ficción',thriller:'thriller',oorlog:'bélica',western:'western',familie:'familia',historisch:'histórica',muziek:'música',
   absurd:'absurdo',ai:'IA',anime:'anime',antiheld:'antihéroe',avontuurlijk:'aventurero',bovennatuurlijk:'sobrenatural',brits:'británica',cult:'de culto',cyberpunk:'cyberpunk',detective:'detectives',dialoog:'diálogos afilados',drugs:'drogas',duister:'oscura',dystopie:'distopía',eenzaamheid:'soledad',ensemble:'reparto coral',episch:'épica',feelgood:'optimista',gevangenis:'cárcel',geweld:'violenta',heist:'atracos',humor:'divertida',journalistiek:'periodismo',karakters:'personajes potentes',kerst:'Navidad',klasse:'ricos y pobres',klassieker:'clásico',koken:'cocina',koreaans:'coreana',kostuum:'de época',liefde:'amor',macht:'poder',maffia:'mafia',magie:'magia',middeleeuwen:'medieval',mindfuck:'rompecabezas',miniserie:'miniserie',mockumentary:'falso documental',monsters:'monstruos',natuur:'naturaleza',nederlands:'neerlandesa',nostalgie:'nostalgia',ontroerend:'conmovedora',opgroeien:'hacerse mayor',politiek:'política',psychologisch:'psicológica',rauw:'cruda',rechtbank:'juicios',rijkdom:'riqueza',roadtrip:'road movie',ruimte:'espacio',satire:'sátira',scandi:'escandinava',sekte:'secta',seriemoordenaar:'asesino en serie',sitcom:'sitcom',slim:'inteligente',slowburn:'ritmo pausado',spanning:'tensa',spionage:'espionaje',sport:'deporte',superhelden:'superhéroes',survival:'supervivencia',tech:'tecnología',tieners:'adolescentes',tijdreizen:'viajes en el tiempo',twist:'giros de guion',visueel:'visualmente bella',vriendschap:'amistad',waargebeurd:'historia real',wereldbouw:'mundo propio',werkvloer:'trabajo',wraak:'venganza',zombies:'zombis',zwartehumor:'humor negro'};
-const lbl=k=>lang==='en'?(LBL_EN[k]||k):lang==='es'?(LBL_ES[k]||k):(LBL[k]||k);
+const LBL_LA={heist:'robos',opgroeien:'crecer',zombies:'zombies'};
+const lbl=k=>lang==='en'?(LBL_EN[k]||k):lang==='es'?((esv==='la'&&LBL_LA[k])||LBL_ES[k]||k):(LBL[k]||k);
 const ttl=c=>lang==='en'?c.title.replace('(originele trilogie)','(original trilogy)').replace('(trilogie)','(trilogy)').replace('(filmreeks)','(film series)')
   :lang==='es'?c.title.replace('(originele trilogie)','(trilogía original)').replace('(trilogie)','(trilogía)').replace('(filmreeks)','(saga)'):c.title;
-const blurb=c=>lang==='en'?c.en:lang==='es'?c.es:c.blurb;
+const blurb=c=>lang==='en'?c.en:lang==='es'?(esv==='la'&&c.esla||c.es):c.blurb;
 const slug=s=>s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -3820,6 +3830,9 @@ Cómo el cachorro perdido Mufasa encuentra un hermano en Taka y llega a ser el r
 Cada caso empieza con los detectives de Nueva York y termina con los fiscales en la sala del tribunal.
 `.trim().split('\n');
 CAT.forEach((c,i)=>c.es=ES[i]||c.en);
+/* Latijns-Amerikaans Spaans: alleen de omschrijvingen die afwijken van het Spaans uit Spanje */
+const ESLA={"pulp-fiction-1994": "Sicarios, un boxeador y la esposa de un gánster en historias desordenadas que se entrelazan.", "whiplash-2014": "Un joven baterista y un profesor que no conoce límites.", "joker-2019": "Un comediante fracasado cae en la locura y la violencia.", "the-big-lebowski-1998": "Un jugador de boliche holgazán es confundido con un millonario.", "memento-2000": "Un hombre sin memoria a corto plazo busca al asesino de su esposa.", "the-martian-2015": "Un astronauta queda solo en Marte y empieza a cultivar papas.", "three-billboards-outside-ebbing-missouri-2017": "Una madre desafía a la policía con tres carteles publicitarios.", "little-miss-sunshine-2006": "Una familia que no para de discutir viaja en camioneta a un concurso de belleza.", "lady-bird-2017": "El último año escolar de una chica testaruda y su madre.", "anatomie-d-une-chute-2023": "¿Se cayó o lo empujó su esposa?", "le-mans-66-2019": "Ford construye un auto de carreras para vencer a Ferrari.", "nightcrawler-2014": "Un camarógrafo sin escrúpulos graba accidentes y crímenes por la noche.", "drive-2011": "Un especialista callado maneja el auto de huida por la noche.", "baby-driver-2017": "Un joven conductor de fugas maneja al ritmo de su lista de canciones.", "la-casa-de-papel-2017": "Ocho asaltantes ocupan la Fábrica Nacional de Moneda y Timbre.", "the-bear-2022": "Un chef de alta cocina se hace cargo de la tienda de sándwiches de su hermano.", "sex-education-2019": "El hijo de una sexóloga monta una consulta en la preparatoria.", "bridgerton-2020": "Chismes y matrimonios en la alta sociedad londinense.", "baby-reindeer-2024": "Un comediante es acosado durante años.", "beef-2023": "Un incidente de tránsito se descontrola por completo.", "formula-1-drive-to-survive-2019": "Tras bambalinas de una temporada de Fórmula 1.", "the-marvelous-mrs-maisel-2017": "Una ama de casa de los años cincuenta se convierte en comediante de stand-up.", "hell-or-high-water-2016": "Dos hermanos asaltan bancos para salvar el rancho familiar.", "glee-2009": "Unos marginados de la preparatoria lo dan todo en el club de coro.", "12-12-12-2026": "El asalto a una bóveda en Zúrich en tres líneas temporales: 12 meses de preparación, 12 horas de golpe y 12 días después. Con Anthony Mackie y Jamie Dornan.", "it-gets-worse-2026": "Tres amigos de la universidad están a punto de ser desalojados de su departamento en Londres. Creada y protagonizada por Leo Reich.", "i-play-rocky-2026": "Un Sylvester Stallone sin un centavo escribe el guion de Rocky y lucha por protagonizarla él mismo. De Peter Farrelly, con Anthony Ippolito.", "cellular-2004": "Una profesora secuestrada marca un número al azar y un joven con el celular casi sin batería es su única esperanza.", "chaos-2005": "Un detective suspendido y un novato persiguen a un asaltante que juega con la teoría del caos.", "transporter-2-2005": "Frank Martin trabaja de chofer en Miami y debe rescatar a un niño secuestrado.", "the-bank-job-2008": "Un vendedor de autos asalta una bóveda en Londres y encuentra mucho más que dinero. Basada en un golpe real de 1971.", "wrath-of-man-2021": "Un nuevo y callado guardia de una empresa de camiones blindados resulta tener otro motivo para estar allí.", "the-beekeeper-2024": "Un apicultor resulta ser un exagente secreto y va tras los estafadores que arruinaron a su vecina.", "furious-7-2015": "Deckard Shaw va tras Dom Toretto y su familia para vengar a su hermano.", "spider-man-homecoming-2017": "El joven Peter Parker (Tom Holland) combina la preparatoria con ser héroe mientras intenta demostrar a Tony Stark que está preparado.", "logan-2017": "Un Wolverine agotado (Hugh Jackman) cuida de un enfermo Profesor X hasta que aparece una niña con sus mismos poderes.", "kingsman-the-secret-service-2015": "Un chico de la calle de Londres (Taron Egerton) es reclutado por una elegante agencia secreta de espías caballeros.", "now-you-see-me-2013": "Un grupo de ilusionistas atraca bancos durante sus espectáculos mientras el FBI intenta atraparlos.", "big-hero-6-2014": "El joven genio Hiro forma un equipo de héroes con sus amigos y el robot sanitario inflable Baymax.", "x-men-days-of-future-past-2014": "Wolverine es enviado al pasado para unirse a los jóvenes X-Men y evitar un futuro oscuro para los mutantes.", "cars-2006": "Un auto de carreras engreído queda atrapado en un pueblo olvidado de la Ruta 66 y descubre que ganar no lo es todo.", "the-terminator-1984": "Un cíborg imparable del futuro viaja a 1984 para matar a una mesera que no sospecha nada (Arnold Schwarzenegger).", "spider-man-3-2007": "En la tercera película, Peter Parker la pasa mal cuando un simbionte alienígena saca su lado más oscuro (Tobey Maguire).", "a-clockwork-orange-1971": "Un joven violento en una Gran Bretaña futura se somete a un polémico experimento para curarlo de su agresividad.", "the-shape-of-water-2017": "Una empleada de limpieza muda de un laboratorio secreto en la Guerra Fría se enamora de una criatura anfibia cautiva.", "2001-a-space-odyssey-1968": "Un misterioso monolito negro guía a la humanidad hacia Júpiter, en una nave cuyo computadora tiene sus propios planes.", "the-big-bang-theory-2007": "Dos físicos brillantes pero torpes socialmente tienen una nueva vecina que pone su mundo nerd patas arriba.", "teen-wolf-2011": "Un estudiante de preparatoria es mordido por un hombre lobo y debe ocultar sus nuevos poderes (Tyler Posey).", "all-of-us-are-dead-2022": "Un virus zombi estalla en una preparatoria coreana y un grupo de alumnos queda atrapado sin ayuda del exterior.", "one-punch-man-2015": "Un héroe calvo es tan fuerte que vence a cualquier enemigo de un solo golpe, y eso empieza a aburrirlo muchísimo.", "chucky-2021": "Un muñeco asesino aparece en un mercado de pulgas y siembra muerte y caos en un tranquilo pueblo estadounidense.", "futurama-1999": "Un repartidor de pizzas queda congelado por accidente y despierta mil años después, trabajando en una empresa de mala muerte de reparto.", "hawkeye-2021": "Clint Barton solo quiere volver a casa por Navidad, pero se enreda con una banda criminal junto a una joven arquera que lo admira.", "9-1-1-2018": "Policías, paramédicos y bomberos de Los Ángeles acuden a las llamadas de emergencia más disparatadas (Angela Bassett).", "cupertino-2026": "Un abogado al que una tecnológica le arrebató sus opciones sobre acciones se alía con una colega despedida contra los gigantes de Silicon Valley.", "black-widow-2021": "Natasha Romanoff está prófuga y debe enfrentarse a su pasado junto a su antigua familia de espías.", "fargo-1996": "Un vendedor de autos hace secuestrar a su propia esposa y una jefa de policía embarazada investiga el desastre.", "mad-max-2-the-road-warrior-1981": "En un mundo devastado, el errante Max ayuda a una pequeña comunidad a defender su gasolina de una banda de motociclistas.", "the-super-mario-bros-movie-2023": "El plomero Mario acaba en un mundo mágico y debe rescatar a su hermano Luigi de las garras de Bowser.", "willy-wonka-the-chocolate-factory-1971": "El pobre Charlie gana un boleto dorado para visitar la misteriosa fábrica de chocolate de Willy Wonka.", "el-camino-a-breaking-bad-movie-2019": "Jesse Pinkman está prófugo e intenta dejar atrás su pasado.", "9-1-1-lone-star-2020": "Un bombero de Nueva York reconstruye con su hijo un estación de bomberos en Texas.", "puss-in-boots-2011": "El Gato con Botas busca unas frijoles mágicas con Kitty y Humpty Dumpty.", "die-hard-with-a-vengeance-1995": "Un terrorista hace recorrer Nueva York a McClane y al comerciante Zeus con acertijos mortales.", "how-to-train-your-dragon-2-2014": "Hipo y Chimuelo descubren una cueva secreta llena de dragones y un nuevo enemigo.", "how-to-train-your-dragon-the-hidden-world-2019": "Hipo busca un lugar seguro para los dragones mientras Chimuelo se enamora.", "mad-max-1979": "El policía Max Rockatansky se venga de una banda de motociclistas en una sociedad en ruinas.", "moana-2-2024": "Moana reúne una tripulación para viajar a una isla olvidada.", "insurgent-2015": "Tris y Cuatro están prófugos y buscan aliados contra quienes mandan.", "2010-the-year-we-make-contact-1984": "Una misión conjunta de estadounidenses y rusos viaja a Júpiter para averiguar qué falló en la Discovery y su computadora HAL."};
+CAT.forEach(c=>{if(ESLA[c.id])c.esla=ESLA[c.id]});
 const BY=Object.fromEntries(CAT.map(c=>[c.id,c]));
 (()=>{const df={};for(const c of CAT)for(const [k] of c.keys)df[k]=(df[k]||0)+1;
   for(const c of CAT){c.fw={};c.norm=0;for(const [k,w] of c.keys){const v=w*Math.log(1+CAT.length/df[k]);c.fw[k]=v;c.norm+=v}}})();
@@ -3836,8 +3849,9 @@ let state={r:{},t:0,p:[]},ui={grp:{t:true},tab:'rate',last:null,flt:'a',genre:''
 
 function loadLocal(){try{const s=JSON.parse(localStorage.getItem(LS));if(s&&s.r)state={r:s.r,t:s.t||0,p:Array.isArray(s.p)?s.p:[]};
   const f=localStorage.getItem(LS+'-flt');if(f)ui.flt=f;
-  const l=localStorage.getItem(LS+'-lang');if(l==='nl'||l==='en'||l==='es')lang=l}catch(e){}}
-function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(state));localStorage.setItem(LS+'-flt',ui.flt);localStorage.setItem(LS+'-lang',lang)}catch(e){}}
+  const l=localStorage.getItem(LS+'-lang');if(l==='nl'||l==='en'||l==='es')lang=l;
+  const v=localStorage.getItem(LS+'-esv');if(v==='la'||v==='es')esv=v}catch(e){}}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(state));localStorage.setItem(LS+'-flt',ui.flt);localStorage.setItem(LS+'-lang',lang);localStorage.setItem(LS+'-esv',esv)}catch(e){}}
 
 /* Bewaren in het Claude-account als de pagina als artifact draait; anders alleen in de browser. */
 let cloud=null,saving=false,dirty=false,timer=0;
@@ -3948,7 +3962,7 @@ function ghMsg(){
   if(gh.status==='nooff')return `<span class="err">${t('acc_nooff')}</span>`;
   if(gh.status==='noname')return `<span class="err">${t('acc_noname')}</span>`;
   if(gh.status==='off')return `<span class="ok">${t('acc_off_ok')}</span>`;
-  if(gh.status==='ok')return `<span class="ok">${t('gh_ok',new Date(gh.at).toLocaleTimeString(lang==='en'?'en-GB':lang==='es'?'es-ES':'nl-NL',{hour:'2-digit',minute:'2-digit'}))}</span>`;
+  if(gh.status==='ok')return `<span class="ok">${t('gh_ok',new Date(gh.at).toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'}))}</span>`;
   return '';
 }
 function viewGh(){
@@ -4095,7 +4109,7 @@ const short=s=>s.replace(/\s*\(.*\)$/,'');
 const addedAt=c=>c.added?new Date(c.added+'T00:00:00').getTime():0;
 const isNew=c=>!!c.added&&Date.now()-addedAt(c)<NEW_DAYS*864e5&&addedAt(c)<=Date.now();
 const newList=()=>CAT.filter(isNew).sort((a,b)=>addedAt(b)-addedAt(a)||a.title.localeCompare(b.title));
-const fmtDay=c=>new Date(addedAt(c)).toLocaleDateString(lang==='en'?'en-GB':lang==='es'?'es-ES':'nl-NL',{weekday:'long',day:'numeric',month:'long'});
+const fmtDay=c=>new Date(addedAt(c)).toLocaleDateString(LOC(),{weekday:'long',day:'numeric',month:'long'});
 const poster=(c,cls='',big=false)=>`<div class="poster ${cls}" style="--h:${c.hue}" aria-hidden="true"><span class="p-type">${c.type==='f'?t('film'):t('serie')}</span><span class="p-title">${esc(short(c.title))}</span><span class="p-year">${c.year}</span>${isNew(c)?`<span class="p-new">${t('new_badge')}</span>`:''}${USE_IMG&&POSTERS[c.id]?`<img src="https://image.tmdb.org/t/p/w342${POSTERS[c.id]}" alt="" loading="lazy" onerror="this.remove()">${big?`<img src="https://image.tmdb.org/t/p/w780${POSTERS[c.id]}" alt="" onerror="this.remove()">`:''}`:''}</div>`;
 /* Poster als knop: opent hem groot */
 const posterBtn=(c,cls='')=>`<button type="button" class="pz" data-act="zoom" data-id="${c.id}" aria-label="${esc(t('zoom',ttl(c)))}">${poster(c,cls)}</button>`;
@@ -4296,7 +4310,10 @@ dlgZoom.addEventListener('click',()=>dlgZoom.close());
 function render(){
   requestAnimationFrame(()=>{const a=document.querySelector('.ask');document.body.classList.toggle('has-ask',!!a);if(a)document.documentElement.style.setProperty('--askh',a.offsetHeight+'px')});
   dropWatchlist();
-  document.documentElement.lang=lang;
+  document.documentElement.lang=lang==='es'&&esv==='la'?'es-419':lang;
+  document.getElementById('esv').hidden=lang!=='es';
+  document.querySelectorAll('[data-act="esv"]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===esv));
+  document.getElementById('es-flag').innerHTML=esv==='la'?'<span class="flag-e" aria-hidden="true">🌎</span>':"<svg class=\"flag\" viewBox=\"0 0 9 6\" aria-hidden=\"true\"><path fill=\"#aa151b\" d=\"M0 0h9v6H0z\"/><path fill=\"#f1bf00\" d=\"M0 1.5h9v3H0z\"/></svg>";
   document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
   document.querySelectorAll('[data-act="lang"]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===lang));
   const m=buildModel();
@@ -4321,6 +4338,7 @@ document.addEventListener('click',e=>{
   if(a==='tab'){ui.tab=v;ui.more=24;ui.confirm=false;ui.last=null;render();window.scrollTo(0,0)}
   else if(a==='flt'){ui.flt=v;saveLocal();render()}
   else if(a==='lang'){lang=v;saveLocal();render()}
+  else if(a==='esv'){esv=v;saveLocal();render()}
   else if(a==='rate'){if(Date.now()-lastRate<450)return;lastRate=Date.now();const back=dlgInfo.open&&infoPath.length>1,same=dlgInfo.open&&state.r[id]===v;if(dlgInfo.open&&!back)dlgInfo.close();if(!same)setRate(id,v);if(back)infoBack();else if(!same)focusCard()}
   else if(a==='info')openInfo(BY[id]);
   else if(a==='info-back')infoBack();
