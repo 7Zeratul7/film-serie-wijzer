@@ -55,15 +55,18 @@ p{margin:0}
 .fbar{position:sticky;top:0;z-index:15;background:var(--bg);display:flex;align-items:center;gap:10px;
   margin:-12px 0 -8px;padding:max(8px,env(safe-area-inset-top,0px)) 0 8px}
 .fbar-l{font-size:.85rem;font-weight:600;color:var(--muted)}
-.fseg{flex:1;max-width:520px;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--sunk);border:1px solid var(--line);border-radius:12px;padding:4px}
-.fseg button{position:relative;overflow:hidden;border:0;background:none;border-radius:9px;padding:7px 6px 9px;font-weight:600;font-size:.95rem;color:var(--muted);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;white-space:nowrap;min-width:0;line-height:1.25}
-.fseg .fl1{display:flex;align-items:center;gap:5px}
-.fseg .fp{position:absolute;left:0;bottom:0;height:3px;background:currentColor;opacity:.45;transition:width .3s}
+.fseg{flex:1;max-width:440px;display:grid;grid-template-columns:repeat(3,1fr);gap:3px;background:var(--sunk);border-radius:12px;padding:3px}
+.fseg button{position:relative;overflow:hidden;border:0;background:none;border-radius:9px;padding:5px 4px 6px;font-weight:600;font-size:.85rem;color:var(--muted);
+  display:flex;align-items:baseline;justify-content:center;gap:5px;white-space:nowrap;min-width:0;line-height:1.3}
+.fseg .fl1{display:flex;align-items:center;gap:4px;min-width:0}
+.fseg .fp{position:absolute;left:0;bottom:0;height:2px;background:currentColor;opacity:.35;transition:width .3s}
 .fseg button:hover{color:var(--ink)}
-.fseg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);box-shadow:0 1px 3px rgb(0 0 0/.25)}
-.fseg .fc{font:500 .74rem var(--body);opacity:.8;font-variant-numeric:tabular-nums;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-@media(max-width:420px){.fbar-l{display:none}.fseg button{padding-inline:3px}.fseg .fc{font-size:.7rem}}
+.fseg button[aria-pressed="true"]{background:var(--surface);color:var(--accent);box-shadow:0 1px 2px rgb(0 0 0/.12)}
+.fseg .fc{font:500 .72rem var(--body);opacity:.8;font-variant-numeric:tabular-nums;flex-shrink:0}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .fseg button[aria-pressed="true"]{background:var(--accent-soft)}}
+:root[data-theme="dark"] .fseg button[aria-pressed="true"]{background:var(--accent-soft)}
+@media(max-width:420px){.fbar-l{display:none}.fseg button{padding-inline:2px;gap:4px;font-size:.82rem}.fseg .fc{font-size:.68rem}}
+@media(max-width:380px){.fseg .fl1>[aria-hidden]{display:none}}
 .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto}
 .tabs button{border:0;background:none;padding:10px 14px;font-family:var(--display);font-weight:700;font-size:1.02rem;color:var(--muted);
   border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap}
@@ -292,7 +295,7 @@ summary .n{font:500 .8rem var(--body);color:var(--muted);margin-left:6px}
     </div></div>
   <main id="view"></main>
   <p class="foot"><button type="button" class="link" data-act="tab" data-v="stats" data-t="stats_link">Statistieken (beheer)</button></p>
-  <p class="foot" id="versie"><span data-t="version">Versie</span> 4.1 · 25-12-2026 00:54</p>
+  <p class="foot" id="versie"><span data-t="version">Versie</span> 4.1 · 25-12-2026 00:56</p>
   <footer class="foot" id="tmdb" data-t="tmdb" hidden>Posters via The Movie Database. Deze site gebruikt TMDB en de TMDB-API, maar is niet goedgekeurd of gecertificeerd door TMDB.</footer>
 </div>
 <dialog id="dlg-info" aria-labelledby="dlg-t"></dialog>
@@ -4319,7 +4322,7 @@ function render(){
   const m=buildModel();
   document.querySelectorAll('[data-act="flt"]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===ui.flt));
   for(const v of ['a','f','s']){const all=CAT.filter(c=>v==='a'||c.type===v),left=all.filter(c=>!state.r[c.id]).length;
-    document.getElementById('fc-'+v).textContent=left?t('f_left',left,all.length):t('f_done');
+    const fc=document.getElementById('fc-'+v);fc.textContent=left?left+'/'+all.length:'✓';fc.parentNode.title=left?t('f_left',left,all.length):t('f_done');
     document.getElementById('fp-'+v).style.width=(all.length?Math.round((all.length-left)/all.length*100):0)+'%'}
   document.querySelectorAll('[data-act="tab"][role="tab"]').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===ui.tab));
   document.getElementById('n-lijst').textContent=Object.values(state.r).filter(c=>c!=='n').length;
