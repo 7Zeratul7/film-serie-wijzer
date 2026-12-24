@@ -272,7 +272,7 @@ summary .n{font:500 .8rem var(--body);color:var(--muted);margin-left:6px}
   </nav>
   <main id="view"></main>
   <p class="foot"><button type="button" class="link" data-act="tab" data-v="stats" data-t="stats_link">Statistieken (beheer)</button></p>
-  <p class="foot" id="versie"><span data-t="version">Versie</span> 3.7 · 24-12-2026 21:35</p>
+  <p class="foot" id="versie"><span data-t="version">Versie</span> 3.8 · 25-12-2026 00:24</p>
   <footer class="foot" id="tmdb" data-t="tmdb" hidden>Posters via The Movie Database. Deze site gebruikt TMDB en de TMDB-API, maar is niet goedgekeurd of gecertificeerd door TMDB.</footer>
 </div>
 <dialog id="dlg-info" aria-labelledby="dlg-t"></dialog>
@@ -1700,13 +1700,14 @@ const TX={nl:{
   gh_busy:'Bezig met synchroniseren…',gh_ok:d=>`Gesynchroniseerd om ${d}.`,gh_bad:'Dit token werkt niet. Controleer of het de rechten voor Gists heeft.',
   gh_fail:'Synchroniseren lukte niet. Probeer het later opnieuw.',gh_linked:u=>`Gekoppeld aan GitHub-account ${u}.`,
   gh_note:'Het token blijft alleen in deze browser.',
-  acc_h:'Accounts',acc_intro:'Iedereen die dit token gebruikt, kiest hier zijn eigen account. Zo houdt ieder zijn eigen oordelen en tips.',
-  acc_pick:'Wie ben jij?',acc_new:'Nieuw account',acc_name:'Je naam',acc_make:'Account maken',acc_cur:n=>`Account: ${n}`,
-  acc_switch:'Ander account',acc_rename:'Naam wijzigen',acc_all:l=>`Accounts op dit token: ${l}.`,
-  acc_taken:'Die naam bestaat al. Kies hem hierboven of gebruik een andere naam.',
+  acc_h:'Accounts',
+  acc_name:'Je naam',acc_cur:n=>`Account: ${n}`,
+  acc_rename:'Naam wijzigen',acc_all:l=>`Accounts op dit token: ${l}.`,
+  acc_taken:'Die naam bestaat al. Kies een andere naam.',
   acc_merge:(n,k)=>`Op dit apparaat staan ${k} oordelen. Die worden toegevoegd aan het account van ${n}. Doorgaan?`,
-  acc_keep:k=>`Je ${k} oordelen op dit apparaat gaan mee naar het account dat je kiest of maakt.`,
-  acc_nosw:'Wisselen lukt pas als alles gesynchroniseerd is. Probeer het zo opnieuw.',acc_ren_q:'Nieuwe naam voor dit account:',
+  acc_ren_q:'Nieuwe naam voor dit account:',
+  acc_how:'Vul je naam in, plak het token en druk op Koppelen. Bestaat je naam nog niet, dan wordt er een nieuw account voor je gemaakt. Je oordelen op dit apparaat gaan mee.',
+  acc_noname:'Vul eerst je naam in.',acc_nooff:'Ontkoppelen lukt pas als alles gesynchroniseerd is. Probeer het zo opnieuw.',acc_off_ok:'Ontkoppeld. Je oordelen staan veilig in je account. Koppel met dezelfde naam om ze terug te halen.',
   stats_link:'Statistieken (beheer)',st_h:'Hoe goed voorspelt de wijzer?',st_intro:'Bij elk oordeel noteert de wijzer eerst wat hij dacht dat je zou geven. Hier zie je hoe vaak dat klopte en of hij beter wordt. Deze cijfers gaan over de oordelen op dit apparaat of account.',
   st_live:'Voorspellingen tot nu toe',st_n:'voorspellingen',st_exact:'precies goed',st_exact_h:'zelfde oordeel als jij',st_near:'bijna goed',st_near_h:'hooguit één stap ernaast',st_mae:'gemiddelde afwijking',st_mae_h:'punten op een schaal van 100',
   st_prec:'trefzekerheid tips',st_prec_h:n=>`deel van de ${n} titels die hij zou aanraden dat je goed of leuk vond`,st_recall:'gevonden favorieten',st_recall_h:n=>`deel van de ${n} titels die je goed of leuk vond dat hij had zien aankomen`,
@@ -1750,13 +1751,14 @@ const TX={nl:{
   gh_busy:'Syncing…',gh_ok:d=>`Synced at ${d}.`,gh_bad:'This token does not work. Check that it has Gist access.',
   gh_fail:'Sync failed. Please try again later.',gh_linked:u=>`Connected to GitHub account ${u}.`,
   gh_note:'The token stays in this browser only.',
-  acc_h:'Accounts',acc_intro:'Everyone who uses this token picks their own account here. That way everyone keeps their own ratings and tips.',
-  acc_pick:'Who are you?',acc_new:'New account',acc_name:'Your name',acc_make:'Create account',acc_cur:n=>`Account: ${n}`,
-  acc_switch:'Switch account',acc_rename:'Rename',acc_all:l=>`Accounts on this token: ${l}.`,
-  acc_taken:'That name already exists. Pick it above or use another name.',
+  acc_h:'Accounts',
+  acc_name:'Your name',acc_cur:n=>`Account: ${n}`,
+  acc_rename:'Rename',acc_all:l=>`Accounts on this token: ${l}.`,
+  acc_taken:'That name already exists. Choose another name.',
   acc_merge:(n,k)=>`This device has ${k} ratings. They will be added to ${n}'s account. Continue?`,
-  acc_keep:k=>`Your ${k} ratings on this device move to the account you pick or create.`,
-  acc_nosw:'You can switch once everything is synced. Please try again in a moment.',acc_ren_q:'New name for this account:',
+  acc_ren_q:'New name for this account:',
+  acc_how:'Enter your name, paste the token and press Connect. If your name does not exist yet, a new account is created for you. Your ratings on this device come along.',
+  acc_noname:'Enter your name first.',acc_nooff:'You can disconnect once everything is synced. Please try again in a moment.',acc_off_ok:'Disconnected. Your ratings are safe in your account. Connect with the same name to get them back.',
   stats_link:'Statistics (admin)',st_h:'How well does the guide predict?',st_intro:'Before every rating, the guide notes what it expected you to give. Here you can see how often it was right and whether it is improving. These figures cover the ratings on this device or account.',
   st_live:'Predictions so far',st_n:'predictions',st_exact:'exactly right',st_exact_h:'same rating as yours',st_near:'nearly right',st_near_h:'at most one step off',st_mae:'average error',st_mae_h:'points on a 100-point scale',
   st_prec:'tip accuracy',st_prec_h:n=>`share of ${n} titles it would recommend that you loved or liked`,st_recall:'favourites found',st_recall_h:n=>`share of ${n} titles you loved or liked that it predicted`,
@@ -1800,13 +1802,14 @@ const TX={nl:{
   gh_busy:'Sincronizando…',gh_ok:d=>`Sincronizado a las ${d}.`,gh_bad:'Este token no funciona. Comprueba que tiene permisos para Gists.',
   gh_fail:'No se pudo sincronizar. Inténtalo de nuevo más tarde.',gh_linked:u=>`Conectado a la cuenta de GitHub ${u}.`,
   gh_note:'El token solo se queda en este navegador.',
-  acc_h:'Cuentas',acc_intro:'Cada persona que usa este token elige aquí su propia cuenta. Así cada uno conserva sus valoraciones y recomendaciones.',
-  acc_pick:'¿Quién eres?',acc_new:'Cuenta nueva',acc_name:'Tu nombre',acc_make:'Crear cuenta',acc_cur:n=>`Cuenta: ${n}`,
-  acc_switch:'Cambiar de cuenta',acc_rename:'Cambiar nombre',acc_all:l=>`Cuentas con este token: ${l}.`,
-  acc_taken:'Ese nombre ya existe. Elígelo arriba o usa otro nombre.',
+  acc_h:'Cuentas',
+  acc_name:'Tu nombre',acc_cur:n=>`Cuenta: ${n}`,
+  acc_rename:'Cambiar nombre',acc_all:l=>`Cuentas con este token: ${l}.`,
+  acc_taken:'Ese nombre ya existe. Elige otro nombre.',
   acc_merge:(n,k)=>`Este dispositivo tiene ${k} valoraciones. Se añadirán a la cuenta de ${n}. ¿Continuar?`,
-  acc_keep:k=>`Tus ${k} valoraciones de este dispositivo pasan a la cuenta que elijas o crees.`,
-  acc_nosw:'Podrás cambiar cuando todo esté sincronizado. Inténtalo de nuevo en un momento.',acc_ren_q:'Nuevo nombre para esta cuenta:',
+  acc_ren_q:'Nuevo nombre para esta cuenta:',
+  acc_how:'Escribe tu nombre, pega el token y pulsa Conectar. Si tu nombre aún no existe, se crea una cuenta nueva para ti. Tus valoraciones de este dispositivo se incluyen.',
+  acc_noname:'Escribe primero tu nombre.',acc_nooff:'Podrás desconectar cuando todo esté sincronizado. Inténtalo de nuevo en un momento.',acc_off_ok:'Desconectado. Tus valoraciones están a salvo en tu cuenta. Conéctate con el mismo nombre para recuperarlas.',
   stats_link:'Estadísticas (administración)',st_h:'¿Qué tan bien predice la guía?',st_intro:'Antes de cada valoración, la guía anota lo que esperaba que dieras. Aquí ves cuántas veces acertó y si va mejorando. Estas cifras se refieren a las valoraciones de este dispositivo o cuenta.',
   st_live:'Predicciones hasta ahora',st_n:'predicciones',st_exact:'acierto exacto',st_exact_h:'la misma valoración que tú',st_near:'casi acierto',st_near_h:'como mucho un paso de diferencia',st_mae:'error medio',st_mae_h:'puntos en una escala de 100',
   st_prec:'precisión de recomendaciones',st_prec_h:n=>`parte de ${n} títulos que recomendaría que te encantaron o gustaron`,st_recall:'favoritos encontrados',st_recall_h:n=>`parte de ${n} títulos que te encantaron o gustaron que había predicho`,
@@ -3877,7 +3880,12 @@ async function ghSync(){
   try{
     if(!gh.user)gh.user=(await ghReq('/user')).login||'';
     const g=await ghRemote();gh.profs=await ghProfiles(g);
-    if(!gh.file){gh.status='pick';ghSave();gh.busy=false;render();return}
+    if(!gh.file){const nm=(gh.name||'').trim(),pr=gh.profs.find(x=>x.name.toLowerCase()===nm.toLowerCase());
+      if(pr){const k=Object.values(state.r).filter(v=>v).length;
+        if(k&&pr.n&&!confirm(t('acc_merge',pr.name,k))){gh.busy=false;ghReset();render();return}
+        gh.file=pr.file;gh.name=pr.name}
+      else{let base='filmseriewijzer-'+(slug(nm)||'account'),f=base+'.json',n=2;while(gh.profs.some(x=>x.file===f))f=base+'-'+(n++)+'.json';gh.file=f;gh.name=nm}
+      gh.first=true}
     const d=await ghRead(g,gh.file);
     if(!gh.name)gh.name=(d&&d.name)||(gh.profs.find(x=>x.file===gh.file)||{}).name||gh.user;
     const first=gh.first;gh.first=false;
@@ -3893,36 +3901,34 @@ async function ghSync(){
   gh.busy=false;render();
   if(ghDirty&&gh.status==='ok')ghPush();
 }
+function ghReset(st){clearTimeout(ghTimer);gh={token:'',gist:'',user:'',file:'',name:gh.name,status:st||'',at:0,busy:false,profs:[]};ghSave()}
+async function ghOff(){clearTimeout(ghTimer);if(gh.busy)return;
+  if(gh.file){await ghSync();if(gh.status!=='ok'){gh.status='nooff';paintGh();return}
+    backup();state={r:{},t:0,p:[]};hist=[];cur=null;ui.last=null;saveLocal();ghReset('off')}
+  else ghReset();render()}
 function ghPush(){if(!gh.token||!gh.file)return;ghDirty=true;clearTimeout(ghTimer);ghTimer=setTimeout(ghSync,1500)}
 function ghMsg(){
   if(gh.status==='busy')return `<span>${t('gh_busy')}</span>`;
   if(gh.status==='bad')return `<span class="err">${t('gh_bad')}</span>`;
   if(gh.status==='fail')return `<span class="err">${t('gh_fail')}</span>`;
   if(gh.status==='taken')return `<span class="err">${t('acc_taken')}</span>`;
-  if(gh.status==='nosw')return `<span class="err">${t('acc_nosw')}</span>`;
+  if(gh.status==='nooff')return `<span class="err">${t('acc_nooff')}</span>`;
+  if(gh.status==='noname')return `<span class="err">${t('acc_noname')}</span>`;
+  if(gh.status==='off')return `<span class="ok">${t('acc_off_ok')}</span>`;
   if(gh.status==='ok')return `<span class="ok">${t('gh_ok',new Date(gh.at).toLocaleTimeString(lang==='en'?'en-GB':lang==='es'?'es-ES':'nl-NL',{hour:'2-digit',minute:'2-digit'}))}</span>`;
   return '';
 }
 function viewGh(){
-  const k=Object.values(state.r).filter(v=>v).length;
-  if(gh.token&&!gh.file)return `<section class="gh panel" aria-labelledby="gh-h"><h3 id="gh-h">${t('acc_pick')}</h3>
-    <p>${t('acc_intro')}</p>
-    ${gh.profs.length?`<div class="acts">${gh.profs.map(x=>`<button type="button" class="btn" data-act="acc-pick" data-f="${esc(x.file)}">${esc(x.name)}</button>`).join('')}</div>`:''}
-    <p class="meta" style="margin-top:12px">${t('acc_new')}</p>
-    <div class="acts"><input type="text" id="acc-name" placeholder="${t('acc_name')}" maxlength="30" autocomplete="off" aria-label="${t('acc_name')}">
-      <button type="button" class="btn primary" data-act="acc-new">${t('acc_make')}</button></div>
-    <p class="meta">${k?t('acc_keep',k)+' ':''}<span id="gh-msg" aria-live="polite">${ghMsg()}</span></p>
-    <div class="acts" style="margin-top:8px"><button type="button" class="btn" data-act="gh-off">${t('gh_off')}</button></div></section>`;
   return `<section class="gh panel" aria-labelledby="gh-h"><h3 id="gh-h">${t('gh_h')}</h3>
   ${gh.token?`<p><b>${esc(t('acc_cur',gh.name||gh.user))}</b> <span id="gh-msg" aria-live="polite">${ghMsg()}</span></p>
     ${gh.profs.length>1?`<p class="meta">${esc(t('acc_all',gh.profs.map(x=>x.name).join(', ')))}</p>`:''}
     <div class="acts"><button type="button" class="btn primary" data-act="gh-now">${t('gh_now')}</button>
-      <button type="button" class="btn" data-act="acc-switch">${t('acc_switch')}</button>
       <button type="button" class="btn" data-act="acc-rename">${t('acc_rename')}</button>
       <button type="button" class="btn" data-act="gh-off">${t('gh_off')}</button></div>`
-  :`<p>${t('gh_intro')} ${t('gh_how')}</p>
+  :`<p>${t('gh_intro')} ${t('acc_how')}</p>
     <p><a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=Film-%20en%20Seriewijzer" target="_blank" rel="noopener">${t('gh_make')}</a></p>
-    <div class="acts"><input type="password" id="gh-token" placeholder="${t('gh_ph')}" autocomplete="off" spellcheck="false" aria-label="${t('gh_ph')}">
+    <div class="acts"><input type="text" id="gh-name" value="${esc(gh.name||'')}" placeholder="${t('acc_name')}" maxlength="30" autocomplete="off" aria-label="${t('acc_name')}">
+      <input type="password" id="gh-token" placeholder="${t('gh_ph')}" autocomplete="off" spellcheck="false" aria-label="${t('gh_ph')}">
       <button type="button" class="btn primary" data-act="gh-on">${t('gh_connect')}</button></div>
     <p class="meta">${t('gh_note')} <span id="gh-msg" aria-live="polite">${ghMsg()}</span></p>`}
   </section>`;
@@ -4288,18 +4294,9 @@ document.addEventListener('click',e=>{
   else if(a==='reset'){ui.confirm=true;render()}
   else if(a==='reset-no'){ui.confirm=false;render()}
   else if(a==='reset-yes'){state={r:{},t:Date.now(),p:[]};hist=[];ui.last=null;cur=null;ui.confirm=false;saveLocal();pushCloud();ghPush();render()}
-  else if(a==='gh-on'){const i=document.getElementById('gh-token'),v=(i&&i.value||'').trim();if(!v)return;
-    gh={token:v,gist:'',user:'',file:'',name:'',status:'',at:0,busy:false,profs:[],first:true};ghSync()}
-  else if(a==='acc-pick'){const f=b.dataset.f,pr=gh.profs.find(x=>x.file===f);if(!pr)return;
-    const k=Object.values(state.r).filter(v=>v).length;if(k&&pr.n&&!confirm(t('acc_merge',pr.name,k)))return;
-    gh.file=f;gh.name=pr.name;gh.first=true;gh.status='';ghSave();ghSync()}
-  else if(a==='acc-new'){const i=document.getElementById('acc-name'),v=(i&&i.value||'').trim().slice(0,30);if(!v)return;
-    if(gh.profs.some(x=>x.name.toLowerCase()===v.toLowerCase())){gh.status='taken';paintGh();return}
-    let base='filmseriewijzer-'+(slug(v)||'account'),f=base+'.json',n=2;while(gh.profs.some(x=>x.file===f))f=base+'-'+(n++)+'.json';
-    gh.file=f;gh.name=v;gh.first=true;gh.status='';ghSave();ghSync()}
-  else if(a==='acc-switch'){(async()=>{clearTimeout(ghTimer);if(gh.busy)return;await ghSync();
-    if(gh.status!=='ok'){gh.status='nosw';paintGh();return}
-    backup();state={r:{},t:0,p:[]};hist=[];cur=null;ui.last=null;saveLocal();gh.file='';gh.name='';gh.status='';ghSave();ghSync()})()}
+  else if(a==='gh-on'){const i=document.getElementById('gh-token'),v=(i&&i.value||'').trim(),nm=(document.getElementById('gh-name').value||'').trim().slice(0,30);
+    gh.name=nm;if(!nm){gh.status='noname';paintGh();document.getElementById('gh-name').focus();return}if(!v)return;
+    gh={token:v,gist:'',user:'',file:'',name:nm,status:'',at:0,busy:false,profs:[]};ghSync()}
   else if(a==='acc-rename'){const v=(prompt(t('acc_ren_q'),gh.name||'')||'').trim().slice(0,30);if(!v||v===gh.name)return;
     if(gh.profs.some(x=>x.file!==gh.file&&x.name.toLowerCase()===v.toLowerCase())){gh.status='taken';paintGh();return}
     gh.name=v;ghSave();ghSync()}
@@ -4307,7 +4304,7 @@ document.addEventListener('click',e=>{
   else if(a==='st-copy'){const txt=JSON.stringify(state.p.map(e=>({...e,titel:BY[e.i]?BY[e.i].title:e.i,voorspeld:clsOf(e.c)})),null,1),msg=document.getElementById('st-msg');
     const fail=()=>{msg.textContent=t('st_copy_fail');let ta=document.getElementById('st-json');if(!ta){ta=document.createElement('textarea');ta.id='st-json';ta.rows=6;ta.style.width='100%';msg.parentNode.after(ta)}ta.value=txt;ta.select()};
     try{navigator.clipboard.writeText(txt).then(()=>msg.textContent=t('st_copied'),fail)}catch(err){fail()}}
-  else if(a==='gh-off'){clearTimeout(ghTimer);gh={token:'',gist:'',user:'',file:'',name:'',status:'',at:0,busy:false,profs:[]};ghSave();render()}
+  else if(a==='gh-off')ghOff();
 });
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&gh.token&&gh.file&&Date.now()-gh.at>20000)ghSync()});
 /* Onthoud welke groepen in Mijn lijst open staan, zodat ze open blijven na een nieuw oordeel */
@@ -4319,7 +4316,7 @@ document.addEventListener('input',e=>{if(e.target.dataset.sel==='q'){ui.q=e.targ
   document.getElementById('hits').innerHTML=q?hitsHtml(q):''}});
 document.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&e.target.id==='gh-token'){document.querySelector('[data-act="gh-on"]').click();return}
-  if(e.key==='Enter'&&e.target.id==='acc-name'){document.querySelector('[data-act="acc-new"]').click();return}
+  if(e.key==='Enter'&&e.target.id==='gh-name'){document.getElementById('gh-token').focus();return}
   if(ui.tab!=='rate'||!cur||dlgInfo.open||dlgZoom.open||dlgTrailer.open||e.metaKey||e.ctrlKey||e.altKey||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
   const k={'1':'t','2':'l','3':'w','4':'x',' ':'n'}[e.key];
   if(k&&!(e.key===' '&&e.target.tagName==='BUTTON')){e.preventDefault();setRate(cur,k)}});
