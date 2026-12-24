@@ -49,6 +49,7 @@ p{margin:0}
 .seg button{border:0;background:none;padding:6px 14px;border-radius:999px;font-weight:500;font-size:.9rem;color:var(--muted)}
 .seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgb(0 0 0/.15)}
 .ctrl{display:flex;flex-wrap:wrap;gap:8px}
+.seg .flag{width:20px;height:14px;border-radius:3px;margin-right:6px;vertical-align:-2px;box-shadow:0 0 0 1px rgb(0 0 0/.12)}
 /* filter films/series: eigen balk onder de tabs, blijft bovenin staan bij scrollen */
 .fbar{position:sticky;top:0;z-index:15;background:var(--bg);display:flex;align-items:center;gap:10px;
   margin:-12px 0 -8px;padding:max(8px,env(safe-area-inset-top,0px)) 0 8px}
@@ -265,9 +266,9 @@ summary .n{font:500 .8rem var(--body);color:var(--muted);margin-left:6px}
       <p data-t="intro">Vertel wat je gezien hebt en wat je ervan vond. De wijzer zoekt wat je hierna moet kijken.</p>
     </div>
     <div class="ctrl"><div class="seg" role="group" aria-label="Taal / Language / Idioma">
-      <button type="button" data-act="lang" data-v="nl" aria-label="Nederlands">NL</button>
-      <button type="button" data-act="lang" data-v="en" aria-label="English">EN</button>
-      <button type="button" data-act="lang" data-v="es" aria-label="Español">ES</button>
+      <button type="button" data-act="lang" data-v="nl" aria-label="Nederlands"><svg class="flag" viewBox="0 0 9 6" aria-hidden="true"><path fill="#ae1c28" d="M0 0h9v2H0z"/><path fill="#fff" d="M0 2h9v2H0z"/><path fill="#21468b" d="M0 4h9v2H0z"/></svg>NL</button>
+      <button type="button" data-act="lang" data-v="en" aria-label="English"><svg class="flag" viewBox="0 0 60 30" preserveAspectRatio="none" aria-hidden="true"><clipPath id="fl-t"><path d="M30 15h30v15zv15H0zH0V0zV0h30z"/></clipPath><path fill="#012169" d="M0 0h60v30H0z"/><path stroke="#fff" stroke-width="6" d="M0 0l60 30m0-30L0 30"/><path stroke="#c8102e" stroke-width="4" clip-path="url(#fl-t)" d="M0 0l60 30m0-30L0 30"/><path stroke="#fff" stroke-width="10" d="M30 0v30M0 15h60"/><path stroke="#c8102e" stroke-width="6" d="M30 0v30M0 15h60"/></svg>EN</button>
+      <button type="button" data-act="lang" data-v="es" aria-label="Español"><svg class="flag" viewBox="0 0 9 6" aria-hidden="true"><path fill="#aa151b" d="M0 0h9v6H0z"/><path fill="#f1bf00" d="M0 1.5h9v3H0z"/></svg>ES</button>
     </div></div>
   </header>
   <nav class="tabs" role="tablist">
@@ -284,7 +285,7 @@ summary .n{font:500 .8rem var(--body);color:var(--muted);margin-left:6px}
     </div></div>
   <main id="view"></main>
   <p class="foot"><button type="button" class="link" data-act="tab" data-v="stats" data-t="stats_link">Statistieken (beheer)</button></p>
-  <p class="foot" id="versie"><span data-t="version">Versie</span> 4.0 · 25-12-2026 00:43</p>
+  <p class="foot" id="versie"><span data-t="version">Versie</span> 4.1 · 25-12-2026 00:47</p>
   <footer class="foot" id="tmdb" data-t="tmdb" hidden>Posters via The Movie Database. Deze site gebruikt TMDB en de TMDB-API, maar is niet goedgekeurd of gecertificeerd door TMDB.</footer>
 </div>
 <dialog id="dlg-info" aria-labelledby="dlg-t"></dialog>
