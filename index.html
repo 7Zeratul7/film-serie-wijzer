@@ -272,7 +272,7 @@ summary .n{font:500 .8rem var(--body);color:var(--muted);margin-left:6px}
   </nav>
   <main id="view"></main>
   <p class="foot"><button type="button" class="link" data-act="tab" data-v="stats" data-t="stats_link">Statistieken (beheer)</button></p>
-  <p class="foot" id="versie"><span data-t="version">Versie</span> 3.8 · 25-12-2026 00:24</p>
+  <p class="foot" id="versie"><span data-t="version">Versie</span> 3.9 · 25-12-2026 00:31</p>
   <footer class="foot" id="tmdb" data-t="tmdb" hidden>Posters via The Movie Database. Deze site gebruikt TMDB en de TMDB-API, maar is niet goedgekeurd of gecertificeerd door TMDB.</footer>
 </div>
 <dialog id="dlg-info" aria-labelledby="dlg-t"></dialog>
@@ -1703,8 +1703,8 @@ const TX={nl:{
   acc_h:'Accounts',
   acc_name:'Je naam',acc_cur:n=>`Account: ${n}`,
   acc_rename:'Naam wijzigen',acc_all:l=>`Accounts op dit token: ${l}.`,
-  acc_taken:'Die naam bestaat al. Kies een andere naam.',
-  acc_merge:(n,k)=>`Op dit apparaat staan ${k} oordelen. Die worden toegevoegd aan het account van ${n}. Doorgaan?`,
+  acc_taken:'Iemand anders gebruikt deze naam al. Kies een andere naam.',
+  acc_pin_q:n=>`Iemand anders gebruikt de naam ${n} al. Kies dan een andere naam.\n\nIs dit je eigen account, bijvoorbeeld op een nieuw apparaat? Vul dan de pincode in.`,
   acc_ren_q:'Nieuwe naam voor dit account:',
   acc_how:'Vul je naam in, plak het token en druk op Koppelen. Bestaat je naam nog niet, dan wordt er een nieuw account voor je gemaakt. Je oordelen op dit apparaat gaan mee.',
   acc_noname:'Vul eerst je naam in.',acc_nooff:'Ontkoppelen lukt pas als alles gesynchroniseerd is. Probeer het zo opnieuw.',acc_off_ok:'Ontkoppeld. Je oordelen staan veilig in je account. Koppel met dezelfde naam om ze terug te halen.',
@@ -1754,8 +1754,8 @@ const TX={nl:{
   acc_h:'Accounts',
   acc_name:'Your name',acc_cur:n=>`Account: ${n}`,
   acc_rename:'Rename',acc_all:l=>`Accounts on this token: ${l}.`,
-  acc_taken:'That name already exists. Choose another name.',
-  acc_merge:(n,k)=>`This device has ${k} ratings. They will be added to ${n}'s account. Continue?`,
+  acc_taken:'Someone else already uses this name. Choose another name.',
+  acc_pin_q:n=>`Someone else already uses the name ${n}. Please choose another name.\n\nIs this your own account, for example on a new device? Then enter the PIN.`,
   acc_ren_q:'New name for this account:',
   acc_how:'Enter your name, paste the token and press Connect. If your name does not exist yet, a new account is created for you. Your ratings on this device come along.',
   acc_noname:'Enter your name first.',acc_nooff:'You can disconnect once everything is synced. Please try again in a moment.',acc_off_ok:'Disconnected. Your ratings are safe in your account. Connect with the same name to get them back.',
@@ -1805,8 +1805,8 @@ const TX={nl:{
   acc_h:'Cuentas',
   acc_name:'Tu nombre',acc_cur:n=>`Cuenta: ${n}`,
   acc_rename:'Cambiar nombre',acc_all:l=>`Cuentas con este token: ${l}.`,
-  acc_taken:'Ese nombre ya existe. Elige otro nombre.',
-  acc_merge:(n,k)=>`Este dispositivo tiene ${k} valoraciones. Se añadirán a la cuenta de ${n}. ¿Continuar?`,
+  acc_taken:'Otra persona ya usa este nombre. Elige otro nombre.',
+  acc_pin_q:n=>`Otra persona ya usa el nombre ${n}. Elige otro nombre.\n\n¿Es tu propia cuenta, por ejemplo en un dispositivo nuevo? Entonces escribe el PIN.`,
   acc_ren_q:'Nuevo nombre para esta cuenta:',
   acc_how:'Escribe tu nombre, pega el token y pulsa Conectar. Si tu nombre aún no existe, se crea una cuenta nueva para ti. Tus valoraciones de este dispositivo se incluyen.',
   acc_noname:'Escribe primero tu nombre.',acc_nooff:'Podrás desconectar cuando todo esté sincronizado. Inténtalo de nuevo en un momento.',acc_off_ok:'Desconectado. Tus valoraciones están a salvo en tu cuenta. Conéctate con el mismo nombre para recuperarlas.',
@@ -3842,7 +3842,7 @@ async function flush(){
 
 /* Synchroniseren met GitHub: oordelen in een privé Gist, zodat telefoon en computer gelijk blijven.
    Het token staat alleen in localStorage. Wie het laatst iets veranderde (t) wint. */
-const GH_FILE='filmseriewijzer.json',GH_API='https://api.github.com',GH_RX=/^filmseriewijzer(-[a-z0-9-]+)?\.json$/;
+const ACC_PIN='7777',GH_FILE='filmseriewijzer.json',GH_API='https://api.github.com',GH_RX=/^filmseriewijzer(-[a-z0-9-]+)?\.json$/;
 /* Accounts: ieder account is een eigen bestand in dezelfde Gist. filmseriewijzer.json is het eerste account
    (van wie het token is), nieuwe accounts krijgen filmseriewijzer-<naam>.json. Het apparaat onthoudt welk bestand van hem is. */
 let gh={token:'',gist:'',user:'',file:'',name:'',status:'',at:0,busy:false,profs:[]},ghTimer=0,ghDirty=false;
@@ -3881,8 +3881,8 @@ async function ghSync(){
     if(!gh.user)gh.user=(await ghReq('/user')).login||'';
     const g=await ghRemote();gh.profs=await ghProfiles(g);
     if(!gh.file){const nm=(gh.name||'').trim(),pr=gh.profs.find(x=>x.name.toLowerCase()===nm.toLowerCase());
-      if(pr){const k=Object.values(state.r).filter(v=>v).length;
-        if(k&&pr.n&&!confirm(t('acc_merge',pr.name,k))){gh.busy=false;ghReset();render();return}
+      if(pr){/* Bestaande naam: alleen met de pincode, zodat niemand per ongeluk in andermans account komt. */
+        if((prompt(t('acc_pin_q',pr.name))||'').trim()!==ACC_PIN){gh.busy=false;ghReset('taken');render();return}
         gh.file=pr.file;gh.name=pr.name}
       else{let base='filmseriewijzer-'+(slug(nm)||'account'),f=base+'.json',n=2;while(gh.profs.some(x=>x.file===f))f=base+'-'+(n++)+'.json';gh.file=f;gh.name=nm}
       gh.first=true}
