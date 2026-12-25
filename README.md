@@ -58,6 +58,10 @@ Per titel staat bij welke diensten hij in Nederland te zien is: met abonnement, 
 de instellingen van de repository. Zonder gegevens, of als ze ouder zijn dan 30 dagen, blijft alleen de zoeklink naar JustWatch over.
 De gegevens komen van [JustWatch](https://www.justwatch.com/nl), via TMDB.
 
+Is er geen aanbod, dan staat er of de titel nog niet uit is, wanneer hij in de Nederlandse bioscoop kwam, of dat hij nu nergens
+online staat. Wat JustWatch mist, staat met de controledatum in `HAND` in het script. Zo'n regel vervalt na 90 dagen of zodra
+JustWatch de titel wel heeft; verlopen regels staan in het log van de workflow.
+
 ## Posters
 
 De posters komen van [The Movie Database](https://www.themoviedb.org/). De paden staan in `POSTERS` in `index.html`.
