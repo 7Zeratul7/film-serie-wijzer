@@ -44,6 +44,14 @@ website: open je `index.html` als los bestand, dan opent de knop YouTube.
 De trailers zijn opgezocht met [KinoCheck](https://kinocheck.com/), Wikidata en de
 [trailerlijst van W2TCH](https://huggingface.co/datasets/w2tch/youtube-trailers-top250) (CC BY 4.0).
 
+## Waar te zien
+
+Per titel staat bij welke diensten hij in Nederland te zien is: met abonnement, gratis, of te huur en te koop. Dat komt uit
+`kijkaanbod.json`. De workflow `.github/workflows/kijkaanbod.yml` haalt dit bestand elke nacht opnieuw op met
+`scripts/kijkaanbod.mjs`, ook voor nieuwe titels. Daarvoor is een gratis API-sleutel van TMDB nodig, als geheim `TMDB_KEY` in
+de instellingen van de repository. Zonder gegevens, of als ze ouder zijn dan 30 dagen, blijft alleen de zoeklink naar JustWatch over.
+De gegevens komen van [JustWatch](https://www.justwatch.com/nl), via TMDB.
+
 ## Posters
 
 De posters komen van [The Movie Database](https://www.themoviedb.org/). De paden staan in `POSTERS` in `index.html`.
