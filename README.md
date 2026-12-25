@@ -68,6 +68,9 @@ Is er geen aanbod, dan staat er of de titel nog niet uit is, wanneer hij in de N
 online staat. Wat JustWatch mist, staat met de controledatum in `HAND` in het script. Zo'n regel vervalt na 90 dagen of zodra
 JustWatch de titel wel heeft; verlopen regels staan in het log van de workflow.
 
+Bij Beoordelen en Tips voor jou kun je met Waar te kijken een of meer diensten kiezen, of huren of kopen. Je ziet dan alleen titels
+die daar nu te zien zijn. De keuze blijft op het apparaat bewaard. Zoeken doorzoekt altijd alles.
+
 ## Posters
 
 De posters komen van [The Movie Database](https://www.themoviedb.org/). De paden staan in `POSTERS` in `index.html`.

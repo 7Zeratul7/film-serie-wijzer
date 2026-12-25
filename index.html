@@ -229,6 +229,17 @@ dialog::backdrop{background:rgb(8 9 20/.78)}
 .bar-row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
 .note{background:var(--gold-soft);color:var(--gold);padding:10px 14px;border-radius:10px;font-size:.92rem;font-weight:500}
 select,input[type=search]{background:var(--surface);border:1.5px solid var(--line);border-radius:9px;padding:7px 10px}
+.wh{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.rate>.wh{grid-column:1/-1}
+.wh-t{display:inline-flex;align-items:center;gap:6px;max-width:100%;min-height:40px;text-align:left}
+.wh-t span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.wh-t i{font-style:normal}
+.wh-t.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.wh-p{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:12px}
+.wh-c{display:flex;flex-wrap:wrap;gap:8px}
+.wh-c .btn{display:inline-flex;align-items:center;gap:7px;min-height:40px}
+.wh-c .btn[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.wh-c img{width:22px;height:22px;border-radius:5px}
 .tips{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))}
 .tip{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:grid;
   grid-template-columns:78px minmax(0,1fr);gap:14px;align-content:start}
@@ -343,7 +354,7 @@ summary .n{font:500 .8rem var(--body);color:var(--muted);margin-left:6px}
     </div></div>
   <main id="view"></main>
   <p class="foot"><button type="button" class="link" data-act="tab" data-v="stats" data-t="stats_link">Statistieken (beheer)</button></p>
-  <p class="foot" id="versie"><span data-t="version">Versie</span> 5.2 · 25-12-2026 02:52</p>
+  <p class="foot" id="versie"><span data-t="version">Versie</span> 5.3 · 25-12-2026 21:20</p>
   <footer class="foot" id="tmdb" data-t="tmdb" hidden>Posters via The Movie Database, kijkaanbod via JustWatch. Deze site gebruikt TMDB en de TMDB-API, maar is niet goedgekeurd of gecertificeerd door TMDB.</footer>
 </div>
 <dialog id="dlg-info" aria-labelledby="dlg-t"></dialog>
@@ -1768,7 +1779,7 @@ const TX={nl:{
   p_count:(n,full)=>`${n} ${n===1?'titel':'titels'} beoordeeld. ${full?'Je profiel is goed gevuld.':'Hoe meer, hoe scherper de tips.'}`,
   best:'Beste tips op dit moment',all_tips:'Alle tips bekijken',
   sorted:n=>`Gesorteerd op hoe goed het bij je past, op basis van ${n} oordelen. Van elke reeks, zoals Marvel, zie je eerst alleen de beste tip.`,generic:'Bekende aanraders, nog niet op jou afgestemd.',
-  genre:'Genre',all_genres:'Alle genres',note:'Beoordeel eerst minstens 3 titels die je gezien hebt, dan worden dit persoonlijke tips.',to_rate:'Naar beoordelen',
+  wh_l:'Waar te kijken',wh_all:'Overal',wh_more:n=>`+${n} andere diensten`,wh_less:'Minder diensten',wh_clear:'Toon alles',wh_help:'Kies een of meer diensten. Je ziet dan alleen titels die daar nu te zien zijn. Dit geldt bij Beoordelen en Tips voor jou.',wh_none:'Bij deze diensten zijn geen titels meer in deze selectie. Kies er een dienst bij of toon alles.',wh_done:'Niets meer te beoordelen bij deze diensten',genre:'Genre',all_genres:'Alle genres',note:'Beoordeel eerst minstens 3 titels die je gezien hebt, dan worden dit persoonlijke tips.',to_rate:'Naar beoordelen',
   because:s=>`Omdat je ${s} goed vond.`,and:' en ',seen:'Al gezien',qr:'Al gezien? Wat vond je ervan?',where:'Waar te zien?',wa_on:'Te zien bij',wa_h:'Waar te zien in Nederland',wa_s:'Met abonnement',wa_g:'Gratis',wa_k:'Huren of kopen',wa_none:'Nu geen online aanbod in Nederland',wa_cin:d=>`Nog niet online. Kwam op ${d} in de bioscoop`,wa_cin_f:d=>`Nog niet uit. Vanaf ${d} in de bioscoop`,wa_exp:d=>`Nog niet uit. Verwacht op ${d}`,wa_from:d=>`Vanaf ${d} bij`,wa_since:d=>`vanaf ${d}`,wa_hand:d=>`Zelf nagekeken op ${d}, omdat JustWatch dit mist.`,wa_src:d=>`Bron: JustWatch, bijgewerkt op ${d}.`,wa_click:'Een klik opent de pagina met links naar de diensten.',
   more:'Toon meer tips',none:'Geen tips in deze selectie. Kies een ander genre of zet het filter op Alles.',
   sl_save:g=>`Bewaar ${g}`,sl_aria:s=>`Cijfer voor ${s}`,sl_hint:'of schuif: 1–10',sl_val:(g,n)=>`${g} van 10, ${n}`,
@@ -1822,7 +1833,7 @@ const TX={nl:{
   p_count:(n,full)=>`${n} ${n===1?'title':'titles'} rated. ${full?'Your profile is well filled.':'The more you rate, the sharper the picks.'}`,
   best:'Top picks right now',all_tips:'See all picks',
   sorted:n=>`Sorted by how well they suit you, based on ${n} ratings. From each franchise, such as Marvel, you first see only the best match.`,generic:'Well-known favourites, not yet tailored to you.',
-  genre:'Genre',all_genres:'All genres',note:'Rate at least 3 titles you have seen first, and these become personal picks.',to_rate:'Start rating',
+  wh_l:'Where to watch',wh_all:'Anywhere',wh_more:n=>`+${n} other services`,wh_less:'Fewer services',wh_clear:'Show everything',wh_help:'Choose one or more services to see only titles you can watch there now. This applies to rating and to your picks.',wh_none:'These services have no titles left in this selection. Add a service or show everything.',wh_done:'Nothing left to rate on these services',genre:'Genre',all_genres:'All genres',note:'Rate at least 3 titles you have seen first, and these become personal picks.',to_rate:'Start rating',
   because:s=>`Because you liked ${s}.`,and:' and ',seen:'Seen it',qr:'Seen it? What did you think?',where:'Where to watch?',wa_on:'Watch on',wa_h:'Where to watch in the Netherlands',wa_s:'With a subscription',wa_g:'Free',wa_k:'Rent or buy',wa_none:'Currently not online in the Netherlands',wa_cin:d=>`Not online yet. Opened in Dutch cinemas on ${d}`,wa_cin_f:d=>`Not out yet. In Dutch cinemas from ${d}`,wa_exp:d=>`Not out yet. Expected on ${d}`,wa_from:d=>`From ${d} on`,wa_since:d=>`from ${d}`,wa_hand:d=>`Checked by hand on ${d}, because JustWatch is missing this.`,wa_src:d=>`Source: JustWatch, updated ${d}.`,wa_click:'A click opens the page with links to the services.',
   more:'Show more picks',none:'No picks in this selection. Choose another genre or set the filter to All.',
   sl_save:g=>`Save ${g}`,sl_aria:s=>`Score for ${s}`,sl_hint:'or slide: 1–10',sl_val:(g,n)=>`${g} out of 10, ${n}`,
@@ -1876,7 +1887,7 @@ const TX={nl:{
   p_count:(n,full)=>`${n} ${n===1?'título valorado':'títulos valorados'}. ${full?'Tu perfil está bien completo.':'Cuantas más valores, más precisas serán las recomendaciones.'}`,
   best:'Mejores recomendaciones ahora',all_tips:'Ver todas las recomendaciones',
   sorted:n=>`Ordenadas según lo bien que encajan contigo, a partir de ${n} valoraciones. De cada saga, como Marvel, primero ves solo la mejor sugerencia.`,generic:'Favoritas conocidas, aún no adaptadas a ti.',
-  genre:'Género',all_genres:'Todos los géneros',note:'Valora primero al menos 3 títulos que hayas visto y estas serán recomendaciones personales.',to_rate:'Empezar a valorar',
+  wh_l:'Dónde ver',wh_all:'En cualquier sitio',wh_more:n=>`+${n} servicios más`,wh_less:'Menos servicios',wh_clear:'Mostrar todo',wh_help:'Elige uno o varios servicios para ver solo los títulos disponibles ahora en ellos. Se aplica al valorar y a tus recomendaciones.',wh_none:'No quedan títulos de estos servicios en esta selección. Añade un servicio o muestra todo.',wh_done:'No queda nada por valorar en estos servicios',genre:'Género',all_genres:'Todos los géneros',note:'Valora primero al menos 3 títulos que hayas visto y estas serán recomendaciones personales.',to_rate:'Empezar a valorar',
   because:s=>`Porque te gustó ${s}.`,and:' y ',seen:'Ya la he visto',qr:'¿Ya la has visto? ¿Qué te pareció?',where:'¿Dónde verla?',wa_on:'Disponible en',wa_h:'Dónde verla en los Países Bajos',wa_s:'Con suscripción',wa_g:'Gratis',wa_k:'Alquilar o comprar',wa_none:'Ahora no está en línea en los Países Bajos',wa_cin:d=>`Aún no está en línea. Se estrenó en cines neerlandeses el ${d}`,wa_cin_f:d=>`Aún no se ha estrenado. En cines neerlandeses desde el ${d}`,wa_exp:d=>`Aún no se ha estrenado. Prevista para el ${d}`,wa_from:d=>`Desde el ${d} en`,wa_since:d=>`desde el ${d}`,wa_hand:d=>`Comprobado a mano el ${d}, porque JustWatch no lo incluye.`,wa_src:d=>`Fuente: JustWatch, actualizado el ${d}.`,wa_click:'Un clic abre la página con enlaces a los servicios.',
   more:'Mostrar más recomendaciones',none:'No hay recomendaciones en esta selección. Elige otro género o pon el filtro en Todo.',
   sl_save:g=>`Guardar ${g}`,sl_aria:s=>`Nota para ${s}`,sl_hint:'o desliza: 1–10',sl_val:(g,n)=>`${g} de 10, ${n}`,
@@ -3927,14 +3938,15 @@ const seen=id=>!!state.r[id]&&SEEN.includes(state.r[id]);
 const LS='filmseriewijzer-v1';
 let lastRate=0;
 const focusCard=()=>{if(ui.tab!=='rate'||innerWidth>=860)return;requestAnimationFrame(()=>{const n=document.querySelector('.now');if(n)window.scrollTo({top:Math.max(0,n.getBoundingClientRect().top+scrollY-12-document.querySelector('.fbar').offsetHeight)})})};
-let state={r:{},c:{},t:0,p:[]},ui={sl:null,grp:{t:true},tab:'rate',last:null,flt:'a',genre:'',more:TIP_PAGE,open:null,q:'',tq:'',confirm:false},cur=null,hist=[],sync='lokaal';
+let state={r:{},c:{},t:0,p:[]},ui={wh:[],whOpen:false,whAll:false,sl:null,grp:{t:true},tab:'rate',last:null,flt:'a',genre:'',more:TIP_PAGE,open:null,q:'',tq:'',confirm:false},cur=null,hist=[],sync='lokaal';
 
 function loadLocal(){try{const s=JSON.parse(localStorage.getItem(LS));if(s&&s.r)state={r:s.r,c:s.c||{},t:s.t||0,p:Array.isArray(s.p)?s.p:[]};
   const f=localStorage.getItem(LS+'-flt');if(f)ui.flt=f;
+  const wh=JSON.parse(localStorage.getItem(LS+'-wh')||'[]');if(Array.isArray(wh))ui.wh=wh.map(String);
   const l=localStorage.getItem(LS+'-lang');if(l==='nl'||l==='en'||l==='es')lang=l;
   const v=localStorage.getItem(LS+'-esv');if(v==='la'||v==='es')esv=v;
   const ve=localStorage.getItem(LS+'-env');if(ve==='us'||ve==='uk')env=ve}catch(e){}}
-function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(state));localStorage.setItem(LS+'-flt',ui.flt);localStorage.setItem(LS+'-lang',lang);localStorage.setItem(LS+'-esv',esv);localStorage.setItem(LS+'-env',env)}catch(e){}}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(state));localStorage.setItem(LS+'-flt',ui.flt);localStorage.setItem(LS+'-wh',JSON.stringify(ui.wh));localStorage.setItem(LS+'-lang',lang);localStorage.setItem(LS+'-esv',esv);localStorage.setItem(LS+'-env',env)}catch(e){}}
 
 /* Een apparaat met een oudere versie stuurt geen cijfers mee; dan blijven de cijfers van dit apparaat staan */
 const fromSync=d=>({r:d.r,c:d.c||state.c,t:d.t,p:Array.isArray(d.p)?d.p:state.p});
@@ -4177,8 +4189,28 @@ function viewStats(){
   <div><button type="button" class="link" data-act="tab" data-v="rate">${t('st_back')}</button></div></div>`;
 }
 const inFlt=c=>ui.flt==='a'||c.type===ui.flt;
+/* Filter op waar te kijken, voor Beoordelen en Tips voor jou. ui.wh = gekozen diensten (nummers uit kijkaanbod.json), 'k' = huren of kopen.
+   Een titel telt mee als hij nu bij minstens één gekozen dienst te zien is. Zonder kijkaanbod doet het filter niets. */
+const whOn=()=>!!WATCH&&ui.wh.length>0;
+const inWhere=c=>{if(!whOn())return true;const w=WATCH.t[c.id];if(!w||later(w.v))return false;
+  return ui.wh.some(v=>v==='k'?(w.k||[]).length>0:[...(w.s||[]),...(w.g||[])].includes(+v))};
+const inSel=c=>inFlt(c)&&inWhere(c);
+/* Diensten met een abonnement of gratis aanbod, die met de meeste titels eerst */
+function whServices(){const n={};
+  for(const c of CAT){const w=WATCH.t[c.id];if(w)for(const v of new Set([...(w.s||[]),...(w.g||[])]))if(WATCH.p[v])n[v]=(n[v]||0)+1}
+  return Object.keys(n).sort((a,b)=>n[b]-n[a])}
+const WH_TOP=8;
+function whereFilter(){
+  if(!WATCH)return '';
+  const name=v=>v==='k'?t('wa_k'):WATCH.p[v][0],all=whServices(),list=all.filter((v,i)=>ui.whAll||i<WH_TOP||ui.wh.includes(v)),rest=all.length-list.length;
+  const chip=v=>{const logo=v!=='k'&&WATCH.p[v][1];return `<button type="button" class="btn" data-act="wh" data-v="${esc(v)}" aria-pressed="${ui.wh.includes(v)}">${logo?`<img src="https://image.tmdb.org/t/p/w92${esc(logo)}" alt="" onerror="this.remove()">`:''}${esc(name(v))}</button>`};
+  return `<div class="wh"><button type="button" class="btn wh-t${whOn()?' on':''}" data-act="wh-open" aria-expanded="${ui.whOpen}"><span>${t('wh_l')}: ${whOn()?esc(ui.wh.map(name).join(', ')):t('wh_all')}</span><i aria-hidden="true">${ui.whOpen?'▴':'▾'}</i></button>
+  ${ui.whOpen?`<div class="wh-p"><p class="meta">${t('wh_help')}</p><div class="wh-c">${[...list,'k'].map(chip).join('')}</div>
+    <div class="bar-row">${rest||ui.whAll?`<button type="button" class="link" data-act="wh-all">${ui.whAll?t('wh_less'):t('wh_more',rest)}</button>`:''}${whOn()?whClear():''}</div></div>`:''}</div>`;
+}
+const whClear=()=>`<button type="button" class="link" data-act="wh-clear">${t('wh_clear')}</button>`;
 function tipsList(m){
-  return CAT.filter(c=>inFlt(c)&&(!ui.genre||c.genres.includes(ui.genre))&&!seen(c.id)&&state.r[c.id]!=='z')
+  return CAT.filter(c=>inSel(c)&&(!ui.genre||c.genres.includes(ui.genre))&&!seen(c.id)&&state.r[c.id]!=='z')
     .map(c=>({c,...score(c,m)})).sort((a,b)=>b.S-a.S||b.c.pop-a.c.pop);
 }
 /* Reeks van een titel, als de id van één vaste titel uit die reeks */
@@ -4206,7 +4238,7 @@ function tipPages(list,size=TIP_PAGE,max=Infinity){
 const SAGA_GAP=5;
 let shown=[];
 function pickNext(m){
-  const open=CAT.filter(c=>!state.r[c.id]&&inFlt(c));
+  const open=CAT.filter(c=>!state.r[c.id]&&inSel(c));
   let pool=open;
   for(let n=SAGA_GAP;n;n--){const near=new Set(shown.slice(-n).map(id=>sagaOf(BY[id]))),l=open.filter(c=>!near.has(sagaOf(c)));if(l.length){pool=l;break}}
   /* Is een derde van wat over is uit één reeks, dan komt die om de drie titels, anders blijft er aan het eind een lange rij van over */
@@ -4243,7 +4275,7 @@ const WATCH_MAX=30;
 let WATCH=null;
 async function loadWatch(){if(window.claude||!/^https?:$/.test(location.protocol))return;
   try{const r=await fetch('kijkaanbod.json',{cache:'no-cache'});if(!r.ok)return;const d=await r.json();
-    if(d&&d.t&&d.p&&Date.now()-new Date(d.at)<WATCH_MAX*864e5){WATCH=d;render()}}catch(e){}}
+    if(d&&d.t&&d.p&&Date.now()-new Date(d.at)<WATCH_MAX*864e5){WATCH=d;const ok=whServices();ui.wh=ui.wh.filter(v=>v==='k'||ok.includes(v));render()}}catch(e){}}
 const whereLink=c=>`<a href="${fwUrl(c)}" target="_blank" rel="noopener">${t('where')}</a>`;
 const watchChip=(c,w,n)=>{const [name,logo]=WATCH.p[n]||[];return name?`<a href="https://www.themoviedb.org/${c.type==='f'?'movie':'tv'}/${w.i}/watch?locale=NL" target="_blank" rel="noopener">${logo?`<img src="https://image.tmdb.org/t/p/w92${esc(logo)}" alt="" loading="lazy" onerror="this.remove()">`:''}${esc(name)}</a>`:''};
 const wDay=d=>new Date(d+'T00:00:00').toLocaleDateString(LOC(),{day:'numeric',month:'long',...(d.slice(0,4)===String(new Date().getFullYear())?{}:{year:'numeric'})});
@@ -4332,13 +4364,13 @@ function countsHtml(){
     <div class="cnt-row"><div><b>${sn}</b><span>${t('cnt_seen')}</span></div><div><b>${ns}</b><span>${t('cnt_not')}</span></div><div><b>${left}</b><span>${t('cnt_left')}</span></div></div></div>`;
 }
 function viewRate(m){
-  if(!cur||state.r[cur]||!inFlt(BY[cur])){cur=(pickNext(m)||{}).id||null;if(cur)shown=[...shown.filter(id=>id!==cur),cur].slice(-SAGA_GAP)}
+  if(!cur||state.r[cur]||!inSel(BY[cur])){cur=(pickNext(m)||{}).id||null;if(cur)shown=[...shown.filter(id=>id!==cur),cur].slice(-SAGA_GAP)}
   const c=BY[cur],tips=m.opinions>=3?(tipPages(tipsList(m),3,1)[0]||[]):[];
   const feats=Object.keys(m.n).filter(k=>/^[gt]:/.test(k)).map(k=>[k.slice(2),m.aff(k)]).sort((a,b)=>b[1]-a[1]);
   const pos=feats.filter(f=>f[1]>.2).slice(0,6),neg=feats.filter(f=>f[1]<-.2).slice(-3).reverse();
   const mx=Math.max(.6,...feats.map(f=>Math.abs(f[1])));
   const sharp=Math.min(100,Math.round(m.opinions/25*100));
-  return `<div class="rate">
+  return `<div class="rate">${whereFilter()}
   <section class="now">${c?`
     <div class="now-head">${posterBtn(c)}
       <div class="info"><span class="q">${t('seenq')}</span><h2>${esc(ttl(c))}</h2>
@@ -4354,9 +4386,9 @@ function viewRate(m){
     ${firstHtml(c)}
     ${nextHtml(c)}
     <div class="under"><span>${t('later')}</span>
-      <span>${t('togo',CAT.filter(x=>inFlt(x)&&!state.r[x.id]).length)}</span></div>`
-   :`<h2>${t('done_h')}</h2><p>${t('done_p')}</p>
-     <div><button type="button" class="btn primary" data-act="tab" data-v="tips">${t('to_tips')}</button></div>`}
+      <span>${t('togo',CAT.filter(x=>inSel(x)&&!state.r[x.id]).length)}</span></div>`
+   :`<h2>${t(whOn()?'wh_done':'done_h')}</h2><p>${t(whOn()?'wh_none':'done_p')}</p>
+     ${whOn()?`<div>${whClear()}</div>`:''}<div><button type="button" class="btn primary" data-act="tab" data-v="tips">${t('to_tips')}</button></div>`}
   </section>
   <aside class="side">${countsHtml()}
     <div class="panel"><h3>${t('profile')}</h3>
@@ -4377,6 +4409,7 @@ function viewTips(m){
   return `<div class="wrap" style="padding:0;gap:16px">
   <div class="bar-row"><p class="meta">${personal?t('sorted',m.opinions):t('generic')}</p>
     <label class="meta">${t('genre')} <select id="genre" data-sel="genre"><option value="">${t('all_genres')}</option>${genres.map(g=>`<option value="${g}"${ui.genre===g?' selected':''}>${esc(lbl(g))}</option>`).join('')}</select></label></div>
+  ${whereFilter()}
   <div class="tq"><label class="meta" for="tzoek">${t('tq_l')}</label>
     ${searchBox('tzoek','tq')}
     <div id="thits">${ui.tq.trim()?tipHitsHtml(ui.tq,m):''}</div></div>
@@ -4396,7 +4429,7 @@ function viewTips(m){
       ${whereLink(c)}</div>
   </article>`}).join('')}</div>
   ${list.length>show.length?`<div class="center"><button type="button" class="btn" data-act="more">${t('more')}</button></div>`:''}
-  ${list.length?'':`<p class="meta">${t('none')}</p>`}</div>`;
+  ${list.length?'':`<p class="meta">${t(whOn()?'wh_none':'none')}${whOn()?' '+whClear():''}</p>`}</div>`;
 }
 
 function viewNieuw(m){
@@ -4584,6 +4617,10 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,v=b.dataset.v,id=b.dataset.id;
   if(a==='tab'){ui.tab=v;ui.more=TIP_PAGE;ui.confirm=false;ui.last=null;render();window.scrollTo(0,0)}
   else if(a==='flt'){ui.flt=v;saveLocal();render()}
+  else if(a==='wh-open'||a==='wh-all'||a==='wh-clear'||a==='wh'){
+    if(a==='wh-open')ui.whOpen=!ui.whOpen;else if(a==='wh-all')ui.whAll=!ui.whAll;
+    else{ui.wh=a==='wh-clear'?[]:ui.wh.includes(v)?ui.wh.filter(x=>x!==v):[...ui.wh,v];ui.more=TIP_PAGE;saveLocal()}
+    render();const n=document.querySelector(a==='wh'?`[data-act="wh"][data-v="${v}"]`:`[data-act="${a==='wh-clear'?'wh-open':a}"]`);if(n)n.focus({preventScroll:true})}
   else if(a==='lang'){lang=v;saveLocal();render()}
   else if(a==='esv'){esv=v;saveLocal();render()}
   else if(a==='env'){env=v;saveLocal();render()}
