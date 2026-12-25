@@ -45,6 +45,7 @@ p{margin:0}
 .brand h1{font-size:clamp(1.7rem,5vw,2.4rem);font-weight:800;letter-spacing:-.02em}
 .brand h1 em{font-style:normal;color:var(--accent)}
 .brand p{color:var(--muted);font-size:.95rem;max-width:46ch}
+.brand .ver-top{display:inline-block;font-size:.75rem;font-weight:600;color:var(--muted);background:var(--sunk);border-radius:999px;padding:2px 10px;margin:2px 0 6px;font-variant-numeric:tabular-nums}
 .seg{display:inline-flex;background:var(--sunk);border-radius:999px;padding:3px;gap:2px}
 .seg button{border:0;background:none;padding:6px 14px;border-radius:999px;font-weight:500;font-size:.9rem;color:var(--muted)}
 .seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgb(0 0 0/.15)}
@@ -273,6 +274,7 @@ summary .n{font:500 .8rem var(--body);color:var(--muted);margin-left:6px}
   <header class="top">
     <div class="brand">
       <h1>Film- en Serie<em>wijzer</em></h1>
+      <p class="ver-top" id="ver-top"></p>
       <p data-t="intro">Vertel wat je gezien hebt en wat je ervan vond. De wijzer zoekt wat je hierna moet kijken.</p>
     </div>
     <div class="ctrl"><div class="seg" role="group" aria-label="Taal / Language / Idioma">
@@ -303,7 +305,7 @@ summary .n{font:500 .8rem var(--body);color:var(--muted);margin-left:6px}
     </div></div>
   <main id="view"></main>
   <p class="foot"><button type="button" class="link" data-act="tab" data-v="stats" data-t="stats_link">Statistieken (beheer)</button></p>
-  <p class="foot" id="versie"><span data-t="version">Versie</span> 4.3 · 25-12-2026 01:04</p>
+  <p class="foot" id="versie"><span data-t="version">Versie</span> 4.4 · 25-12-2026 01:08</p>
   <footer class="foot" id="tmdb" data-t="tmdb" hidden>Posters via The Movie Database. Deze site gebruikt TMDB en de TMDB-API, maar is niet goedgekeurd of gecertificeerd door TMDB.</footer>
 </div>
 <dialog id="dlg-info" aria-labelledby="dlg-t"></dialog>
@@ -1704,7 +1706,7 @@ const LBL={mindfuck:'mindbender',slowburn:'slow burn',zwartehumor:'zwarte humor'
 let lang='nl';
 const TX={nl:{
   intro:'Vertel wat je gezien hebt en wat je ervan vond. De wijzer zoekt wat je hierna moet kijken.',
-  f_show:'Toon',tv_s:n=>n===1?'1 seizoen':`${n} seizoenen`,tv_e:n=>n===1?'1 aflevering':`${n} afleveringen`,tv_rt:m=>`± ${m} min per aflevering`,tv_tot:d=>`totaal ± ${d}`,dur_h:h=>`${h} uur`,dur_hm:(h,m)=>m?`${h} uur ${m} min`:`${h} uur`,dur_m:m=>`${m} min`,f_left:(l,n)=>`nog ${l} van ${n}`,f_done:'alles gerate ✓',f_all:'Alles',f_films:'Films',f_series:'Series',tab_rate:'Beoordelen',tab_tips:'Tips voor jou',tab_list:'Mijn lijst',version:'Versie',
+  f_show:'Toon',ver_top:(v,d)=>`Versie ${v} · bijgewerkt ${d}`,tv_s:n=>n===1?'1 seizoen':`${n} seizoenen`,tv_e:n=>n===1?'1 aflevering':`${n} afleveringen`,tv_rt:m=>`± ${m} min per aflevering`,tv_tot:d=>`totaal ± ${d}`,dur_h:h=>`${h} uur`,dur_hm:(h,m)=>m?`${h} uur ${m} min`:`${h} uur`,dur_m:m=>`${m} min`,f_left:(l,n)=>`nog ${l} van ${n}`,f_done:'alles gerate ✓',f_all:'Alles',f_films:'Films',f_series:'Series',tab_rate:'Beoordelen',tab_tips:'Tips voor jou',tab_list:'Mijn lijst',version:'Versie',
   tmdb:'Posters via The Movie Database. Deze site gebruikt TMDB en de TMDB-API, maar is niet goedgekeurd of gecertificeerd door TMDB.',
   film:'Film',serie:'Serie',
   name:{t:'Geweldig',l:'Leuk',w:'Weet niet goed',x:'Niet mijn ding',z:'Lijkt me niks',n:'Niet gezien'},
@@ -1757,7 +1759,7 @@ const TX={nl:{
   new_none_flt:'Geen nieuwe titels in deze selectie. Zet het filter op Alles.',your_rating:s=>`Jouw oordeel: ${s}`,nx_h:'Hierna kijken',nx_r:{v:'Volgend deel',s:'Het verhaal gaat hier verder',o:'Spin-off hiervan',p:'Prequel, speelt zich eerder af'},fw_h:'Eerst kijken',fw_nice:'Handig om vooraf te zien',fw_all:'Alles gezien',fw_un:'Nog niet gezien',fw_ext:'Niet in de wijzer',fw_more:n=>`+${n} meer`,fw_r:{v:'Eerder deel',s:'Het verhaal gaat hierop verder',o:'Hier komt deze spin-off uit voort',p:'Kwam eerder uit, dit is de voorgeschiedenis',w:'Zelfde wereld of personages',x:'Deze titel verwijst ernaar'},close:'Sluiten',trailer:'Trailer',tr_find:'Trailer zoeken op YouTube',tr_of:s=>`Trailer van ${s}`,tr_no:'Speelt de trailer niet?',tr_yt:'Bekijk hem op YouTube',zoom:s=>`Poster van ${s} groter bekijken`
 },en:{
   intro:'Tell us what you have seen and what you thought of it. The guide finds what to watch next.',
-  f_show:'Show',tv_s:n=>n===1?'1 season':`${n} seasons`,tv_e:n=>n===1?'1 episode':`${n} episodes`,tv_rt:m=>`~${m} min per episode`,tv_tot:d=>`~${d} in total`,dur_h:h=>`${h} hours`,dur_hm:(h,m)=>m?`${h} h ${m} min`:`${h} h`,dur_m:m=>`${m} min`,f_left:(l,n)=>`${l}/${n} left`,f_done:'all rated ✓',f_all:'All',f_films:'Films',f_series:'Series',tab_rate:'Rate',tab_tips:'Your picks',tab_list:'My list',version:'Version',
+  f_show:'Show',ver_top:(v,d)=>`Version ${v} · updated ${d}`,tv_s:n=>n===1?'1 season':`${n} seasons`,tv_e:n=>n===1?'1 episode':`${n} episodes`,tv_rt:m=>`~${m} min per episode`,tv_tot:d=>`~${d} in total`,dur_h:h=>`${h} hours`,dur_hm:(h,m)=>m?`${h} h ${m} min`:`${h} h`,dur_m:m=>`${m} min`,f_left:(l,n)=>`${l}/${n} left`,f_done:'all rated ✓',f_all:'All',f_films:'Films',f_series:'Series',tab_rate:'Rate',tab_tips:'Your picks',tab_list:'My list',version:'Version',
   tmdb:'Posters via The Movie Database. This site uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.',
   film:'Film',serie:'Series',
   name:{t:'Loved it',l:'Liked it',w:'Not sure',x:'Not for me',z:'Not interested',n:'Not seen'},
@@ -1810,7 +1812,7 @@ const TX={nl:{
   new_none_flt:'No new titles in this selection. Set the filter to All.',your_rating:s=>`Your rating: ${s}`,nx_h:'Watch next',nx_r:{v:'Next part',s:'The story continues here',o:'Spin-off of this',p:'Prequel, set earlier'},fw_h:'Watch first',fw_nice:'Good to see beforehand',fw_all:'All seen',fw_un:'Not seen yet',fw_ext:'Not in the guide',fw_more:n=>`+${n} more`,fw_r:{v:'Earlier part',s:'The story continues from this',o:'This spin-off grew out of it',p:'Came out earlier, this is its prequel',w:'Same world or characters',x:'This title refers to it'},close:'Close',trailer:'Trailer',tr_find:'Find trailer on YouTube',tr_of:s=>`Trailer for ${s}`,tr_no:'Trailer not playing?',tr_yt:'Watch it on YouTube',zoom:s=>`View larger poster of ${s}`
 },es:{
   intro:'Cuéntanos qué has visto y qué te pareció. La guía busca qué ver después.',
-  f_show:'Mostrar',tv_s:n=>n===1?'1 temporada':`${n} temporadas`,tv_e:n=>n===1?'1 episodio':`${n} episodios`,tv_rt:m=>`~${m} min por episodio`,tv_tot:d=>`~${d} en total`,dur_h:h=>`${h} horas`,dur_hm:(h,m)=>m?`${h} h ${m} min`:`${h} h`,dur_m:m=>`${m} min`,f_left:(l,n)=>`quedan ${l}/${n}`,f_done:'todo valorado ✓',f_all:'Todo',f_films:'Películas',f_series:'Series',tab_rate:'Valorar',tab_tips:'Para ti',tab_list:'Mi lista',version:'Versión',
+  f_show:'Mostrar',ver_top:(v,d)=>`Versión ${v} · actualizada ${d}`,tv_s:n=>n===1?'1 temporada':`${n} temporadas`,tv_e:n=>n===1?'1 episodio':`${n} episodios`,tv_rt:m=>`~${m} min por episodio`,tv_tot:d=>`~${d} en total`,dur_h:h=>`${h} horas`,dur_hm:(h,m)=>m?`${h} h ${m} min`:`${h} h`,dur_m:m=>`${m} min`,f_left:(l,n)=>`quedan ${l}/${n}`,f_done:'todo valorado ✓',f_all:'Todo',f_films:'Películas',f_series:'Series',tab_rate:'Valorar',tab_tips:'Para ti',tab_list:'Mi lista',version:'Versión',
   tmdb:'Pósteres de The Movie Database. Este sitio usa TMDB y las API de TMDB, pero no está respaldado, certificado ni aprobado por TMDB.',
   film:'Película',serie:'Serie',
   name:{t:'Me encantó',l:'Me gustó',w:'No estoy seguro',x:'No es lo mío',z:'No me interesa',n:'No la he visto'},
@@ -4333,6 +4335,7 @@ dlgZoom.addEventListener('click',()=>dlgZoom.close());
 function render(){
   requestAnimationFrame(()=>{const a=document.querySelector('.ask');document.body.classList.toggle('has-ask',!!a);if(a)document.documentElement.style.setProperty('--askh',a.offsetHeight+'px')});
   dropWatchlist();
+  {const m=document.getElementById('versie').textContent.match(/(\d+\.\d+)\s*·\s*(.+)$/);document.getElementById('ver-top').textContent=m?t('ver_top',m[1],m[2].trim()):''}
   document.documentElement.lang=lang==='es'&&esv==='la'?'es-419':lang==='en'?(env==='us'?'en-US':'en-GB'):lang;
   document.getElementById('env').hidden=lang!=='en';
   document.querySelectorAll('[data-act="env"]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===env));
