@@ -343,7 +343,7 @@ summary .n{font:500 .8rem var(--body);color:var(--muted);margin-left:6px}
     </div></div>
   <main id="view"></main>
   <p class="foot"><button type="button" class="link" data-act="tab" data-v="stats" data-t="stats_link">Statistieken (beheer)</button></p>
-  <p class="foot" id="versie"><span data-t="version">Versie</span> 5.1 · 25-12-2026 02:20</p>
+  <p class="foot" id="versie"><span data-t="version">Versie</span> 5.1 · 25-12-2026 02:25</p>
   <footer class="foot" id="tmdb" data-t="tmdb" hidden>Posters via The Movie Database, kijkaanbod via JustWatch. Deze site gebruikt TMDB en de TMDB-API, maar is niet goedgekeurd of gecertificeerd door TMDB.</footer>
 </div>
 <dialog id="dlg-info" aria-labelledby="dlg-t"></dialog>
@@ -1758,7 +1758,7 @@ const TX={nl:{
   best:'Beste tips op dit moment',all_tips:'Alle tips bekijken',
   sorted:n=>`Gesorteerd op hoe goed het bij je past, op basis van ${n} oordelen.`,generic:'Bekende aanraders, nog niet op jou afgestemd.',
   genre:'Genre',all_genres:'Alle genres',note:'Beoordeel eerst minstens 3 titels die je gezien hebt, dan worden dit persoonlijke tips.',to_rate:'Naar beoordelen',
-  because:s=>`Omdat je ${s} goed vond.`,and:' en ',seen:'Al gezien',qr:'Al gezien? Wat vond je ervan?',where:'Waar te zien?',wa_on:'Te zien bij',wa_h:'Waar te zien in Nederland',wa_s:'Met abonnement',wa_g:'Gratis',wa_k:'Huren of kopen',wa_none:'Nu geen online aanbod in Nederland',wa_cin:d=>`Nog niet online. Kwam op ${d} in de bioscoop`,wa_cin_f:d=>`Nog niet uit. Vanaf ${d} in de bioscoop`,wa_exp:d=>`Nog niet uit. Verwacht op ${d}`,wa_from:d=>`Vanaf ${d} bij`,wa_since:d=>`vanaf ${d}`,wa_hand:d=>`Zelf nagekeken op ${d}, omdat JustWatch dit mist.`,wa_src:d=>`Bron: JustWatch, bijgewerkt op ${d}. Een klik opent de pagina met links naar de diensten.`,
+  because:s=>`Omdat je ${s} goed vond.`,and:' en ',seen:'Al gezien',qr:'Al gezien? Wat vond je ervan?',where:'Waar te zien?',wa_on:'Te zien bij',wa_h:'Waar te zien in Nederland',wa_s:'Met abonnement',wa_g:'Gratis',wa_k:'Huren of kopen',wa_none:'Nu geen online aanbod in Nederland',wa_cin:d=>`Nog niet online. Kwam op ${d} in de bioscoop`,wa_cin_f:d=>`Nog niet uit. Vanaf ${d} in de bioscoop`,wa_exp:d=>`Nog niet uit. Verwacht op ${d}`,wa_from:d=>`Vanaf ${d} bij`,wa_since:d=>`vanaf ${d}`,wa_hand:d=>`Zelf nagekeken op ${d}, omdat JustWatch dit mist.`,wa_src:d=>`Bron: JustWatch, bijgewerkt op ${d}.`,wa_click:'Een klik opent de pagina met links naar de diensten.',
   more:'Toon meer tips',none:'Geen tips in deze selectie. Kies een ander genre of zet het filter op Alles.',
   sl_save:g=>`Bewaar ${g}`,sl_aria:s=>`Cijfer voor ${s}`,sl_hint:'of schuif: 1–10',sl_val:(g,n)=>`${g} van 10, ${n}`,
   no_rating:'Nog geen oordeel',rate_aria:s=>`Oordeel over ${s}`,search_l:'Zoek een titel of acteur om direct te beoordelen',search_ph:'Bijvoorbeeld: Dark, Friends, Jason Statham',cast:'Met',sg_l:'Suggesties',sg_n:n=>n===1?'1 titel':`${n} titels`,
@@ -1812,7 +1812,7 @@ const TX={nl:{
   best:'Top picks right now',all_tips:'See all picks',
   sorted:n=>`Sorted by how well they suit you, based on ${n} ratings.`,generic:'Well-known favourites, not yet tailored to you.',
   genre:'Genre',all_genres:'All genres',note:'Rate at least 3 titles you have seen first, and these become personal picks.',to_rate:'Start rating',
-  because:s=>`Because you liked ${s}.`,and:' and ',seen:'Seen it',qr:'Seen it? What did you think?',where:'Where to watch?',wa_on:'Watch on',wa_h:'Where to watch in the Netherlands',wa_s:'With a subscription',wa_g:'Free',wa_k:'Rent or buy',wa_none:'Currently not online in the Netherlands',wa_cin:d=>`Not online yet. Opened in Dutch cinemas on ${d}`,wa_cin_f:d=>`Not out yet. In Dutch cinemas from ${d}`,wa_exp:d=>`Not out yet. Expected on ${d}`,wa_from:d=>`From ${d} on`,wa_since:d=>`from ${d}`,wa_hand:d=>`Checked by hand on ${d}, because JustWatch is missing this.`,wa_src:d=>`Source: JustWatch, updated ${d}. A click opens the page with links to the services.`,
+  because:s=>`Because you liked ${s}.`,and:' and ',seen:'Seen it',qr:'Seen it? What did you think?',where:'Where to watch?',wa_on:'Watch on',wa_h:'Where to watch in the Netherlands',wa_s:'With a subscription',wa_g:'Free',wa_k:'Rent or buy',wa_none:'Currently not online in the Netherlands',wa_cin:d=>`Not online yet. Opened in Dutch cinemas on ${d}`,wa_cin_f:d=>`Not out yet. In Dutch cinemas from ${d}`,wa_exp:d=>`Not out yet. Expected on ${d}`,wa_from:d=>`From ${d} on`,wa_since:d=>`from ${d}`,wa_hand:d=>`Checked by hand on ${d}, because JustWatch is missing this.`,wa_src:d=>`Source: JustWatch, updated ${d}.`,wa_click:'A click opens the page with links to the services.',
   more:'Show more picks',none:'No picks in this selection. Choose another genre or set the filter to All.',
   sl_save:g=>`Save ${g}`,sl_aria:s=>`Score for ${s}`,sl_hint:'or slide: 1–10',sl_val:(g,n)=>`${g} out of 10, ${n}`,
   no_rating:'No rating yet',rate_aria:s=>`Rating for ${s}`,search_l:'Search for a title or actor to rate it straight away',search_ph:'For example: Dark, Friends, Jason Statham',cast:'Starring',sg_l:'Suggestions',sg_n:n=>n===1?'1 title':`${n} titles`,
@@ -1866,7 +1866,7 @@ const TX={nl:{
   best:'Mejores recomendaciones ahora',all_tips:'Ver todas las recomendaciones',
   sorted:n=>`Ordenadas según lo bien que encajan contigo, a partir de ${n} valoraciones.`,generic:'Favoritas conocidas, aún no adaptadas a ti.',
   genre:'Género',all_genres:'Todos los géneros',note:'Valora primero al menos 3 títulos que hayas visto y estas serán recomendaciones personales.',to_rate:'Empezar a valorar',
-  because:s=>`Porque te gustó ${s}.`,and:' y ',seen:'Ya la he visto',qr:'¿Ya la has visto? ¿Qué te pareció?',where:'¿Dónde verla?',wa_on:'Disponible en',wa_h:'Dónde verla en los Países Bajos',wa_s:'Con suscripción',wa_g:'Gratis',wa_k:'Alquilar o comprar',wa_none:'Ahora no está en línea en los Países Bajos',wa_cin:d=>`Aún no está en línea. Se estrenó en cines neerlandeses el ${d}`,wa_cin_f:d=>`Aún no se ha estrenado. En cines neerlandeses desde el ${d}`,wa_exp:d=>`Aún no se ha estrenado. Prevista para el ${d}`,wa_from:d=>`Desde el ${d} en`,wa_since:d=>`desde el ${d}`,wa_hand:d=>`Comprobado a mano el ${d}, porque JustWatch no lo incluye.`,wa_src:d=>`Fuente: JustWatch, actualizado el ${d}. Un clic abre la página con enlaces a los servicios.`,
+  because:s=>`Porque te gustó ${s}.`,and:' y ',seen:'Ya la he visto',qr:'¿Ya la has visto? ¿Qué te pareció?',where:'¿Dónde verla?',wa_on:'Disponible en',wa_h:'Dónde verla en los Países Bajos',wa_s:'Con suscripción',wa_g:'Gratis',wa_k:'Alquilar o comprar',wa_none:'Ahora no está en línea en los Países Bajos',wa_cin:d=>`Aún no está en línea. Se estrenó en cines neerlandeses el ${d}`,wa_cin_f:d=>`Aún no se ha estrenado. En cines neerlandeses desde el ${d}`,wa_exp:d=>`Aún no se ha estrenado. Prevista para el ${d}`,wa_from:d=>`Desde el ${d} en`,wa_since:d=>`desde el ${d}`,wa_hand:d=>`Comprobado a mano el ${d}, porque JustWatch no lo incluye.`,wa_src:d=>`Fuente: JustWatch, actualizado el ${d}.`,wa_click:'Un clic abre la página con enlaces a los servicios.',
   more:'Mostrar más recomendaciones',none:'No hay recomendaciones en esta selección. Elige otro género o pon el filtro en Todo.',
   sl_save:g=>`Guardar ${g}`,sl_aria:s=>`Nota para ${s}`,sl_hint:'o desliza: 1–10',sl_val:(g,n)=>`${g} de 10, ${n}`,
   no_rating:'Sin valoración',rate_aria:s=>`Valoración de ${s}`,search_l:'Busca un título o actor para valorarlo directamente',search_ph:'Por ejemplo: Dark, Friends, Jason Statham',cast:'Con',sg_l:'Sugerencias',sg_n:n=>n===1?'1 título':`${n} títulos`,
@@ -4214,7 +4214,7 @@ function watchHtml(c){
   const w=WATCH&&WATCH.t[c.id];if(!w)return '';
   const rows=['s','g','k'].filter(k=>(w[k]||[]).length);
   return `<div class="fw"><h3>${t('wa_h')}</h3>${rows.length?rows.map(k=>`<div class="fw-c wa"><b>${t('wa_'+k)}${later(w.v)?` (${t('wa_since',wDay(w.v))})`:''}:</b>${w[k].map(n=>watchChip(c,w,n)).join('')}</div>`).join(''):`<p>${wNone(w)}</p>`}
-    <p class="meta">${w.h?t('wa_hand',wDay(w.h)):t('wa_src',wDay(WATCH.at))}</p></div>`;
+    <p class="meta">${w.h?t('wa_hand',wDay(w.h)):t('wa_src',wDay(WATCH.at))}${rows.length?' '+t('wa_click'):''}</p></div>`;
 }
 /* Eerst kijken: wat je beter vooraf ziet, met of je het al gezien hebt en je oordeel */
 const firstOf=c=>(FIRST[c.id]||[]).map(e=>{const k=e[0].toLowerCase(),ref=e.slice(2),must=e[0]!==k;
