@@ -42,6 +42,12 @@ het al gezien hebt en je oordeel. De adviezen staan per titel-id in `FIRST` in `
 Daaronder staat Hierna kijken: het volgende deel, een vervolg, een spin-off of een prequel. Dat volgt vanzelf uit `FIRST`,
 dus een nieuwe titel met een regel in `FIRST` verschijnt ook bij zijn voorganger.
 
+## Reeksen
+
+Titels uit dezelfde reeks, zoals Marvel, DC of Star Wars, worden gespreid. Bij het beoordelen komen ze niet na elkaar zolang er
+andere titels over zijn, en liefst zitten er vijf titels tussen. Bij de beste tips en op de eerste bladzijde van Tips voor jou staat
+hooguit één titel per reeks. Beoordeel je een reeks laag, dan komt de rest ervan bij het beoordelen pas veel later, en ook dan gespreid. Een reeks volgt vanzelf uit `FIRST`; wat daar niet uit volgt, staat in `SAGA` in `index.html`.
+
 ## Trailers
 
 De knop Trailer speelt de trailer af in de speler van YouTube zelf. De YouTube-id's staan per titel-id in `TRAILERS` in
