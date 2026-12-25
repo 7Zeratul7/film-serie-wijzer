@@ -115,14 +115,30 @@ p{margin:0}
   .ask{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);
     box-shadow:0 -10px 24px -14px rgb(0 0 0/.45);gap:6px;
     padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
-  .ask .rbs{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-  .ask .rb{padding:9px 6px}
-  .ask .rb.n,.ask .rb.u{padding:11px 6px}
+  .ask .rbs{gap:6px}
+  .ask .rb{padding:9px 4px;font-size:.84rem;justify-content:center;text-align:center;min-height:48px}
+  .ask .rbs small{display:none}
+  /* Net beoordeeld: bovenaan de kaart, anders valt de slider achter de knoppenbalk */
+  .now .fb{order:-1;border-bottom:1px solid var(--line);padding-bottom:10px}
+  .ask .rb.n,.ask .rb.u{padding:9px 6px;min-height:0;font-size:1rem}
   .ask .ask-row{gap:6px}
   body.has-ask .wrap{padding-bottom:calc(var(--askh,230px) + 24px)}
 }
-.rbs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-@media(min-width:560px){.rbs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.rbs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+/* Slider 1-10: loopt precies even breed als de vier knoppen erboven, elke knop is een kwart */
+.sl-top{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:32px}
+.sl-n{font-family:var(--display);font-weight:800;font-size:1.15rem;font-variant-numeric:tabular-nums;flex:none}
+.sl-hint{font-size:.78rem;color:var(--muted);flex:none}
+.sl-save{flex:none;padding:5px 12px;font-variant-numeric:tabular-nums}
+.sl{--th:26px;-webkit-appearance:none;appearance:none;display:block;width:calc(100% + var(--th));margin:0 calc(var(--th)/-2);height:34px;background:none;cursor:pointer;touch-action:pan-y}
+.sl::-webkit-slider-runnable-track{height:10px;border-radius:99px;background:var(--sl-bg)}
+.sl::-moz-range-track{height:10px;border-radius:99px;background:var(--sl-bg)}
+.sl{--sl-bg:linear-gradient(90deg,var(--bad) 25%,var(--muted) 25% 50%,var(--good) 50% 75%,var(--accent) 75%) center/calc(100% - var(--th)) 100% no-repeat}
+.sl::-webkit-slider-thumb{-webkit-appearance:none;width:var(--th);height:var(--th);margin-top:-8px;border-radius:50%;background:var(--surface);border:4px solid var(--ink);box-shadow:0 1px 4px rgb(0 0 0/.35)}
+.sl::-moz-range-thumb{box-sizing:border-box;width:var(--th);height:var(--th);border-radius:50%;background:var(--surface);border:4px solid var(--ink);box-shadow:0 1px 4px rgb(0 0 0/.35)}
+.sl.idle::-webkit-slider-thumb{border-color:var(--muted)}
+.sl.idle::-moz-range-thumb{border-color:var(--muted)}
+.fb{display:flex;flex-direction:column;gap:2px;padding-inline:13px}
 .rb{border:1.5px solid var(--line);background:var(--surface);border-radius:11px;padding:11px 8px;font-weight:600;line-height:1.2;
   display:flex;flex-direction:column;align-items:center;gap:2px;transition:transform .08s}
 .rb small{font-weight:400;font-size:.74rem;color:var(--muted)}
@@ -311,7 +327,7 @@ summary .n{font:500 .8rem var(--body);color:var(--muted);margin-left:6px}
     </div></div>
   <main id="view"></main>
   <p class="foot"><button type="button" class="link" data-act="tab" data-v="stats" data-t="stats_link">Statistieken (beheer)</button></p>
-  <p class="foot" id="versie"><span data-t="version">Versie</span> 4.5 · 25-12-2026 01:12</p>
+  <p class="foot" id="versie"><span data-t="version">Versie</span> 4.6 · 25-12-2026 01:26</p>
   <footer class="foot" id="tmdb" data-t="tmdb" hidden>Posters via The Movie Database. Deze site gebruikt TMDB en de TMDB-API, maar is niet goedgekeurd of gecertificeerd door TMDB.</footer>
 </div>
 <dialog id="dlg-info" aria-labelledby="dlg-t"></dialog>
@@ -1728,6 +1744,7 @@ const TX={nl:{
   genre:'Genre',all_genres:'Alle genres',note:'Beoordeel eerst minstens 3 titels die je gezien hebt, dan worden dit persoonlijke tips.',to_rate:'Naar beoordelen',
   because:s=>`Omdat je ${s} goed vond.`,and:' en ',seen:'Al gezien',qr:'Al gezien? Wat vond je ervan?',where:'Waar te zien?',
   more:'Toon meer tips',none:'Geen tips in deze selectie. Kies een ander genre of zet het filter op Alles.',
+  sl_save:g=>`Bewaar ${g}`,sl_aria:s=>`Cijfer voor ${s}`,sl_hint:'of schuif: 1–10',sl_val:(g,n)=>`${g} van 10, ${n}`,
   no_rating:'Nog geen oordeel',rate_aria:s=>`Oordeel over ${s}`,search_l:'Zoek een titel of acteur om direct te beoordelen',search_ph:'Bijvoorbeeld: Dark, Friends, Jason Statham',cast:'Met',
   empty_list:'Je hebt nog niets beoordeeld. Begin bij Beoordelen, of zoek hierboven een titel.',found:'Gevonden',notfound:'Die titel staat niet in de wijzer.',
   saved_acc:'Je oordelen worden bewaard in je Claude-account.',saved_loc:'Je oordelen worden bewaard in deze browser.',
@@ -1781,6 +1798,7 @@ const TX={nl:{
   genre:'Genre',all_genres:'All genres',note:'Rate at least 3 titles you have seen first, and these become personal picks.',to_rate:'Start rating',
   because:s=>`Because you liked ${s}.`,and:' and ',seen:'Seen it',qr:'Seen it? What did you think?',where:'Where to watch?',
   more:'Show more picks',none:'No picks in this selection. Choose another genre or set the filter to All.',
+  sl_save:g=>`Save ${g}`,sl_aria:s=>`Score for ${s}`,sl_hint:'or slide: 1–10',sl_val:(g,n)=>`${g} out of 10, ${n}`,
   no_rating:'No rating yet',rate_aria:s=>`Rating for ${s}`,search_l:'Search for a title or actor to rate it straight away',search_ph:'For example: Dark, Friends, Jason Statham',cast:'Starring',
   empty_list:'You have not rated anything yet. Start under Rate, or search for a title above.',found:'Found',notfound:'That title is not in the guide.',
   saved_acc:'Your ratings are saved in your Claude account.',saved_loc:'Your ratings are saved in this browser.',
@@ -1834,6 +1852,7 @@ const TX={nl:{
   genre:'Género',all_genres:'Todos los géneros',note:'Valora primero al menos 3 títulos que hayas visto y estas serán recomendaciones personales.',to_rate:'Empezar a valorar',
   because:s=>`Porque te gustó ${s}.`,and:' y ',seen:'Ya la he visto',qr:'¿Ya la has visto? ¿Qué te pareció?',where:'¿Dónde verla?',
   more:'Mostrar más recomendaciones',none:'No hay recomendaciones en esta selección. Elige otro género o pon el filtro en Todo.',
+  sl_save:g=>`Guardar ${g}`,sl_aria:s=>`Nota para ${s}`,sl_hint:'o desliza: 1–10',sl_val:(g,n)=>`${g} de 10, ${n}`,
   no_rating:'Sin valoración',rate_aria:s=>`Valoración de ${s}`,search_l:'Busca un título o actor para valorarlo directamente',search_ph:'Por ejemplo: Dark, Friends, Jason Statham',cast:'Con',
   empty_list:'Aún no has valorado nada. Empieza en Valorar o busca un título arriba.',found:'Encontrados',notfound:'Ese título no está en la guía.',
   saved_acc:'Tus valoraciones se guardan en tu cuenta de Claude.',saved_loc:'Tus valoraciones se guardan en este navegador.',
@@ -3864,21 +3883,34 @@ const BY=Object.fromEntries(CAT.map(c=>[c.id,c]));
 
 /* Oordelen: t=geweldig l=leuk w=weet niet goed x=niet mijn ding n=niet gezien z=lijkt me niks (k=kijklijst bestaat niet meer en wordt bij het laden verwijderd) */
 const W={t:2,l:1,w:0,x:-1.5,z:-.6};
+/* Cijfers: de schaal van 1 tot 10 is in vier gelijke kwarten verdeeld, één per oordeel. Een knop geeft het midden van zijn kwart.
+   state.r houdt het oordeel, state.c alleen de cijfers die met de slider gekozen zijn. Past een cijfer niet (meer) bij het oordeel, dan telt het niet. */
+const MID={x:2,w:4.5,l:6.5,t:9},QORD='xwlt';
+const quart=g=>QORD[Math.min(3,Math.floor((g-1)/2.25))];
+const ownG=id=>{const g=state.c[id];return g&&quart(g)===state.r[id]?g:undefined};
+const gradeOf=id=>ownG(id)||MID[state.r[id]];
+/* Rechte lijn tussen de waarden van de vier knoppen, zodat een oordeel zonder cijfer even zwaar telt als altijd */
+const onScale=(g,v)=>{const i=g<4.5?0:g<6.5?1:2,a=QORD[i],b=QORD[i+1];return v[a]+(g-MID[a])/(MID[b]-MID[a])*(v[b]-v[a])};
+const weightOf=id=>ownG(id)?onScale(ownG(id),W):W[state.r[id]];
+const fmtG=g=>g.toLocaleString(LOC());
+const nameG=id=>t('name')[state.r[id]]+(ownG(id)?' · '+fmtG(ownG(id)):'');
 const dropWatchlist=()=>{for(const id in state.r)if(state.r[id]==='k')delete state.r[id]};
 const SEEN='tlwx';
 const seen=id=>!!state.r[id]&&SEEN.includes(state.r[id]);
 const LS='filmseriewijzer-v1';
 let lastRate=0;
-const focusCard=()=>{if(ui.tab!=='rate'||innerWidth>=860)return;requestAnimationFrame(()=>{const n=document.querySelector('.now');if(n)window.scrollTo({top:Math.max(0,n.getBoundingClientRect().top+scrollY-12)})})};
-let state={r:{},t:0,p:[]},ui={grp:{t:true},tab:'rate',last:null,flt:'a',genre:'',more:24,open:null,q:'',tq:'',confirm:false},cur=null,hist=[],sync='lokaal';
+const focusCard=()=>{if(ui.tab!=='rate'||innerWidth>=860)return;requestAnimationFrame(()=>{const n=document.querySelector('.now');if(n)window.scrollTo({top:Math.max(0,n.getBoundingClientRect().top+scrollY-12-document.querySelector('.fbar').offsetHeight)})})};
+let state={r:{},c:{},t:0,p:[]},ui={sl:null,grp:{t:true},tab:'rate',last:null,flt:'a',genre:'',more:24,open:null,q:'',tq:'',confirm:false},cur=null,hist=[],sync='lokaal';
 
-function loadLocal(){try{const s=JSON.parse(localStorage.getItem(LS));if(s&&s.r)state={r:s.r,t:s.t||0,p:Array.isArray(s.p)?s.p:[]};
+function loadLocal(){try{const s=JSON.parse(localStorage.getItem(LS));if(s&&s.r)state={r:s.r,c:s.c||{},t:s.t||0,p:Array.isArray(s.p)?s.p:[]};
   const f=localStorage.getItem(LS+'-flt');if(f)ui.flt=f;
   const l=localStorage.getItem(LS+'-lang');if(l==='nl'||l==='en'||l==='es')lang=l;
   const v=localStorage.getItem(LS+'-esv');if(v==='la'||v==='es')esv=v;
   const ve=localStorage.getItem(LS+'-env');if(ve==='us'||ve==='uk')env=ve}catch(e){}}
 function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(state));localStorage.setItem(LS+'-flt',ui.flt);localStorage.setItem(LS+'-lang',lang);localStorage.setItem(LS+'-esv',esv);localStorage.setItem(LS+'-env',env)}catch(e){}}
 
+/* Een apparaat met een oudere versie stuurt geen cijfers mee; dan blijven de cijfers van dit apparaat staan */
+const fromSync=d=>({r:d.r,c:d.c||state.c,t:d.t,p:Array.isArray(d.p)?d.p:state.p});
 /* Bewaren in het Claude-account als de pagina als artifact draait; anders alleen in de browser. */
 let cloud=null,saving=false,dirty=false,timer=0;
 async function initCloud(){
@@ -3889,7 +3921,7 @@ async function initCloud(){
     const uid=await user.id();if(!uid)return;
     cloud=db.collection('data/users/'+uid).doc('oordelen');
     const snap=await cloud.get(),d=snap.exists?snap.data():null;
-    if(d&&d.r&&(d.t||0)>(state.t||0)){state={r:d.r,t:d.t,p:Array.isArray(d.p)?d.p:state.p};cur=null;saveLocal()}
+    if(d&&d.r&&(d.t||0)>(state.t||0)){state=fromSync(d);cur=null;saveLocal()}
     else if(Object.keys(state.r).length)pushCloud();
     sync='account';render();
   }catch(e){cloud=null}
@@ -3897,7 +3929,7 @@ async function initCloud(){
 function pushCloud(){if(!cloud)return;dirty=true;clearTimeout(timer);timer=setTimeout(flush,900)}
 async function flush(){
   if(saving||!dirty||!cloud)return;saving=true;dirty=false;
-  try{await cloud.set({r:state.r,t:state.t,p:state.p})}catch(e){sync='lokaal'}
+  try{await cloud.set({r:state.r,c:state.c,t:state.t,p:state.p})}catch(e){sync='lokaal'}
   saving=false;if(dirty)flush();
 }
 
@@ -3919,7 +3951,7 @@ async function ghReq(path,opt={}){
   if(!r.ok){const e=new Error('http '+r.status);e.status=r.status;throw e}
   return r.json();
 }
-const ghFiles=()=>({[gh.file]:{content:JSON.stringify({app:'filmseriewijzer',name:gh.name,pin:gh.pin||undefined,r:state.r,t:state.t,p:state.p})}});
+const ghFiles=()=>({[gh.file]:{content:JSON.stringify({app:'filmseriewijzer',name:gh.name,pin:gh.pin||undefined,r:state.r,c:state.c,t:state.t,p:state.p})}});
 async function ghFind(){
   for(let page=1;page<=10;page++){const l=await ghReq(`/gists?per_page=100&page=${page}`);
     const g=l.find(x=>x.files&&Object.keys(x.files).some(f=>GH_RX.test(f)));if(g)return g.id;if(l.length<100)break}
@@ -3959,9 +3991,9 @@ async function ghSync(){
     if(!gh.name)gh.name=(d&&d.name)||(gh.profs.find(x=>x.file===gh.file)||{}).name||gh.user;
     const first=gh.first;gh.first=false;
     if(first&&d&&d.r&&Object.keys(d.r).length&&Object.keys(state.r).length){
-      state={r:{...state.r,...d.r},t:Date.now(),p:mergeLog(state.p,d.p)};cur=null;hist=[];saveLocal();pushCloud();
+      state={r:{...state.r,...d.r},c:{...state.c,...d.c},t:Date.now(),p:mergeLog(state.p,d.p)};cur=null;hist=[];saveLocal();pushCloud();
       await ghReq('/gists/'+gh.gist,{method:'PATCH',body:JSON.stringify({files:ghFiles()})})}
-    else if(d&&d.r&&(d.t||0)>(state.t||0)){state={r:d.r,t:d.t,p:Array.isArray(d.p)?d.p:state.p};cur=null;hist=[];saveLocal();pushCloud()}
+    else if(d&&d.r&&(d.t||0)>(state.t||0)){state=fromSync(d);cur=null;hist=[];saveLocal();pushCloud()}
     else if(!g)gh.gist=(await ghReq('/gists',{method:'POST',body:JSON.stringify({description:'Film- en Seriewijzer: oordelen',public:false,files:ghFiles()})})).id;
     else if(!d||(d.t||0)<(state.t||0)||d.name!==gh.name||(d.pin||'')!==(gh.pin||''))await ghReq('/gists/'+gh.gist,{method:'PATCH',body:JSON.stringify({files:ghFiles()})});
     if(!d||d.name!==gh.name)gh.profs=gh.profs.filter(x=>x.file!==gh.file).concat({file:gh.file,name:gh.name,n:0});
@@ -3974,7 +4006,7 @@ async function ghSync(){
 function ghReset(st){clearTimeout(ghTimer);gh={token:'',gist:'',user:'',file:'',name:gh.name,pin:'',status:st||'',at:0,busy:false,profs:[]};ghSave()}
 async function ghOff(){clearTimeout(ghTimer);if(gh.busy)return;
   if(gh.file){await ghSync();if(gh.status!=='ok'){gh.status='nooff';paintGh();return}
-    backup();state={r:{},t:0,p:[]};hist=[];cur=null;ui.last=null;saveLocal();ghReset('off')}
+    backup();state={r:{},c:{},t:0,p:[]};hist=[];cur=null;ui.last=null;saveLocal();ghReset('off')}
   else ghReset();render()}
 function ghPush(){if(!gh.token||!gh.file)return;ghDirty=true;clearTimeout(ghTimer);ghTimer=setTimeout(ghSync,1500)}
 function ghMsg(){
@@ -4014,7 +4046,7 @@ function paintGh(){const e=document.getElementById('gh-msg');if(e)e.innerHTML=gh
 /* Aanbevelen: smaakprofiel per kenmerk + gelijkenis met wat je goed of slecht vond. */
 function buildModel(){
   const n={},sum={},rated=[];
-  for(const id in state.r){const w=W[state.r[id]],c=BY[id];if(w===undefined||!c)continue;
+  for(const id in state.r){const w=weightOf(id),c=BY[id];if(w===undefined||!c)continue;
     rated.push([c,w]);for(const [k] of c.keys){n[k]=(n[k]||0)+1;sum[k]=(sum[k]||0)+w}}
   const aff=k=>n[k]?sum[k]/(n[k]+2):0;
   const opinions=Object.values(state.r).filter(c=>SEEN.includes(c)).length;
@@ -4028,12 +4060,13 @@ function score(c,m){
   const S=p*1.1+ks/kn*.9+c.pop*.03;
   const raw=Math.max(1,Math.min(99,Math.round(50+49*Math.tanh(S*.6))));
   return {S,p,raw,pct:calib(raw),
-    because:near.filter(([s,w])=>w>=1&&s>.14).slice(0,2).map(x=>x[2]),
+    because:near.filter(([s,w])=>w>=.5&&s>.14).slice(0,2).map(x=>x[2]),
     hits:Object.keys(c.fw).filter(k=>/^[gt]:/.test(k)&&m.aff(k)>.25).sort((a,b)=>m.aff(b)-m.aff(a)).slice(0,3).map(k=>k.slice(2))};
 }
 function mergeLog(a,b){const m=new Map();for(const e of [...(a||[]),...(Array.isArray(b)?b:[])])m.set(e.i+'@'+e.t,e);return [...m.values()].sort((x,y)=>x.t-y.t)}
 /* Voorspellingen: vóór elk oordeel noteert de wijzer wat hij verwachtte, en leert van het verschil. */
 const VAL={t:90,l:70,w:50,x:20};
+const valOf=e=>e.g?onScale(e.g,VAL):VAL[e.a];
 const clsOf=v=>v>=80?'t':v>=60?'l':v>=35?'w':'x';
 const ORD='xwlt';
 let calKey='',calP=null;
@@ -4046,8 +4079,8 @@ function calib(raw){
 function calFit(log){
   const L=log.filter(e=>e.r!=null&&VAL[e.a]!=null).slice(-80),n=L.length;
   if(n<8)return null;
-  const mx=L.reduce((s,e)=>s+e.r,0)/n,my=L.reduce((s,e)=>s+VAL[e.a],0)/n;
-  let sxy=0,sxx=0;for(const e of L){sxy+=(e.r-mx)*(VAL[e.a]-my);sxx+=(e.r-mx)**2}
+  const mx=L.reduce((s,e)=>s+e.r,0)/n,my=L.reduce((s,e)=>s+valOf(e),0)/n;
+  let sxy=0,sxx=0;for(const e of L){sxy+=(e.r-mx)*(valOf(e)-my);sxx+=(e.r-mx)**2}
   return {b:Math.max(0,Math.min(2,sxx>1?sxy/sxx:1)),w:n/(n+12),mx,my};
 }
 function predictFor(id){
@@ -4056,23 +4089,23 @@ function predictFor(id){
   if(keep!==undefined)state.r[id]=keep;
   return {raw,cal:calib(raw),n:m.opinions};
 }
-function logRating(id,prev,v){
+function logRating(id,prev,v,g){
   const wasSeen=!!prev&&SEEN.includes(prev),isSeen=!!v&&SEEN.includes(v);
   const last=[...state.p].reverse().find(e=>e.i===id);
   if(isSeen&&!wasSeen){const p=predictFor(id);
-    state.p.push({i:id,r:p.raw,c:p.cal,a:v,t:Date.now(),n:p.n,s:ui.tab});
+    state.p.push({i:id,r:p.raw,c:p.cal,a:v,g,t:Date.now(),n:p.n,s:ui.tab});
     if(state.p.length>2000)state.p=state.p.slice(-2000);
     ui.last={id,c:p.cal,a:v}}
-  else if(isSeen&&wasSeen&&last){last.a=v;ui.last=null}
+  else if(isSeen&&wasSeen&&last){last.a=v;last.g=g;if(ui.last&&ui.last.id===id)ui.last.a=v;else ui.last=null}
   else if(!isSeen&&wasSeen&&last&&Date.now()-last.t<6e5){state.p=state.p.filter(e=>e!==last);ui.last=null}
 }
 function backtest(){
   const ids=Object.keys(state.r).filter(id=>BY[id]&&SEEN.includes(state.r[id]));
-  return ids.map(id=>{const p=predictFor(id);return {i:id,r:p.raw,c:p.raw,a:state.r[id]}});
+  return ids.map(id=>{const p=predictFor(id);return {i:id,r:p.raw,c:p.raw,a:state.r[id],g:ownG(id)}});
 }
 function statsOf(L){
   const n=L.length;if(!n)return null;
-  const err=L.map(e=>Math.abs(e.c-VAL[e.a]));
+  const err=L.map(e=>Math.abs(e.c-valOf(e)));
   const exact=L.filter(e=>clsOf(e.c)===e.a).length;
   const near=L.filter(e=>Math.abs(ORD.indexOf(clsOf(e.c))-ORD.indexOf(e.a))<=1).length;
   const rec=L.filter(e=>e.c>=60),hit=rec.filter(e=>'tl'.includes(e.a)).length;
@@ -4084,7 +4117,7 @@ const pc=x=>x==null?'–':Math.round(x*100)+'%';
 function viewStats(){
   const L=state.p.filter(e=>BY[e.i]&&VAL[e.a]!=null),s=statsOf(L);
   const bt=statsOf(backtest());
-  const raw=L.length?L.reduce((a,e)=>a+Math.abs(e.r-VAL[e.a]),0)/L.length:null;
+  const raw=L.length?L.reduce((a,e)=>a+Math.abs(e.r-valOf(e)),0)/L.length:null;
   const blocks=[];for(let i=0;i<L.length;i+=10)blocks.push(statsOf(L.slice(i,i+10)));
   const mat={};for(const p of ORD)for(const a of ORD)mat[p+a]=0;for(const e of L)mat[clsOf(e.c)+e.a]++;
   const tile=(v,l,h)=>`<div class="st-tile"><b>${v}</b><span>${l}</span>${h?`<small>${h}</small>`:''}</div>`;
@@ -4108,7 +4141,7 @@ function viewStats(){
     <div class="st-scroll"><table class="st-tab"><thead><tr><th>${t('st_pred')} ↓ / ${t('st_act')} →</th>${'tlwx'.split('').map(a=>`<th>${nm(a)}</th>`).join('')}</tr></thead>
     <tbody>${'tlwx'.split('').map(p=>`<tr><th>${nm(p)}</th>${'tlwx'.split('').map(a=>`<td class="${p===a?'ok':''}">${mat[p+a]||''}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>
   <section class="panel"><h3>${t('st_recent')}</h3><div class="st-scroll"><table class="st-tab st-list"><thead><tr><th>${t('st_title')}</th><th>${t('st_pred')}</th><th>${t('st_act')}</th><th>${t('st_diff')}</th></tr></thead>
-    <tbody>${L.slice(-25).reverse().map(e=>{const d=VAL[e.a]-e.c;return `<tr><td>${esc(ttl(BY[e.i]))}</td><td>${nm(clsOf(e.c))} <span class="meta">${e.c}%</span></td><td>${nm(e.a)}</td><td class="${clsOf(e.c)===e.a?'ok':Math.abs(d)>30?'bad':''}">${d>0?'+':''}${d}</td></tr>`}).join('')}</tbody></table></div></section>`:''}
+    <tbody>${L.slice(-25).reverse().map(e=>{const d=Math.round(valOf(e)-e.c);return `<tr><td>${esc(ttl(BY[e.i]))}</td><td>${nm(clsOf(e.c))} <span class="meta">${e.c}%</span></td><td>${nm(e.a)}${e.g?` <span class="meta">${fmtG(e.g)}</span>`:''}</td><td class="${clsOf(e.c)===e.a?'ok':Math.abs(d)>30?'bad':''}">${d>0?'+':''}${d}</td></tr>`}).join('')}</tbody></table></div></section>`:''}
   <section class="panel"><h3>${t('st_bt')}</h3><p class="meta">${t('st_bt_h')}</p>
     ${bt?`<div class="st-tiles">${tile(bt.n,t('st_n_bt'))}${tile(pc(bt.exact),t('st_exact'))}${tile(pc(bt.near),t('st_near'))}${tile(Math.round(bt.mae),t('st_mae'))}${tile(pc(bt.prec),t('st_prec'))}</div>`:`<p class="meta">${t('st_none')}</p>`}
   </section>
@@ -4149,7 +4182,7 @@ const firstOf=c=>(FIRST[c.id]||[]).map(e=>{const k=e[0].toLowerCase(),ref=e.slic
   const [title,year,type]=ref.slice(1).split('|');return {k,must,ext:true,c:{id:'',title,year,type,hue:c.hue}}}).filter(x=>x.c);
 const fwUrl=c=>`https://www.justwatch.com/nl/zoeken?q=${encodeURIComponent(short(c.title))}`;
 const fwStatus=x=>{if(x.ext)return `<span class="fw-st">${t('fw_ext')}</span>`;const r=state.r[x.c.id];
-  return seen(x.c.id)?`<span class="fw-st ok">✓ ${t('seen')} · ${t('name')[r]}</span>`:`<span class="fw-st">${r?t('fw_un'):t('no_rating')}</span>`};
+  return seen(x.c.id)?`<span class="fw-st ok">✓ ${t('seen')} · ${nameG(x.c.id)}</span>`:`<span class="fw-st">${r?t('fw_un'):t('no_rating')}</span>`};
 const fwRow=x=>{const inner=`${poster(x.c,'sm')}<span><b>${esc(ttl(x.c))} (${x.c.year})</b><span>${t(x.next?'nx_r':'fw_r')[x.k]}</span>${fwStatus(x)}</span>`;
   return x.ext?`<a class="fw-row" href="${fwUrl(x.c)}" target="_blank" rel="noopener">${inner}</a>`:`<button type="button" class="fw-row" data-act="info" data-id="${x.c.id}">${inner}</button>`};
 function firstHtml(c){
@@ -4185,11 +4218,26 @@ const tvHtml=c=>{const v=c.type==='s'&&TVINFO[c.id];if(!v)return '';const [s,e,r
   return `<p class="tvinfo"><span aria-hidden="true">📺</span> ${[t('tv_s',s),t('tv_e',e),t('tv_rt',rt),t('tv_tot',dur(tot))].map(x=>`<span>${x}</span>`).join(' · ')}</p>`};
 const castHtml=c=>(CAST[c.id]?`<p class="cast">${t('cast')} ${esc(CAST[c.id])}</p>`:'')+tvHtml(c);
 const meta=c=>`${c.type==='f'?t('film'):t('serie')} · ${c.year} · ${c.genres.map(lbl).join(', ')}`;
-const rbs=(id,now)=>`<div class="rbs">${['t','l','w','x']
-  .map((k,i)=>`<button type="button" class="rb ${k}" data-act="rate" data-id="${id}" data-v="${k}" aria-pressed="${now===k}">${t('name')[k]}<small>${t('sub')[k]}${now===undefined?` <kbd class="keys">${i+1}</kbd>`:''}</small></button>`).join('')}</div>`;
+/* Slider onder de knoppen. Is de titel al beoordeeld, dan geldt een nieuw cijfer meteen bij loslaten.
+   Zo niet, dan staat het klaar (ui.sl) tot je op Bewaar of op de gemarkeerde knop drukt. */
+const staged=id=>ui.sl&&ui.sl.id===id?ui.sl.g:undefined;
+const slNow=(id,g,rated)=>g===undefined?`<span class="sl-hint">${t('sl_hint')}</span>`:rated?`<b class="sl-n">${fmtG(g)}</b>`
+  :`<button type="button" class="btn primary sl-save" data-act="rate" data-id="${id}" data-v="${quart(g)}" data-g="${g}">${t('sl_save',fmtG(g))}</button>`;
+const slTop=(id,label)=>`<div class="sl-top">${label}<span class="sl-out">${slNow(id,seen(id)?gradeOf(id):staged(id),seen(id))}</span></div>`;
+const slider=id=>{const g=seen(id)?gradeOf(id):staged(id);
+  return `<input type="range" class="sl${g===undefined?' idle':''}" min="1" max="10" step="0.5" value="${g===undefined?5.5:g}" data-sel="grade" data-id="${id}" aria-label="${esc(t('sl_aria',ttl(BY[id])))}" aria-valuetext="${g===undefined?t('no_rating'):t('sl_val',fmtG(g),t('name')[quart(g)])}">`};
+function paintSl(inp,g){
+  const id=inp.dataset.id,k=quart(g),box=inp.closest('[data-slw]'),rated=seen(id);
+  inp.classList.remove('idle');inp.setAttribute('aria-valuetext',t('sl_val',fmtG(g),t('name')[k]));
+  box.querySelector('.sl-out').innerHTML=slNow(id,g,rated);
+  box.querySelectorAll('.rb[data-k]').forEach(b=>{const on=b.dataset.k===k;b.setAttribute('aria-pressed',on);if(on&&!rated)b.dataset.g=g;else delete b.dataset.g});
+}
+const rbAttr=(id,k,now)=>{const g=seen(id)?undefined:staged(id),on=g===undefined?now===k:quart(g)===k;return `data-act="rate" data-id="${id}" data-k="${k}"${g!==undefined&&on?` data-g="${g}"`:''} aria-pressed="${on}"`};
+const rbs=id=>`<div class="rbs">${[...QORD]
+  .map((k,i)=>`<button type="button" class="rb ${k}" ${rbAttr(id,k)} data-v="${k}">${t('name')[k]}<small>${t('sub')[k]} <kbd class="keys">${i+1}</kbd></small></button>`).join('')}</div>`;
 
-const quickRate=(id,now)=>`<div class="qr"><span class="qr-l">${t('qr')}</span><div class="qr-b">${['t','l','w','x'].map(k=>`<button type="button" class="rb ${k}" data-act="rate" data-id="${id}" data-v="${now===k?'':k}" aria-pressed="${now===k}">${t('name')[k]}</button>`).join('')}</div></div>`;
-const lastFb=()=>ui.last&&BY[ui.last.id]?`<p class="feedback">${esc(ttl(BY[ui.last.id]))}: ${t('st_feedback',`<b>${t('name')[clsOf(ui.last.c)]}</b>`,`<b>${t('name')[ui.last.a]}</b>`)}</p>`:'';
+const quickRate=(id,now)=>`<div class="qr" data-slw>${slTop(id,`<span class="qr-l">${t('qr')}</span>`)}<div class="qr-b">${[...QORD].map(k=>`<button type="button" class="rb ${k}" ${rbAttr(id,k,now)} data-v="${now===k?'':k}">${t('name')[k]}</button>`).join('')}</div>${slider(id)}</div>`;
+const lastFb=()=>ui.last&&BY[ui.last.id]&&seen(ui.last.id)?`<div class="fb" data-slw>${slTop(ui.last.id,`<p class="feedback">${esc(ttl(BY[ui.last.id]))}: ${t('st_feedback',`<b>${t('name')[clsOf(ui.last.c)]}</b>`,`<b>${t('name')[ui.last.a]}</b>`)}</p>`)}${slider(ui.last.id)}</div>`:'';
 function countsHtml(){
   const f=CAT.filter(c=>c.type==='f').length,sr=CAT.length-f;
   let sn=0,ns=0;for(const c of CAT){const r=state.r[c.id];if(!r)continue;if(SEEN.includes(r))sn++;else ns++}
@@ -4213,12 +4261,12 @@ function viewRate(m){
         <div class="chips">${isNew(c)?`<span class="chip new">${t('added_on',fmtDay(c))}</span>`:''}${c.tags.map(x=>`<span class="chip">${esc(lbl(x))}</span>`).join('')}</div>
         <div class="acts">${trailerBtn(c)}</div></div>
     </div>
-    <div class="ask"><span class="ask-label">${t('ask')}</span>${rbs(c.id)}
+    <div class="ask" data-slw>${slTop(c.id,`<span class="ask-label">${t('ask')}</span>`)}${rbs(c.id)}${slider(c.id)}
       <div class="ask-row"><button type="button" class="rb u" data-act="undo"${hist.length?'':' disabled'} aria-label="${t('undo')}">↶ ${t('undo_s')}</button>
       <button type="button" class="rb n" data-act="rate" data-id="${c.id}" data-v="n">${t('notseen')} <kbd class="keys">${t('space')}</kbd></button></div></div>
+    ${lastFb()}
     ${firstHtml(c)}
     ${nextHtml(c)}
-    ${ui.last&&BY[ui.last.id]?`<p class="feedback">${esc(ttl(BY[ui.last.id]))}: ${t('st_feedback',`<b>${t('name')[clsOf(ui.last.c)]}</b>`,`<b>${t('name')[ui.last.a]}</b>`)}</p>`:''}
     <div class="under"><span>${t('later')}</span>
       <span>${t('togo',CAT.filter(x=>inFlt(x)&&!state.r[x.id]).length)}</span></div>`
    :`<h2>${t('done_h')}</h2><p>${t('done_p')}</p>
@@ -4271,7 +4319,7 @@ function viewNieuw(m){
   <div class="tips">${list.map(c=>{const r=state.r[c.id],x=score(c,m);return `<article class="tip">${posterBtn(c,'sm')}
     <div class="tip-body"><div class="tip-top"><div><h3>${esc(ttl(c))}</h3><p class="meta">${meta(c)}</p>${castHtml(c)}</div>
       ${personal&&!seen(c.id)?`<div class="pct">${x.pct}%<small>match</small></div>`:''}</div>
-      <p class="why"><b>${t('added_on',fmtDay(c))}</b>${r?` · ${t('your_rating',t('name')[r])}`:''}</p>
+      <p class="why"><b>${t('added_on',fmtDay(c))}</b>${r?` · ${t('your_rating',nameG(c.id))}`:''}</p>
       <p class="blurb">${esc(blurb(c))}</p>
       ${firstShort(c)}<div class="chips">${c.tags.slice(0,5).map(k=>`<span class="chip${x.hits.includes(k)?' hit':''}">${esc(lbl(k))}</span>`).join('')}</div></div>
     ${quickRate(c.id,SEEN.includes(r||'-')?r:null)}
@@ -4283,12 +4331,12 @@ function viewNieuw(m){
 }
 
 function row(c){const r=state.r[c.id]||'';
-  return `<div class="row"><button type="button" class="row-t" data-act="info" data-id="${c.id}">${poster(c,'sm').replace('/w342/','/w154/')}<div><b>${esc(ttl(c))}</b> <span>${(c.type==='f'?t('film'):t('serie')).toLowerCase()}, ${c.year}</span></div></button>
+  return `<div class="row"><button type="button" class="row-t" data-act="info" data-id="${c.id}">${poster(c,'sm').replace('/w342/','/w154/')}<div><b>${esc(ttl(c))}</b> <span>${(c.type==='f'?t('film'):t('serie')).toLowerCase()}, ${c.year}${ownG(c.id)?` · <b>${fmtG(ownG(c.id))}</b>`:''}</span></div></button>
     <select data-sel="rate" data-id="${c.id}" aria-label="${esc(t('rate_aria',ttl(c)))}"><option value="">${t('no_rating')}</option>
     ${'tlwxzn'.split('').map(k=>`<option value="${k}"${r===k?' selected':''}>${t('name')[k]}</option>`).join('')}</select></div>`}
 function viewLijst(){
   const q=ui.q.trim().toLowerCase();
-  const groups='tlwxzn'.split('').map(k=>[k,CAT.filter(c=>state.r[c.id]===k)]).filter(g=>g[1].length);
+  const groups='tlwxzn'.split('').map(k=>[k,CAT.filter(c=>state.r[c.id]===k).sort((a,b)=>(gradeOf(b.id)||0)-(gradeOf(a.id)||0))]).filter(g=>g[1].length);
   return `<div class="lijst">${countsHtml()}
   <label class="meta" for="zoek">${t('search_l')}</label>
   <input type="search" id="zoek" data-sel="q" placeholder="${t('search_ph')}" value="${esc(ui.q)}" autocomplete="off">
@@ -4304,7 +4352,7 @@ function viewLijst(){
 function tipHitsHtml(q,m){const h=CAT.filter(c=>c.title.toLowerCase().includes(q)||ttl(c).toLowerCase().includes(q)||(CAST[c.id]||'').toLowerCase().includes(q)).slice(0,30);
   if(!h.length)return `<p class="meta">${t('notfound')}</p>`;const personal=m.opinions>=3;
   return `${personal?'':`<p class="meta">${t('tq_need')}</p>`}<div class="thits">${h.map(c=>{const r=state.r[c.id],x=score(c,m);
-    const right=r&&SEEN.includes(r)?`<span class="th-r">${t('your_rating',t('name')[r])}</span>`:personal?`<span class="th-p"><b>${x.pct}%</b> match</span>`:'';
+    const right=r&&SEEN.includes(r)?`<span class="th-r">${t('your_rating',nameG(c.id))}</span>`:personal?`<span class="th-p"><b>${x.pct}%</b> match</span>`:'';
     return `<button type="button" class="row-t th" data-act="info" data-id="${c.id}">${poster(c,'sm').replace('/w342/','/w154/')}<div><b>${esc(ttl(c))}</b> <span>${(c.type==='f'?t('film'):t('serie')).toLowerCase()}, ${c.year}${r&&!SEEN.includes(r)?' · '+t('name')[r].toLowerCase():''}</span></div>${right}</button>`}).join('')}</div>`}
 function hitsHtml(q){const h=CAT.filter(c=>c.title.toLowerCase().includes(q)||ttl(c).toLowerCase().includes(q)||(CAST[c.id]||'').toLowerCase().includes(q)).slice(0,40);
   return h.length?`<details open><summary>${t('found')}<span class="n">${h.length}</span></summary>${h.map(row).join('')}</details>`:`<p class="meta">${t('notfound')}</p>`}
@@ -4319,7 +4367,7 @@ function openInfo(c,back){
   const m=buildModel(),x=score(c,m),r=state.r[c.id],personal=m.opinions>=3&&!seen(c.id);
   dlgInfo.innerHTML=`${closeBtn()}<div class="dlg-in">${infoPath.length>1?`<button type="button" class="link dlg-back" data-act="info-back">← ${esc(ttl(BY[infoPath.at(-2)]))}</button>`:''}${posterBtn(c)}
     <div class="info"><h2 id="dlg-t">${esc(ttl(c))}</h2><p class="meta">${meta(c)}</p>
-      ${r?`<p class="why"><b>${t('your_rating',t('name')[r])}</b></p>`:''}${personal?`<p class="pct">${x.pct}% match</p>`:''}${castHtml(c)}<p>${esc(blurb(c))}</p>
+      ${r?`<p class="why"><b id="dlg-r">${t('your_rating',nameG(c.id))}</b></p>`:''}${personal?`<p class="pct">${x.pct}% match</p>`:''}${castHtml(c)}<p>${esc(blurb(c))}</p>
       ${personal&&x.because.length?`<p class="why">${t('because',x.because.map(b=>`<b>${esc(short(b.title))}</b>`).join(t('and')))}</p>`:''}
       <div class="chips">${c.tags.map(k=>`<span class="chip${x.hits.includes(k)?' hit':''}">${esc(lbl(k))}</span>`).join('')}</div></div>
     ${firstHtml(c)}
@@ -4347,7 +4395,13 @@ dlgTrailer.addEventListener('click',e=>{if(e.target===dlgTrailer)dlgTrailer.clos
 dlgInfo.addEventListener('click',e=>{if(e.target===dlgInfo)dlgInfo.close()});
 dlgZoom.addEventListener('click',()=>dlgZoom.close());
 
+/* Tijdens het schuiven niet opnieuw tekenen (bijvoorbeeld na synchroniseren), anders glipt de slider weg */
+let sliding=false,late=false;
+document.addEventListener('pointerdown',e=>{if(e.target.dataset.sel==='grade')sliding=true});
+for(const ev of ['pointerup','pointercancel'])window.addEventListener(ev,()=>{if(!sliding)return;sliding=false;setTimeout(()=>{if(late&&!sliding)render()},0)});
 function render(){
+  if(sliding){late=true;return}late=false;
+  const foc=document.activeElement,fid=foc&&foc.dataset.sel==='grade'&&foc.closest('#view')?foc.dataset.id:'';
   requestAnimationFrame(()=>{const a=document.querySelector('.ask');document.body.classList.toggle('has-ask',!!a);if(a)document.documentElement.style.setProperty('--askh',a.offsetHeight+'px')});
   dropWatchlist();
   {const m=document.getElementById('versie').textContent.match(/(\d+\.\d+)\s*·\s*(.+)$/);document.getElementById('ver-top').textContent=m?t('ver_top',m[1],m[2].trim()):''}
@@ -4369,12 +4423,15 @@ function render(){
   document.getElementById('n-lijst').textContent=Object.values(state.r).filter(c=>c!=='n').length;
   document.getElementById('n-nieuw').textContent=newList().filter(inFlt).length;
   document.getElementById('view').innerHTML=ui.tab==='rate'?viewRate(m):ui.tab==='tips'?viewTips(m):ui.tab==='nieuw'?viewNieuw(m):ui.tab==='stats'?viewStats():viewLijst();
+  if(fid){const n=document.querySelector(`#view .sl[data-id="${fid}"]`);if(n)n.focus({preventScroll:true})}
   try{const h=ui.tab==='stats'?'#stats':'';if(location.hash!==h)history.replaceState(null,'',h||location.pathname+location.search)}catch(e){}
 }
-function setRate(id,v,keep){
-  if(!keep)hist.push([id,state.r[id]]);
-  logRating(id,state.r[id],v);
+function setRate(id,v,keep,g){
+  if(!keep)hist.push([id,state.r[id],ownG(id)]);
+  logRating(id,state.r[id],v,g);
   if(v)state.r[id]=v;else delete state.r[id];
+  if(g)state.c[id]=g;else delete state.c[id];
+  if(staged(id)!==undefined)ui.sl=null;calKey='';
   state.t=Date.now();if(ui.open===id)ui.open=null;saveLocal();pushCloud();ghPush();render();
 }
 document.addEventListener('click',e=>{
@@ -4384,18 +4441,18 @@ document.addEventListener('click',e=>{
   else if(a==='lang'){lang=v;saveLocal();render()}
   else if(a==='esv'){esv=v;saveLocal();render()}
   else if(a==='env'){env=v;saveLocal();render()}
-  else if(a==='rate'){if(Date.now()-lastRate<450)return;lastRate=Date.now();const back=dlgInfo.open&&infoPath.length>1,same=dlgInfo.open&&state.r[id]===v;if(dlgInfo.open&&!back)dlgInfo.close();if(!same)setRate(id,v);if(back)infoBack();else if(!same)focusCard()}
+  else if(a==='rate'){if(Date.now()-lastRate<450)return;lastRate=Date.now();const back=dlgInfo.open&&infoPath.length>1,same=dlgInfo.open&&state.r[id]===v;if(dlgInfo.open&&!back)dlgInfo.close();if(!same)setRate(id,v,false,+b.dataset.g||undefined);if(back)infoBack();else if(!same)focusCard()}
   else if(a==='info')openInfo(BY[id]);
   else if(a==='info-back')infoBack();
   else if(a==='trailer')openTrailer(BY[id]);
   else if(a==='zoom')openZoom(BY[id]);
   else if(a==='close'){const d=b.closest('dialog');if(d.open)d.close()}
-  else if(a==='undo'){if(Date.now()-lastRate<450)return;lastRate=Date.now();const h=hist.pop();if(h){cur=h[0];setRate(h[0],h[1],true);focusCard()}}
+  else if(a==='undo'){if(Date.now()-lastRate<450)return;lastRate=Date.now();const h=hist.pop();if(h){cur=h[0];setRate(h[0],h[1],true,h[2]);focusCard()}}
   else if(a==='open'){ui.open=ui.open===id?null:id;render()}
   else if(a==='more'){ui.more+=24;render()}
   else if(a==='reset'){ui.confirm=true;render()}
   else if(a==='reset-no'){ui.confirm=false;render()}
-  else if(a==='reset-yes'){state={r:{},t:Date.now(),p:[]};hist=[];ui.last=null;cur=null;ui.confirm=false;saveLocal();pushCloud();ghPush();render()}
+  else if(a==='reset-yes'){state={r:{},c:{},t:Date.now(),p:[]};hist=[];ui.last=null;cur=null;ui.confirm=false;saveLocal();pushCloud();ghPush();render()}
   else if(a==='gh-on'){const i=document.getElementById('gh-token'),v=(i&&i.value||'').trim(),nm=(document.getElementById('gh-name').value||'').trim().slice(0,30);
     const pn=(document.getElementById('gh-pin').value||'').trim();
     gh.name=nm;if(!nm){gh.status='noname';paintGh();document.getElementById('gh-name').focus();return}if(!v)return;
@@ -4419,18 +4476,24 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 document.addEventListener('toggle',e=>{const g=e.target.dataset&&e.target.dataset.grp;if(g&&e.target.isConnected)ui.grp[g]=e.target.open},true);
 document.addEventListener('change',e=>{const s=e.target.dataset.sel;
   if(s==='rate')setRate(e.target.dataset.id,e.target.value);
+  else if(s==='grade'&&seen(e.target.dataset.id)){const id=e.target.dataset.id,g=+e.target.value;sliding=false;setRate(id,quart(g),true,g);
+    const o=e.target.closest('dialog')&&document.getElementById('dlg-r');if(o)o.textContent=t('your_rating',nameG(id))}
   else if(s==='genre'){ui.genre=e.target.value;ui.more=24;render()}});
+/* Ook een tik op het beginpunt van de slider telt als keuze, daarom ook bij click */
+function slide(e){const i=e.target;if(i.dataset.sel!=='grade')return;const g=+i.value,id=i.dataset.id;if(!seen(id))ui.sl={id,g};paintSl(i,g)}
+document.addEventListener('input',slide);document.addEventListener('click',slide);
 document.addEventListener('input',e=>{if(e.target.dataset.sel==='tq'){ui.tq=e.target.value;const q=ui.tq.trim().toLowerCase();
   document.getElementById('thits').innerHTML=q?tipHitsHtml(q,buildModel()):'';return}
   if(e.target.dataset.sel==='q'){ui.q=e.target.value;const q=ui.q.trim().toLowerCase();
   document.getElementById('hits').innerHTML=q?hitsHtml(q):''}});
 document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&e.target.dataset.sel==='grade'){const b=e.target.closest('[data-slw]').querySelector('.sl-save');if(b)b.click();return}
   if(e.key==='Enter'&&e.target.id==='gh-token'){document.getElementById('gh-pin').focus();return}
   if(e.key==='Enter'&&e.target.id==='gh-pin'){document.querySelector('[data-act="gh-on"]').click();return}
   if(e.key==='Enter'&&e.target.id==='gh-name'){document.getElementById('gh-token').focus();return}
-  if(ui.tab!=='rate'||!cur||dlgInfo.open||dlgZoom.open||dlgTrailer.open||e.metaKey||e.ctrlKey||e.altKey||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
-  const k={'1':'t','2':'l','3':'w','4':'x',' ':'n'}[e.key];
-  if(k&&!(e.key===' '&&e.target.tagName==='BUTTON')){e.preventDefault();setRate(cur,k)}});
+  if(ui.tab!=='rate'||!cur||dlgInfo.open||dlgZoom.open||dlgTrailer.open||e.metaKey||e.ctrlKey||e.altKey||(e.target.type!=='range'&&/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)))return;
+  const k={'1':'x','2':'w','3':'l','4':'t',' ':'n'}[e.key],g=staged(cur);
+  if(k&&!(e.key===' '&&e.target.tagName==='BUTTON')){e.preventDefault();setRate(cur,k,false,g&&quart(g)===k?g:undefined)}});
 
 document.getElementById('tmdb').hidden=!USE_IMG;
 try{const n=navigator.language||'nl';if(/^es/i.test(n))lang='es';else if(!/^nl/i.test(n))lang='en'}catch(e){}

@@ -16,6 +16,13 @@ Je oordelen worden in de browser bewaard (`localStorage`).
 - De tips combineren een smaakprofiel per genre en kenmerk met de gelijkenis tussen een titel en wat je
   eerder goed of slecht vond.
 
+## Cijfers
+
+Onder de vier oordeelknoppen staat een slider van 1 tot 10, met stappen van een half. De schaal bestaat uit vier gelijke
+kwarten, één per knop. Een knop geeft het midden van zijn kwart (2, 4,5, 6,5 of 9) en met de slider stel je dat bij, ook
+achteraf. Schuif je naar een ander kwart, dan verandert het oordeel mee. Het cijfer telt mee in de tips. Het oordeel staat
+in `state.r`, een met de slider gekozen cijfer in `state.c`.
+
 ## Hoofdacteurs
 
 De hoofdacteurs (of stemmen bij animatie) staan per titel in `CAST` in `index.html`, met de titel-id als sleutel.
