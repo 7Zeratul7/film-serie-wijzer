@@ -237,7 +237,17 @@ select,input[type=search]{background:var(--surface);border:1.5px solid var(--lin
 .why{font-size:.88rem} .why b{font-weight:600}
 .blurb{font-size:.9rem;color:var(--muted)}
 .tq{display:flex;flex-direction:column;gap:6px}
-.tq input{width:100%}
+.tq input,.sg-w input{width:100%}
+/* Suggesties tijdens het zoeken: lijst die onder het zoekveld openklapt */
+.sg-w{position:relative}
+.sg{position:absolute;z-index:12;left:0;right:0;top:calc(100% + 4px);background:var(--surface);border:1.5px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 10px 28px rgb(0 0 0/.22)}
+.sg-i{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:46px;padding:5px 12px;cursor:pointer}
+.sg-i+.sg-i{border-top:1px solid var(--line)}
+.sg-i b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sg-i small{color:var(--muted);font-size:.82rem;white-space:nowrap}
+.sg-ic{text-align:center;font-size:1.1rem;line-height:1}
+.sg-i[aria-selected="true"]{background:var(--accent-soft)}
+@media(hover:hover){.sg-i:hover{background:var(--accent-soft)}}
 .thits{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:4px 10px;margin-top:4px}
 .thits .th{width:100%;grid-template-columns:38px minmax(0,1fr) auto;padding:7px 0}.th-w{border-bottom:1px solid var(--line);padding-bottom:9px}.th-w:last-child{border-bottom:0}
 .th-p,.th-r{margin-left:auto;flex-shrink:0;font-size:.85rem;color:var(--muted);white-space:nowrap;padding-left:8px}
@@ -330,7 +340,7 @@ summary .n{font:500 .8rem var(--body);color:var(--muted);margin-left:6px}
     </div></div>
   <main id="view"></main>
   <p class="foot"><button type="button" class="link" data-act="tab" data-v="stats" data-t="stats_link">Statistieken (beheer)</button></p>
-  <p class="foot" id="versie"><span data-t="version">Versie</span> 4.7 · 25-12-2026 01:36</p>
+  <p class="foot" id="versie"><span data-t="version">Versie</span> 4.8 · 25-12-2026 01:55</p>
   <footer class="foot" id="tmdb" data-t="tmdb" hidden>Posters via The Movie Database. Deze site gebruikt TMDB en de TMDB-API, maar is niet goedgekeurd of gecertificeerd door TMDB.</footer>
 </div>
 <dialog id="dlg-info" aria-labelledby="dlg-t"></dialog>
@@ -1748,7 +1758,7 @@ const TX={nl:{
   because:s=>`Omdat je ${s} goed vond.`,and:' en ',seen:'Al gezien',qr:'Al gezien? Wat vond je ervan?',where:'Waar te zien?',
   more:'Toon meer tips',none:'Geen tips in deze selectie. Kies een ander genre of zet het filter op Alles.',
   sl_save:g=>`Bewaar ${g}`,sl_aria:s=>`Cijfer voor ${s}`,sl_hint:'of schuif: 1–10',sl_val:(g,n)=>`${g} van 10, ${n}`,
-  no_rating:'Nog geen oordeel',rate_aria:s=>`Oordeel over ${s}`,search_l:'Zoek een titel of acteur om direct te beoordelen',search_ph:'Bijvoorbeeld: Dark, Friends, Jason Statham',cast:'Met',
+  no_rating:'Nog geen oordeel',rate_aria:s=>`Oordeel over ${s}`,search_l:'Zoek een titel of acteur om direct te beoordelen',search_ph:'Bijvoorbeeld: Dark, Friends, Jason Statham',cast:'Met',sg_l:'Suggesties',sg_n:n=>n===1?'1 titel':`${n} titels`,
   empty_list:'Je hebt nog niets beoordeeld. Begin bij Beoordelen, of zoek hierboven een titel.',found:'Gevonden',notfound:'Die titel staat niet in de wijzer.',
   saved_acc:'Je oordelen worden bewaard in je Claude-account.',saved_loc:'Je oordelen worden bewaard in deze browser.',
   wipe_q:'Alles wissen?',wipe_yes:'Ja, wis alles',no:'Nee',restart:'Opnieuw beginnen',
@@ -1802,7 +1812,7 @@ const TX={nl:{
   because:s=>`Because you liked ${s}.`,and:' and ',seen:'Seen it',qr:'Seen it? What did you think?',where:'Where to watch?',
   more:'Show more picks',none:'No picks in this selection. Choose another genre or set the filter to All.',
   sl_save:g=>`Save ${g}`,sl_aria:s=>`Score for ${s}`,sl_hint:'or slide: 1–10',sl_val:(g,n)=>`${g} out of 10, ${n}`,
-  no_rating:'No rating yet',rate_aria:s=>`Rating for ${s}`,search_l:'Search for a title or actor to rate it straight away',search_ph:'For example: Dark, Friends, Jason Statham',cast:'Starring',
+  no_rating:'No rating yet',rate_aria:s=>`Rating for ${s}`,search_l:'Search for a title or actor to rate it straight away',search_ph:'For example: Dark, Friends, Jason Statham',cast:'Starring',sg_l:'Suggestions',sg_n:n=>n===1?'1 title':`${n} titles`,
   empty_list:'You have not rated anything yet. Start under Rate, or search for a title above.',found:'Found',notfound:'That title is not in the guide.',
   saved_acc:'Your ratings are saved in your Claude account.',saved_loc:'Your ratings are saved in this browser.',
   wipe_q:'Clear everything?',wipe_yes:'Yes, clear all',no:'No',restart:'Start over',
@@ -1856,7 +1866,7 @@ const TX={nl:{
   because:s=>`Porque te gustó ${s}.`,and:' y ',seen:'Ya la he visto',qr:'¿Ya la has visto? ¿Qué te pareció?',where:'¿Dónde verla?',
   more:'Mostrar más recomendaciones',none:'No hay recomendaciones en esta selección. Elige otro género o pon el filtro en Todo.',
   sl_save:g=>`Guardar ${g}`,sl_aria:s=>`Nota para ${s}`,sl_hint:'o desliza: 1–10',sl_val:(g,n)=>`${g} de 10, ${n}`,
-  no_rating:'Sin valoración',rate_aria:s=>`Valoración de ${s}`,search_l:'Busca un título o actor para valorarlo directamente',search_ph:'Por ejemplo: Dark, Friends, Jason Statham',cast:'Con',
+  no_rating:'Sin valoración',rate_aria:s=>`Valoración de ${s}`,search_l:'Busca un título o actor para valorarlo directamente',search_ph:'Por ejemplo: Dark, Friends, Jason Statham',cast:'Con',sg_l:'Sugerencias',sg_n:n=>n===1?'1 título':`${n} títulos`,
   empty_list:'Aún no has valorado nada. Empieza en Valorar o busca un título arriba.',found:'Encontrados',notfound:'Ese título no está en la guía.',
   saved_acc:'Tus valoraciones se guardan en tu cuenta de Claude.',saved_loc:'Tus valoraciones se guardan en este navegador.',
   wipe_q:'¿Borrarlo todo?',wipe_yes:'Sí, borrar todo',no:'No',restart:'Empezar de nuevo',
@@ -4295,8 +4305,8 @@ function viewTips(m){
   <div class="bar-row"><p class="meta">${personal?t('sorted',m.opinions):t('generic')}</p>
     <label class="meta">${t('genre')} <select id="genre" data-sel="genre"><option value="">${t('all_genres')}</option>${genres.map(g=>`<option value="${g}"${ui.genre===g?' selected':''}>${esc(lbl(g))}</option>`).join('')}</select></label></div>
   <div class="tq"><label class="meta" for="tzoek">${t('tq_l')}</label>
-    <input type="search" id="tzoek" data-sel="tq" placeholder="${t('search_ph')}" value="${esc(ui.tq)}" autocomplete="off">
-    <div id="thits">${ui.tq.trim()?tipHitsHtml(ui.tq.trim().toLowerCase(),m):''}</div></div>
+    ${searchBox('tzoek','tq')}
+    <div id="thits">${ui.tq.trim()?tipHitsHtml(ui.tq,m):''}</div></div>
   ${lastFb()}
   ${personal?'':`<p class="note">${t('note')} <button type="button" class="link" data-act="tab" data-v="rate">${t('to_rate')}</button></p>`}
   <div class="tips">${list.slice(0,ui.more).map(x=>{const c=x.c,r=state.r[c.id];return `<article class="tip">${posterBtn(c,'sm')}
@@ -4340,11 +4350,11 @@ function row(c){const r=state.r[c.id]||'';
     <select data-sel="rate" data-id="${c.id}" aria-label="${esc(t('rate_aria',ttl(c)))}"><option value="">${t('no_rating')}</option>
     ${'tlwxzn'.split('').map(k=>`<option value="${k}"${r===k?' selected':''}>${t('name')[k]}</option>`).join('')}</select></div>`}
 function viewLijst(){
-  const q=ui.q.trim().toLowerCase();
+  const q=ui.q.trim();
   const groups='tlwxzn'.split('').map(k=>[k,CAT.filter(c=>state.r[c.id]===k).sort((a,b)=>(gradeOf(b.id)||0)-(gradeOf(a.id)||0))]).filter(g=>g[1].length);
   return `<div class="lijst">${countsHtml()}
   <label class="meta" for="zoek">${t('search_l')}</label>
-  <input type="search" id="zoek" data-sel="q" placeholder="${t('search_ph')}" value="${esc(ui.q)}" autocomplete="off">
+  ${searchBox('zoek','q')}
   <div id="hits">${q?hitsHtml(q):''}</div>
   ${groups.length?groups.map(([k,l])=>`<details data-grp="${k}"${ui.grp[k]?' open':''}><summary>${t('name')[k]}<span class="n">${l.length}</span></summary>${l.map(row).join('')}</details>`).join('')
     :`<p class="meta">${t('empty_list')}</p>`}
@@ -4353,13 +4363,68 @@ function viewLijst(){
     ${Object.keys(state.r).length?(ui.confirm?`<span>${t('wipe_q')}</span><button type="button" class="btn" data-act="reset-yes">${t('wipe_yes')}</button><button type="button" class="btn" data-act="reset-no">${t('no')}</button>`
       :`<button type="button" class="link" data-act="reset">${t('restart')}</button>`):''}</div></div>`;
 }
+/* Zoeken let niet op hoofdletters, accenten en leestekens: 'saldana' vindt Saldaña en 'spider man' vindt Spider-Man */
+const fold=s=>s.normalize('NFD').replace(/[\u0300-\u036f.'’]/g,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+const castOf=c=>(CAST[c.id]||'').split(', ').filter(Boolean);
+let FOLDED;
+const folded=c=>(FOLDED=FOLDED||Object.fromEntries(CAT.map(c=>[c.id,[c.title,...castOf(c)].map(fold).join('|')])))[c.id];
+const findTitles=s=>{const q=fold(s);return q?CAT.filter(c=>folded(c).includes(q)||fold(ttl(c)).includes(q)):[]};
+/* Suggesties: acteurs en titels waarvan een woord begint met wat je typt, eerst wie of wat er ook mee begint */
+let PEOPLE;
+function people(){
+  if(!PEOPLE){const m=new Map();for(const c of CAT)for(const name of castOf(c)){const k=fold(name),p=m.get(k)||{name,k,n:0,pop:0};p.n++;p.pop+=c.pop;m.set(k,p)}
+    PEOPLE=[...m.values()].sort((a,b)=>b.pop-a.pop||a.k.localeCompare(b.k))}
+  return PEOPLE;
+}
+function suggest(s){
+  const q=fold(s);if(q.length<2)return [];
+  const rank=k=>k===q?3:k.startsWith(q)?2:(' '+k).includes(' '+q)?1:0;
+  const pick=(l,key)=>l.map(x=>[rank(key(x)),x]).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]);
+  const p=pick(people(),x=>x.k),c=pick([...CAT].sort((a,b)=>b.pop-a.pop),x=>fold(ttl(x)).replace(/^(the|a|an|de|het|een) (?=.)/,m=>q.startsWith(m.trim())?m:''));
+  if(p.length===1&&!c.length&&p[0][0]===3)return [];
+  const np=Math.min(p.length,Math.max(3,6-c.length));
+  const lp=p.slice(0,np).map(x=>({p:x[1]})),lc=c.slice(0,6-np).map(x=>({c:x[1]}));
+  return p.length&&c.length&&c[0][0]>p[0][0]?[...lc,...lp]:[...lp,...lc];
+}
+const searchBox=(id,k)=>`<div class="sg-w"><input type="search" id="${id}" data-sel="${k}" placeholder="${t('search_ph')}" value="${esc(ui[k])}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sg-${id}">
+    <div class="sg" id="sg-${id}" role="listbox" aria-label="${t('sg_l')}" hidden></div></div>`;
+function paintSug(i,l){
+  const b=document.getElementById('sg-'+i.id);b.hidden=!l.length;i.setAttribute('aria-expanded',!!l.length);i.removeAttribute('aria-activedescendant');
+  b.innerHTML=l.map((x,n)=>`<div class="sg-i" role="option" id="sg-${i.id}-${n}" aria-selected="false" data-act="sug" ${x.p?`data-v="${esc(x.p.name)}"`:`data-id="${x.c.id}"`}><span class="sg-ic" aria-hidden="true">${x.p?'👤':x.c.type==='f'?'🎬':'📺'}</span><b>${esc(x.p?x.p.name:ttl(x.c))}</b><small>${x.p?t('sg_n',x.p.n):`${t(x.c.type==='f'?'film':'serie')} · ${x.c.year}`}</small></div>`).join('');
+}
+/* Valt de lijst achter het toetsenbord van de telefoon, schuif het zoekveld dan omhoog tot onder de filterbalk */
+function showSug(i){
+  const b=document.getElementById('sg-'+i.id),v=window.visualViewport;if(b.hidden||!v)return;
+  const over=b.getBoundingClientRect().bottom+8-v.offsetTop-v.height,room=i.getBoundingClientRect().top-v.offsetTop-document.querySelector('.fbar').offsetHeight-8;
+  if(over>0&&room>0)window.scrollBy(0,Math.min(over,room));
+}
+const closeSug=()=>document.querySelectorAll('.sg:not([hidden])').forEach(b=>paintSug(b.parentNode.querySelector('input'),[]));
+function paintHits(i){const k=i.dataset.sel,q=ui[k]=i.value;
+  document.getElementById(k==='tq'?'thits':'hits').innerHTML=!q.trim()?'':k==='tq'?tipHitsHtml(q,buildModel()):hitsHtml(q)}
+/* Een acteur vult het zoekveld in, een titel opent meteen het titelvenster */
+function pickSug(o){
+  const i=o.closest('.sg-w').querySelector('input');closeSug();i.blur();
+  if(o.dataset.id)openInfo(BY[o.dataset.id]);else{i.value=o.dataset.v;paintHits(i)}
+}
+function sugKey(e){
+  const i=e.target,b=document.getElementById('sg-'+i.id),l=[...b.children],at=l.findIndex(o=>o.getAttribute('aria-selected')==='true');
+  if(e.key==='Enter'){if(at>=0)pickSug(l[at]);else{closeSug();i.blur()}}
+  else if(e.key==='Escape'&&l.length)closeSug();
+  else if((e.key==='ArrowDown'||e.key==='ArrowUp')&&(l.length||e.key==='ArrowDown')){
+    if(!l.length)paintSug(i,suggest(i.value));
+    else{const n=e.key==='ArrowDown'?(at+1)%l.length:at<=0?l.length-1:at-1;l.forEach((o,j)=>o.setAttribute('aria-selected',j===n));i.setAttribute('aria-activedescendant',l[n].id)}}
+  else return;
+  e.preventDefault();
+}
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.sg-w'))closeSug()});
+document.addEventListener('focusin',e=>{if(!e.target.closest('.sg-w'))closeSug()});
 /* Zoeken bij Tips: elke titel opzoeken en zien hoe goed hij volgens de wijzer bij je past */
-function tipHitsHtml(q,m){const h=CAT.filter(c=>c.title.toLowerCase().includes(q)||ttl(c).toLowerCase().includes(q)||(CAST[c.id]||'').toLowerCase().includes(q)).slice(0,30);
+function tipHitsHtml(q,m){const h=findTitles(q).slice(0,60);
   if(!h.length)return `<p class="meta">${t('notfound')}</p>`;const personal=m.opinions>=3;
   return `${personal?'':`<p class="meta">${t('tq_need')}</p>`}<div class="thits">${h.map(c=>{const r=state.r[c.id],x=score(c,m);
     const right=r&&SEEN.includes(r)?`<span class="th-r">${t('your_rating',nameG(c.id))}</span>`:personal?`<span class="th-p"><b>${x.pct}%</b> match</span>`:'';
     return `<div class="th-w"><button type="button" class="row-t th" data-act="info" data-id="${c.id}">${poster(c,'sm').replace('/w342/','/w154/')}<div><b>${esc(ttl(c))}</b> <span>${(c.type==='f'?t('film'):t('serie')).toLowerCase()}, ${c.year}${r&&!SEEN.includes(r)?' · '+t('name')[r].toLowerCase():''}</span></div>${right}</button><div class="tr-b in">${trailerBtn(c)}</div></div>`}).join('')}</div>`}
-function hitsHtml(q){const h=CAT.filter(c=>c.title.toLowerCase().includes(q)||ttl(c).toLowerCase().includes(q)||(CAST[c.id]||'').toLowerCase().includes(q)).slice(0,40);
+function hitsHtml(q){const h=findTitles(q).slice(0,60);
   return h.length?`<details open><summary>${t('found')}<span class="n">${h.length}</span></summary>${h.map(row).join('')}</details>`:`<p class="meta">${t('notfound')}</p>`}
 
 /* Vensters: alles over één titel, en de poster groot. De poster kan bovenop het titelvenster openen. */
@@ -4448,6 +4513,7 @@ document.addEventListener('click',e=>{
   else if(a==='env'){env=v;saveLocal();render()}
   else if(a==='rate'){if(Date.now()-lastRate<450)return;lastRate=Date.now();const back=dlgInfo.open&&infoPath.length>1,same=dlgInfo.open&&state.r[id]===v;if(dlgInfo.open&&!back)dlgInfo.close();if(!same)setRate(id,v,false,+b.dataset.g||undefined);if(back)infoBack();else if(!same)focusCard()}
   else if(a==='info')openInfo(BY[id]);
+  else if(a==='sug')pickSug(b);
   else if(a==='info-back')infoBack();
   else if(a==='trailer')openTrailer(BY[id]);
   else if(a==='zoom')openZoom(BY[id]);
@@ -4487,11 +4553,9 @@ document.addEventListener('change',e=>{const s=e.target.dataset.sel;
 /* Ook een tik op het beginpunt van de slider telt als keuze, daarom ook bij click */
 function slide(e){const i=e.target;if(i.dataset.sel!=='grade')return;const g=+i.value,id=i.dataset.id;if(!seen(id))ui.sl={id,g};paintSl(i,g)}
 document.addEventListener('input',slide);document.addEventListener('click',slide);
-document.addEventListener('input',e=>{if(e.target.dataset.sel==='tq'){ui.tq=e.target.value;const q=ui.tq.trim().toLowerCase();
-  document.getElementById('thits').innerHTML=q?tipHitsHtml(q,buildModel()):'';return}
-  if(e.target.dataset.sel==='q'){ui.q=e.target.value;const q=ui.q.trim().toLowerCase();
-  document.getElementById('hits').innerHTML=q?hitsHtml(q):''}});
+document.addEventListener('input',e=>{if(e.target.closest('.sg-w')){paintHits(e.target);paintSug(e.target,suggest(e.target.value));showSug(e.target)}});
 document.addEventListener('keydown',e=>{
+  if(e.target.closest('.sg-w')){if(!e.isComposing)sugKey(e);return}
   if(e.key==='Enter'&&e.target.dataset.sel==='grade'){const b=e.target.closest('[data-slw]').querySelector('.sl-save');if(b)b.click();return}
   if(e.key==='Enter'&&e.target.id==='gh-token'){document.getElementById('gh-pin').focus();return}
   if(e.key==='Enter'&&e.target.id==='gh-pin'){document.querySelector('[data-act="gh-on"]').click();return}

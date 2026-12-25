@@ -26,7 +26,13 @@ in `state.r`, een met de slider gekozen cijfer in `state.c`.
 ## Hoofdacteurs
 
 De hoofdacteurs (of stemmen bij animatie) staan per titel in `CAST` in `index.html`, met de titel-id als sleutel.
-Ze verschijnen onder de titel en je kunt er in Mijn lijst op zoeken. Documentaires en anthologieseries hebben er geen.
+Ze verschijnen onder de titel en je kunt er op zoeken. Documentaires en anthologieseries hebben er geen.
+
+## Zoeken
+
+De zoekvelden bij Tips voor jou en in Mijn lijst geven vanaf twee letters suggesties: acteurs (uit `CAST`) en titels.
+Een acteur kiezen toont al zijn of haar titels, een titel kiezen opent het titelvenster. Hoofdletters, accenten en
+leestekens maken niet uit.
 
 ## Eerst kijken
 
