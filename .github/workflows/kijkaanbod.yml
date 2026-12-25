@@ -23,8 +23,12 @@ jobs:
       - name: Aanbod ophalen
         if: steps.sleutel.outputs.ok
         run: node scripts/kijkaanbod.mjs
+      # Vanaf een andere tak alleen proefdraaien
+      - name: Resultaat van een proef tonen
+        if: steps.sleutel.outputs.ok && github.ref != 'refs/heads/main'
+        run: grep -E '"(b|u|v|h)":' kijkaanbod.json || true
       - name: Opslaan en site verversen
-        if: steps.sleutel.outputs.ok
+        if: steps.sleutel.outputs.ok && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
