@@ -239,7 +239,7 @@ select,input[type=search]{background:var(--surface);border:1.5px solid var(--lin
 .tq{display:flex;flex-direction:column;gap:6px}
 .tq input{width:100%}
 .thits{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:4px 10px;margin-top:4px}
-.thits .th{border-bottom:1px solid var(--line);width:100%;grid-template-columns:38px minmax(0,1fr) auto;padding:7px 0}.thits .th:last-child{border-bottom:0}
+.thits .th{width:100%;grid-template-columns:38px minmax(0,1fr) auto;padding:7px 0}.th-w{border-bottom:1px solid var(--line);padding-bottom:9px}.th-w:last-child{border-bottom:0}
 .th-p,.th-r{margin-left:auto;flex-shrink:0;font-size:.85rem;color:var(--muted);white-space:nowrap;padding-left:8px}
 .th-p b{font-family:var(--display);font-size:1.05rem;color:var(--gold)}
 .cast{font-size:.86rem;color:var(--muted);margin-top:2px}
@@ -247,6 +247,9 @@ select,input[type=search]{background:var(--surface);border:1.5px solid var(--lin
 .tvinfo span{white-space:nowrap}
 .acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .btn{border:1.5px solid var(--line);background:var(--surface);border-radius:9px;padding:6px 11px;font-size:.86rem;font-weight:600}
+/* Trailerknop bij tips: onder de omschrijving, of onder een titelregel (in) */
+.tr-b .btn{display:inline-block;border-color:var(--accent);color:var(--accent);text-decoration:none}
+.tr-b.in{padding-left:48px}.tr-b.in .btn{padding:4px 10px;font-size:.8rem}
 .btn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .acts a.btn{color:inherit;text-decoration:none}
@@ -327,7 +330,7 @@ summary .n{font:500 .8rem var(--body);color:var(--muted);margin-left:6px}
     </div></div>
   <main id="view"></main>
   <p class="foot"><button type="button" class="link" data-act="tab" data-v="stats" data-t="stats_link">Statistieken (beheer)</button></p>
-  <p class="foot" id="versie"><span data-t="version">Versie</span> 4.6 · 25-12-2026 01:26</p>
+  <p class="foot" id="versie"><span data-t="version">Versie</span> 4.7 · 25-12-2026 01:36</p>
   <footer class="foot" id="tmdb" data-t="tmdb" hidden>Posters via The Movie Database. Deze site gebruikt TMDB en de TMDB-API, maar is niet goedgekeurd of gecertificeerd door TMDB.</footer>
 </div>
 <dialog id="dlg-info" aria-labelledby="dlg-t"></dialog>
@@ -4279,8 +4282,8 @@ function viewRate(m){
       ${pos.length||neg.length?`<div class="taste">${pos.map(f=>`<span>${esc(lbl(f[0]))}</span><span class="bar" style="width:${Math.round(f[1]/mx*100)}%"></span>`).join('')}
         ${neg.map(f=>`<span>${esc(lbl(f[0]))}</span><span class="bar neg" style="width:${Math.round(-f[1]/mx*100)}%"></span>`).join('')}</div>`:''}
     </div>
-    ${tips.length?`<div class="panel"><h3>${t('best')}</h3><div class="mini">${tips.map(x=>`<button type="button" class="mini-row" data-act="info" data-id="${x.c.id}">${poster(x.c,'sm')}
-      <div><b>${esc(ttl(x.c))}</b><span>${meta(x.c)}</span></div><span class="pct">${x.pct}%</span></button>`).join('')}</div>
+    ${tips.length?`<div class="panel"><h3>${t('best')}</h3><div class="mini">${tips.map(x=>`<div><button type="button" class="mini-row" data-act="info" data-id="${x.c.id}">${poster(x.c,'sm')}
+      <div><b>${esc(ttl(x.c))}</b><span>${meta(x.c)}</span></div><span class="pct">${x.pct}%</span></button><div class="tr-b in">${trailerBtn(x.c)}</div></div>`).join('')}</div>
       <div><button type="button" class="link" data-act="tab" data-v="tips">${t('all_tips')}</button></div></div>`:''}
   </aside></div>`;
 }
@@ -4301,9 +4304,10 @@ function viewTips(m){
       ${personal?`<div class="pct">${x.pct}%<small>match</small></div>`:''}</div>
       ${personal&&x.because.length?`<p class="why">${t('because',x.because.map(b=>`<b>${esc(short(b.title))}</b>`).join(t('and')))}</p>`:''}
       <p class="blurb">${esc(blurb(c))}</p>
+      <div class="tr-b">${trailerBtn(c)}</div>
       ${firstShort(c)}<div class="chips">${c.tags.slice(0,5).map(k=>`<span class="chip${x.hits.includes(k)?' hit':''}">${esc(lbl(k))}</span>`).join('')}</div></div>
     ${quickRate(c.id,null)}
-    <div class="acts">${trailerBtn(c)}
+    <div class="acts">
       <button type="button" class="btn" data-act="rate" data-id="${c.id}" data-v="z">${t('name').z}</button>
       <a href="https://www.justwatch.com/nl/zoeken?q=${encodeURIComponent(short(c.title))}" target="_blank" rel="noopener">${t('where')}</a></div>
   </article>`}).join('')}</div>
@@ -4321,9 +4325,10 @@ function viewNieuw(m){
       ${personal&&!seen(c.id)?`<div class="pct">${x.pct}%<small>match</small></div>`:''}</div>
       <p class="why"><b>${t('added_on',fmtDay(c))}</b>${r?` · ${t('your_rating',nameG(c.id))}`:''}</p>
       <p class="blurb">${esc(blurb(c))}</p>
+      <div class="tr-b">${trailerBtn(c)}</div>
       ${firstShort(c)}<div class="chips">${c.tags.slice(0,5).map(k=>`<span class="chip${x.hits.includes(k)?' hit':''}">${esc(lbl(k))}</span>`).join('')}</div></div>
     ${quickRate(c.id,SEEN.includes(r||'-')?r:null)}
-    <div class="acts">${trailerBtn(c)}
+    <div class="acts">
       <button type="button" class="btn${r==='z'?' on':''}" data-act="rate" data-id="${c.id}" data-v="${r==='z'?'':'z'}">${t('name').z}</button>
       <a href="https://www.justwatch.com/nl/zoeken?q=${encodeURIComponent(short(c.title))}" target="_blank" rel="noopener">${t('where')}</a></div>
   </article>`}).join('')}</div>
@@ -4353,7 +4358,7 @@ function tipHitsHtml(q,m){const h=CAT.filter(c=>c.title.toLowerCase().includes(q
   if(!h.length)return `<p class="meta">${t('notfound')}</p>`;const personal=m.opinions>=3;
   return `${personal?'':`<p class="meta">${t('tq_need')}</p>`}<div class="thits">${h.map(c=>{const r=state.r[c.id],x=score(c,m);
     const right=r&&SEEN.includes(r)?`<span class="th-r">${t('your_rating',nameG(c.id))}</span>`:personal?`<span class="th-p"><b>${x.pct}%</b> match</span>`:'';
-    return `<button type="button" class="row-t th" data-act="info" data-id="${c.id}">${poster(c,'sm').replace('/w342/','/w154/')}<div><b>${esc(ttl(c))}</b> <span>${(c.type==='f'?t('film'):t('serie')).toLowerCase()}, ${c.year}${r&&!SEEN.includes(r)?' · '+t('name')[r].toLowerCase():''}</span></div>${right}</button>`}).join('')}</div>`}
+    return `<div class="th-w"><button type="button" class="row-t th" data-act="info" data-id="${c.id}">${poster(c,'sm').replace('/w342/','/w154/')}<div><b>${esc(ttl(c))}</b> <span>${(c.type==='f'?t('film'):t('serie')).toLowerCase()}, ${c.year}${r&&!SEEN.includes(r)?' · '+t('name')[r].toLowerCase():''}</span></div>${right}</button><div class="tr-b in">${trailerBtn(c)}</div></div>`}).join('')}</div>`}
 function hitsHtml(q){const h=CAT.filter(c=>c.title.toLowerCase().includes(q)||ttl(c).toLowerCase().includes(q)||(CAST[c.id]||'').toLowerCase().includes(q)).slice(0,40);
   return h.length?`<details open><summary>${t('found')}<span class="n">${h.length}</span></summary>${h.map(row).join('')}</details>`:`<p class="meta">${t('notfound')}</p>`}
 
