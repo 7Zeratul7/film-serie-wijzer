@@ -5,8 +5,9 @@ import {readFileSync, writeFileSync, existsSync} from 'node:fs';
 const KEY = process.env.TMDB_KEY, API = process.env.TMDB_API || 'https://api.themoviedb.org/3', OUT = 'kijkaanbod.json';
 if (!KEY) { console.error('TMDB_KEY ontbreekt'); process.exit(1); }
 
-// Verzamelingen in de catalogus: het aanbod van het eerste deel
-const VAST = {'the-lord-of-the-rings-trilogie-2001': 120, 'star-wars-originele-trilogie-1977': 11, 'harry-potter-filmreeks-2001': 671};
+// Verzamelingen in de catalogus (het aanbod van het eerste deel) en titels die TMDB onder deze naam niet vindt
+const VAST = {'the-lord-of-the-rings-trilogie-2001': 120, 'star-wars-originele-trilogie-1977': 11, 'harry-potter-filmreeks-2001': 671,
+  'avengers-infinity-war-endgame-2018': 299536, 'the-fantastic-four-first-steps-2025': 617126};
 
 const html = readFileSync('index.html', 'utf8');
 const slug = s => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -57,8 +58,10 @@ const p = {}, t = {}, zonder = [];
 let mis = 0;
 const ids = (...lijsten) => {
   const alle = [...new Map(lijsten.flat().filter(Boolean).sort((a, b) => a.display_priority - b.display_priority).map(x => [x.provider_id, x])).values()];
-  // "Netflix Standard with Ads" naast "Netflix" is dubbelop
-  return alle.filter(x => !/with ads$/i.test(x.provider_name) || !alle.some(y => y !== x && x.provider_name.startsWith(y.provider_name)))
+  // Dezelfde dienst in een andere vorm is dubbelop, zoals "Netflix Kids" of "HBO Max Amazon Channel" naast "Netflix" en "HBO Max"
+  const kaal = x => x.provider_name.replace(/ (standard with ads|with ads|kids|amazon channel)$/i, '').replace(/\s/g, '').toLowerCase();
+  const vol = x => x.provider_name.replace(/\s/g, '').toLowerCase();
+  return alle.filter(x => kaal(x) === vol(x) || !alle.some(y => y !== x && vol(y) === kaal(x)))
     .map(x => { p[x.provider_id] = [x.provider_name, x.logo_path || '']; return x.provider_id; });
 };
 async function doe(c) {
