@@ -1,0 +1,39 @@
+name: Kijkaanbod bijwerken
+on:
+  schedule:
+    - cron: '23 4 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency: kijkaanbod
+jobs:
+  bijwerken:
+    runs-on: ubuntu-latest
+    env:
+      TMDB_KEY: ${{ secrets.TMDB_KEY }}
+    steps:
+      - name: Sleutel aanwezig?
+        id: sleutel
+        run: |
+          if [ -n "$TMDB_KEY" ]; then echo "ok=ja" >> "$GITHUB_OUTPUT"
+          else echo "::notice::Geheim TMDB_KEY ontbreekt nog, het kijkaanbod wordt niet opgehaald."; fi
+      - uses: actions/checkout@v4
+        if: steps.sleutel.outputs.ok
+      - name: Aanbod ophalen
+        if: steps.sleutel.outputs.ok
+        run: node scripts/kijkaanbod.mjs
+      - name: Opslaan en site verversen
+        if: steps.sleutel.outputs.ok
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add kijkaanbod.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Kijkaanbod bijgewerkt'
+          git pull --rebase origin main
+          git push origin HEAD:main
+          # Een push vanuit een workflow start de site niet vanzelf opnieuw
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"

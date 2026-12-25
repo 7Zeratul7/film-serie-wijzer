@@ -219,6 +219,9 @@ dialog::backdrop{background:rgb(8 9 20/.78)}
 .fw-c{display:flex;flex-wrap:wrap;gap:5px 6px;align-items:center;font-size:.84rem}
 .fw-c>b{font-weight:600}
 .fw-c button,.fw-c a{border:1px solid var(--line);background:var(--surface);color:inherit;border-radius:999px;padding:3px 10px;font-size:.8rem;text-align:left;text-decoration:none}
+.wa a{display:inline-flex;align-items:center;gap:6px}
+.wa img{width:20px;height:20px;border-radius:5px}
+.tr-b .wa{margin-top:8px}
 .fw-row .p-new{display:none}
 .dlg-back{justify-self:start;grid-column:1/-1}
 
@@ -340,8 +343,8 @@ summary .n{font:500 .8rem var(--body);color:var(--muted);margin-left:6px}
     </div></div>
   <main id="view"></main>
   <p class="foot"><button type="button" class="link" data-act="tab" data-v="stats" data-t="stats_link">Statistieken (beheer)</button></p>
-  <p class="foot" id="versie"><span data-t="version">Versie</span> 4.8 · 25-12-2026 01:55</p>
-  <footer class="foot" id="tmdb" data-t="tmdb" hidden>Posters via The Movie Database. Deze site gebruikt TMDB en de TMDB-API, maar is niet goedgekeurd of gecertificeerd door TMDB.</footer>
+  <p class="foot" id="versie"><span data-t="version">Versie</span> 4.9 · 25-12-2026 01:56</p>
+  <footer class="foot" id="tmdb" data-t="tmdb" hidden>Posters via The Movie Database, kijkaanbod via JustWatch. Deze site gebruikt TMDB en de TMDB-API, maar is niet goedgekeurd of gecertificeerd door TMDB.</footer>
 </div>
 <dialog id="dlg-info" aria-labelledby="dlg-t"></dialog>
 <dialog id="dlg-zoom"></dialog>
@@ -1742,7 +1745,7 @@ let lang='nl';
 const TX={nl:{
   intro:'Vertel wat je gezien hebt en wat je ervan vond. De wijzer zoekt wat je hierna moet kijken.',
   f_show:'Toon',tq_l:'Zoek een film of serie en zie hoe goed hij bij je past',tq_need:'Beoordeel eerst minstens 3 titels, dan zie je hier je match.',ver_top:(v,d)=>`Versie ${v} · bijgewerkt ${d}`,tv_s:n=>n===1?'1 seizoen':`${n} seizoenen`,tv_e:n=>n===1?'1 aflevering':`${n} afleveringen`,tv_rt:m=>`± ${m} min per aflevering`,tv_tot:d=>`totaal ± ${d}`,dur_h:h=>`${h} uur`,dur_hm:(h,m)=>m?`${h} uur ${m} min`:`${h} uur`,dur_m:m=>`${m} min`,f_left:(l,n)=>`nog ${l} van ${n}`,f_done:'alles gerate ✓',f_all:'Alles',f_films:'Films',f_series:'Series',tab_rate:'Beoordelen',tab_tips:'Tips voor jou',tab_list:'Mijn lijst',version:'Versie',
-  tmdb:'Posters via The Movie Database. Deze site gebruikt TMDB en de TMDB-API, maar is niet goedgekeurd of gecertificeerd door TMDB.',
+  tmdb:'Posters via The Movie Database, kijkaanbod via JustWatch. Deze site gebruikt TMDB en de TMDB-API, maar is niet goedgekeurd of gecertificeerd door TMDB.',
   film:'Film',serie:'Serie',
   name:{t:'Geweldig',l:'Leuk',w:'Weet niet goed',x:'Niet mijn ding',z:'Lijkt me niks',n:'Niet gezien'},
   sub:{t:'meer hiervan',l:'prima vermaak',w:'twijfel of half gezien',x:'liever niet'},
@@ -1755,7 +1758,7 @@ const TX={nl:{
   best:'Beste tips op dit moment',all_tips:'Alle tips bekijken',
   sorted:n=>`Gesorteerd op hoe goed het bij je past, op basis van ${n} oordelen.`,generic:'Bekende aanraders, nog niet op jou afgestemd.',
   genre:'Genre',all_genres:'Alle genres',note:'Beoordeel eerst minstens 3 titels die je gezien hebt, dan worden dit persoonlijke tips.',to_rate:'Naar beoordelen',
-  because:s=>`Omdat je ${s} goed vond.`,and:' en ',seen:'Al gezien',qr:'Al gezien? Wat vond je ervan?',where:'Waar te zien?',
+  because:s=>`Omdat je ${s} goed vond.`,and:' en ',seen:'Al gezien',qr:'Al gezien? Wat vond je ervan?',where:'Waar te zien?',wa_on:'Te zien bij',wa_h:'Waar te zien in Nederland',wa_s:'Met abonnement',wa_g:'Gratis',wa_k:'Huren of kopen',wa_none:'Nu niet online te zien in Nederland',wa_src:d=>`Bron: JustWatch, bijgewerkt op ${d}. Een klik opent de pagina met links naar de diensten.`,
   more:'Toon meer tips',none:'Geen tips in deze selectie. Kies een ander genre of zet het filter op Alles.',
   sl_save:g=>`Bewaar ${g}`,sl_aria:s=>`Cijfer voor ${s}`,sl_hint:'of schuif: 1–10',sl_val:(g,n)=>`${g} van 10, ${n}`,
   no_rating:'Nog geen oordeel',rate_aria:s=>`Oordeel over ${s}`,search_l:'Zoek een titel of acteur om direct te beoordelen',search_ph:'Bijvoorbeeld: Dark, Friends, Jason Statham',cast:'Met',sg_l:'Suggesties',sg_n:n=>n===1?'1 titel':`${n} titels`,
@@ -1796,7 +1799,7 @@ const TX={nl:{
 },en:{
   intro:'Tell us what you have seen and what you thought of it. The guide finds what to watch next.',
   f_show:'Show',tq_l:'Search for any title to see how well it suits you',tq_need:'Rate at least 3 titles first to see your match here.',ver_top:(v,d)=>`Version ${v} · updated ${d}`,tv_s:n=>n===1?'1 season':`${n} seasons`,tv_e:n=>n===1?'1 episode':`${n} episodes`,tv_rt:m=>`~${m} min per episode`,tv_tot:d=>`~${d} in total`,dur_h:h=>`${h} hours`,dur_hm:(h,m)=>m?`${h} h ${m} min`:`${h} h`,dur_m:m=>`${m} min`,f_left:(l,n)=>`${l}/${n} left`,f_done:'all rated ✓',f_all:'All',f_films:'Films',f_series:'Series',tab_rate:'Rate',tab_tips:'Your picks',tab_list:'My list',version:'Version',
-  tmdb:'Posters via The Movie Database. This site uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.',
+  tmdb:'Posters via The Movie Database, streaming availability via JustWatch. This site uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.',
   film:'Film',serie:'Series',
   name:{t:'Loved it',l:'Liked it',w:'Not sure',x:'Not for me',z:'Not interested',n:'Not seen'},
   sub:{t:'more like this',l:'good fun',w:'unsure or half watched',x:'no thanks'},
@@ -1809,7 +1812,7 @@ const TX={nl:{
   best:'Top picks right now',all_tips:'See all picks',
   sorted:n=>`Sorted by how well they suit you, based on ${n} ratings.`,generic:'Well-known favourites, not yet tailored to you.',
   genre:'Genre',all_genres:'All genres',note:'Rate at least 3 titles you have seen first, and these become personal picks.',to_rate:'Start rating',
-  because:s=>`Because you liked ${s}.`,and:' and ',seen:'Seen it',qr:'Seen it? What did you think?',where:'Where to watch?',
+  because:s=>`Because you liked ${s}.`,and:' and ',seen:'Seen it',qr:'Seen it? What did you think?',where:'Where to watch?',wa_on:'Watch on',wa_h:'Where to watch in the Netherlands',wa_s:'With a subscription',wa_g:'Free',wa_k:'Rent or buy',wa_none:'Not available online in the Netherlands right now',wa_src:d=>`Source: JustWatch, updated ${d}. A click opens the page with links to the services.`,
   more:'Show more picks',none:'No picks in this selection. Choose another genre or set the filter to All.',
   sl_save:g=>`Save ${g}`,sl_aria:s=>`Score for ${s}`,sl_hint:'or slide: 1–10',sl_val:(g,n)=>`${g} out of 10, ${n}`,
   no_rating:'No rating yet',rate_aria:s=>`Rating for ${s}`,search_l:'Search for a title or actor to rate it straight away',search_ph:'For example: Dark, Friends, Jason Statham',cast:'Starring',sg_l:'Suggestions',sg_n:n=>n===1?'1 title':`${n} titles`,
@@ -1850,7 +1853,7 @@ const TX={nl:{
 },es:{
   intro:'Cuéntanos qué has visto y qué te pareció. La guía busca qué ver después.',
   f_show:'Mostrar',tq_l:'Busca cualquier título y mira cuánto te va',tq_need:'Valora al menos 3 títulos para ver aquí tu afinidad.',ver_top:(v,d)=>`Versión ${v} · actualizada ${d}`,tv_s:n=>n===1?'1 temporada':`${n} temporadas`,tv_e:n=>n===1?'1 episodio':`${n} episodios`,tv_rt:m=>`~${m} min por episodio`,tv_tot:d=>`~${d} en total`,dur_h:h=>`${h} horas`,dur_hm:(h,m)=>m?`${h} h ${m} min`:`${h} h`,dur_m:m=>`${m} min`,f_left:(l,n)=>`quedan ${l}/${n}`,f_done:'todo valorado ✓',f_all:'Todo',f_films:'Películas',f_series:'Series',tab_rate:'Valorar',tab_tips:'Para ti',tab_list:'Mi lista',version:'Versión',
-  tmdb:'Pósteres de The Movie Database. Este sitio usa TMDB y las API de TMDB, pero no está respaldado, certificado ni aprobado por TMDB.',
+  tmdb:'Pósteres de The Movie Database, disponibilidad de JustWatch. Este sitio usa TMDB y las API de TMDB, pero no está respaldado, certificado ni aprobado por TMDB.',
   film:'Película',serie:'Serie',
   name:{t:'Me encantó',l:'Me gustó',w:'No estoy seguro',x:'No es lo mío',z:'No me interesa',n:'No la he visto'},
   sub:{t:'más como esta',l:'buen entretenimiento',w:'dudas o vista a medias',x:'mejor no'},
@@ -1863,7 +1866,7 @@ const TX={nl:{
   best:'Mejores recomendaciones ahora',all_tips:'Ver todas las recomendaciones',
   sorted:n=>`Ordenadas según lo bien que encajan contigo, a partir de ${n} valoraciones.`,generic:'Favoritas conocidas, aún no adaptadas a ti.',
   genre:'Género',all_genres:'Todos los géneros',note:'Valora primero al menos 3 títulos que hayas visto y estas serán recomendaciones personales.',to_rate:'Empezar a valorar',
-  because:s=>`Porque te gustó ${s}.`,and:' y ',seen:'Ya la he visto',qr:'¿Ya la has visto? ¿Qué te pareció?',where:'¿Dónde verla?',
+  because:s=>`Porque te gustó ${s}.`,and:' y ',seen:'Ya la he visto',qr:'¿Ya la has visto? ¿Qué te pareció?',where:'¿Dónde verla?',wa_on:'Disponible en',wa_h:'Dónde verla en los Países Bajos',wa_s:'Con suscripción',wa_g:'Gratis',wa_k:'Alquilar o comprar',wa_none:'Ahora no está disponible en línea en los Países Bajos',wa_src:d=>`Fuente: JustWatch, actualizado el ${d}. Un clic abre la página con enlaces a los servicios.`,
   more:'Mostrar más recomendaciones',none:'No hay recomendaciones en esta selección. Elige otro género o pon el filtro en Todo.',
   sl_save:g=>`Guardar ${g}`,sl_aria:s=>`Nota para ${s}`,sl_hint:'o desliza: 1–10',sl_val:(g,n)=>`${g} de 10, ${n}`,
   no_rating:'Sin valoración',rate_aria:s=>`Valoración de ${s}`,search_l:'Busca un título o actor para valorarlo directamente',search_ph:'Por ejemplo: Dark, Friends, Jason Statham',cast:'Con',sg_l:'Sugerencias',sg_n:n=>n===1?'1 título':`${n} títulos`,
@@ -4189,6 +4192,27 @@ const posterBtn=(c,cls='')=>`<button type="button" class="pz" data-act="zoom" da
 const ytUrl=c=>TRAILERS[c.id]?`https://www.youtube.com/watch?v=${TRAILERS[c.id]}`:`https://www.youtube.com/results?search_query=${encodeURIComponent(`${short(c.title)} ${c.year} official trailer`)}`;
 const trailerBtn=c=>TRAILERS[c.id]&&USE_YT?`<button type="button" class="btn" data-act="trailer" data-id="${c.id}" aria-label="${esc(t('tr_of',ttl(c)))}">▶ ${t('trailer')}</button>`
   :`<a class="btn" href="${ytUrl(c)}" target="_blank" rel="noopener" aria-label="${esc(t('tr_of',ttl(c)))} (YouTube)">▶ ${TRAILERS[c.id]?t('trailer'):t('tr_find')}</a>`;
+/* Kijkaanbod in Nederland: kijkaanbod.json, dagelijks bijgewerkt door scripts/kijkaanbod.mjs. Per titel s = abonnement,
+   g = gratis, k = huren of kopen. Zonder bestand, of als het te oud is, blijft alleen de zoeklink naar JustWatch over. */
+const WATCH_MAX=30;
+let WATCH=null;
+async function loadWatch(){if(window.claude||!/^https?:$/.test(location.protocol))return;
+  try{const r=await fetch('kijkaanbod.json',{cache:'no-cache'});if(!r.ok)return;const d=await r.json();
+    if(d&&d.t&&d.p&&Date.now()-new Date(d.at)<WATCH_MAX*864e5){WATCH=d;render()}}catch(e){}}
+const whereLink=c=>`<a href="${fwUrl(c)}" target="_blank" rel="noopener">${t('where')}</a>`;
+const watchChip=(c,w,n)=>{const [name,logo]=WATCH.p[n]||[];return name?`<a href="https://www.themoviedb.org/${c.type==='f'?'movie':'tv'}/${w.i}/watch?locale=NL" target="_blank" rel="noopener">${logo?`<img src="https://image.tmdb.org/t/p/w92${esc(logo)}" alt="" loading="lazy" onerror="this.remove()">`:''}${esc(name)}</a>`:''};
+/* Op de kaarten: abonnement en gratis, anders huren of kopen. Hooguit vier, de rest staat in het titelvenster */
+function watchShort(c){
+  const w=WATCH&&WATCH.t[c.id];if(!w)return '';
+  const st=[...(w.s||[]),...(w.g||[])],l=st.length?st:w.k||[],rest=l.length-4;
+  return `<div class="fw-c wa"><b>${t(st.length?'wa_on':l.length?'wa_k':'wa_none')}${l.length?':':''}</b>${l.slice(0,4).map(n=>watchChip(c,w,n)).join('')}${rest>0?`<button type="button" data-act="info" data-id="${c.id}">${t('fw_more',rest)}</button>`:''}</div>`;
+}
+function watchHtml(c){
+  const w=WATCH&&WATCH.t[c.id];if(!w)return '';
+  const rows=['s','g','k'].filter(k=>(w[k]||[]).length);
+  return `<div class="fw"><h3>${t('wa_h')}</h3>${rows.length?rows.map(k=>`<div class="fw-c wa"><b>${t('wa_'+k)}:</b>${w[k].map(n=>watchChip(c,w,n)).join('')}</div>`).join(''):`<p>${t('wa_none')}</p>`}
+    <p class="meta">${t('wa_src',new Date(WATCH.at).toLocaleDateString(LOC(),{day:'numeric',month:'long'}))}</p></div>`;
+}
 /* Eerst kijken: wat je beter vooraf ziet, met of je het al gezien hebt en je oordeel */
 const firstOf=c=>(FIRST[c.id]||[]).map(e=>{const k=e[0].toLowerCase(),ref=e.slice(2),must=e[0]!==k;
   if(ref[0]!=='~')return {k,must,c:BY[ref]};
@@ -4272,7 +4296,8 @@ function viewRate(m){
       <div class="info"><span class="q">${t('seenq')}</span><h2>${esc(ttl(c))}</h2>
         <p class="meta">${meta(c)}</p>${castHtml(c)}<p>${esc(blurb(c))}</p>
         <div class="chips">${isNew(c)?`<span class="chip new">${t('added_on',fmtDay(c))}</span>`:''}${c.tags.map(x=>`<span class="chip">${esc(lbl(x))}</span>`).join('')}</div>
-        <div class="acts">${trailerBtn(c)}</div></div>
+        ${watchShort(c)}
+        <div class="acts">${trailerBtn(c)}${whereLink(c)}</div></div>
     </div>
     <div class="ask" data-slw>${slTop(c.id,`<span class="ask-label">${t('ask')}</span>`)}${rbs(c.id)}${slider(c.id)}
       <div class="ask-row"><button type="button" class="rb u" data-act="undo"${hist.length?'':' disabled'} aria-label="${t('undo')}">↶ ${t('undo_s')}</button>
@@ -4293,7 +4318,7 @@ function viewRate(m){
         ${neg.map(f=>`<span>${esc(lbl(f[0]))}</span><span class="bar neg" style="width:${Math.round(-f[1]/mx*100)}%"></span>`).join('')}</div>`:''}
     </div>
     ${tips.length?`<div class="panel"><h3>${t('best')}</h3><div class="mini">${tips.map(x=>`<div><button type="button" class="mini-row" data-act="info" data-id="${x.c.id}">${poster(x.c,'sm')}
-      <div><b>${esc(ttl(x.c))}</b><span>${meta(x.c)}</span></div><span class="pct">${x.pct}%</span></button><div class="tr-b in">${trailerBtn(x.c)}</div></div>`).join('')}</div>
+      <div><b>${esc(ttl(x.c))}</b><span>${meta(x.c)}</span></div><span class="pct">${x.pct}%</span></button><div class="tr-b in">${trailerBtn(x.c)}${watchShort(x.c)}</div></div>`).join('')}</div>
       <div><button type="button" class="link" data-act="tab" data-v="tips">${t('all_tips')}</button></div></div>`:''}
   </aside></div>`;
 }
@@ -4315,11 +4340,12 @@ function viewTips(m){
       ${personal&&x.because.length?`<p class="why">${t('because',x.because.map(b=>`<b>${esc(short(b.title))}</b>`).join(t('and')))}</p>`:''}
       <p class="blurb">${esc(blurb(c))}</p>
       <div class="tr-b">${trailerBtn(c)}</div>
+      ${watchShort(c)}
       ${firstShort(c)}<div class="chips">${c.tags.slice(0,5).map(k=>`<span class="chip${x.hits.includes(k)?' hit':''}">${esc(lbl(k))}</span>`).join('')}</div></div>
     ${quickRate(c.id,null)}
     <div class="acts">
       <button type="button" class="btn" data-act="rate" data-id="${c.id}" data-v="z">${t('name').z}</button>
-      <a href="https://www.justwatch.com/nl/zoeken?q=${encodeURIComponent(short(c.title))}" target="_blank" rel="noopener">${t('where')}</a></div>
+      ${whereLink(c)}</div>
   </article>`}).join('')}</div>
   ${list.length>ui.more?`<div class="center"><button type="button" class="btn" data-act="more">${t('more')}</button></div>`:''}
   ${list.length?'':`<p class="meta">${t('none')}</p>`}</div>`;
@@ -4336,11 +4362,12 @@ function viewNieuw(m){
       <p class="why"><b>${t('added_on',fmtDay(c))}</b>${r?` · ${t('your_rating',nameG(c.id))}`:''}</p>
       <p class="blurb">${esc(blurb(c))}</p>
       <div class="tr-b">${trailerBtn(c)}</div>
+      ${watchShort(c)}
       ${firstShort(c)}<div class="chips">${c.tags.slice(0,5).map(k=>`<span class="chip${x.hits.includes(k)?' hit':''}">${esc(lbl(k))}</span>`).join('')}</div></div>
     ${quickRate(c.id,SEEN.includes(r||'-')?r:null)}
     <div class="acts">
       <button type="button" class="btn${r==='z'?' on':''}" data-act="rate" data-id="${c.id}" data-v="${r==='z'?'':'z'}">${t('name').z}</button>
-      <a href="https://www.justwatch.com/nl/zoeken?q=${encodeURIComponent(short(c.title))}" target="_blank" rel="noopener">${t('where')}</a></div>
+      ${whereLink(c)}</div>
   </article>`}).join('')}</div>
   ${all.length&&!list.length?`<p class="meta">${t('new_none_flt')}</p>`:''}</div>`;
 }
@@ -4423,7 +4450,7 @@ function tipHitsHtml(q,m){const h=findTitles(q).slice(0,60);
   if(!h.length)return `<p class="meta">${t('notfound')}</p>`;const personal=m.opinions>=3;
   return `${personal?'':`<p class="meta">${t('tq_need')}</p>`}<div class="thits">${h.map(c=>{const r=state.r[c.id],x=score(c,m);
     const right=r&&SEEN.includes(r)?`<span class="th-r">${t('your_rating',nameG(c.id))}</span>`:personal?`<span class="th-p"><b>${x.pct}%</b> match</span>`:'';
-    return `<div class="th-w"><button type="button" class="row-t th" data-act="info" data-id="${c.id}">${poster(c,'sm').replace('/w342/','/w154/')}<div><b>${esc(ttl(c))}</b> <span>${(c.type==='f'?t('film'):t('serie')).toLowerCase()}, ${c.year}${r&&!SEEN.includes(r)?' · '+t('name')[r].toLowerCase():''}</span></div>${right}</button><div class="tr-b in">${trailerBtn(c)}</div></div>`}).join('')}</div>`}
+    return `<div class="th-w"><button type="button" class="row-t th" data-act="info" data-id="${c.id}">${poster(c,'sm').replace('/w342/','/w154/')}<div><b>${esc(ttl(c))}</b> <span>${(c.type==='f'?t('film'):t('serie')).toLowerCase()}, ${c.year}${r&&!SEEN.includes(r)?' · '+t('name')[r].toLowerCase():''}</span></div>${right}</button><div class="tr-b in">${trailerBtn(c)}${watchShort(c)}</div></div>`}).join('')}</div>`}
 function hitsHtml(q){const h=findTitles(q).slice(0,60);
   return h.length?`<details open><summary>${t('found')}<span class="n">${h.length}</span></summary>${h.map(row).join('')}</details>`:`<p class="meta">${t('notfound')}</p>`}
 
@@ -4440,12 +4467,13 @@ function openInfo(c,back){
       ${r?`<p class="why"><b id="dlg-r">${t('your_rating',nameG(c.id))}</b></p>`:''}${personal?`<p class="pct">${x.pct}% match</p>`:''}${castHtml(c)}<p>${esc(blurb(c))}</p>
       ${personal&&x.because.length?`<p class="why">${t('because',x.because.map(b=>`<b>${esc(short(b.title))}</b>`).join(t('and')))}</p>`:''}
       <div class="chips">${c.tags.map(k=>`<span class="chip${x.hits.includes(k)?' hit':''}">${esc(lbl(k))}</span>`).join('')}</div></div>
+    ${watchHtml(c)}
     ${firstHtml(c)}
     ${nextHtml(c)}
     ${quickRate(c.id,SEEN.includes(r||'-')?r:null).replace('data-v=""',`data-v="${r}"`)}
     <div class="acts">${trailerBtn(c)}
       ${['n','z'].map(k=>`<button type="button" class="btn${r===k?' on':''}" data-act="rate" data-id="${c.id}" data-v="${k}" aria-pressed="${r===k}">${t('name')[k]}</button>`).join('')}
-      <a href="https://www.justwatch.com/nl/zoeken?q=${encodeURIComponent(short(c.title))}" target="_blank" rel="noopener">${t('where')}</a></div></div>`;
+      ${whereLink(c)}</div></div>`;
   if(!dlgInfo.open)dlgInfo.showModal();else dlgInfo.querySelector('.dlg-x').focus();dlgInfo.querySelector('.dlg-in').scrollTop=0;
 }
 const infoBack=()=>{infoPath.pop();openInfo(BY[infoPath.at(-1)],true)};
@@ -4568,5 +4596,5 @@ document.getElementById('tmdb').hidden=!USE_IMG;
 try{const n=navigator.language||'nl';if(/^es/i.test(n))lang='es';else if(!/^nl/i.test(n))lang='en'}catch(e){}
 loadLocal();ghLoad();if(location.hash==='#stats')ui.tab='stats';
 window.addEventListener('hashchange',()=>{if(location.hash==='#stats'&&ui.tab!=='stats'){ui.tab='stats';render()}});
-render();initCloud();ghSync();
+render();initCloud();ghSync();loadWatch();
 </script>
