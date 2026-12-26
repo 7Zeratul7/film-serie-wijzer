@@ -1,9 +1,9 @@
 // Haalt per titel op waar hij in Nederland te kijken is (TMDB, gegevens van JustWatch) en schrijft kijkaanbod.json.
 // Draait dagelijks via .github/workflows/kijkaanbod.yml. Nodig: omgevingsvariabele TMDB_KEY (API-sleutel of leestoken).
 import {readFileSync, writeFileSync, existsSync} from 'node:fs';
+import {html, slug, titels, get} from './tmdb.mjs';
 
-const KEY = process.env.TMDB_KEY, API = process.env.TMDB_API || 'https://api.themoviedb.org/3', OUT = 'kijkaanbod.json';
-if (!KEY) { console.error('TMDB_KEY ontbreekt'); process.exit(1); }
+const OUT = 'kijkaanbod.json';
 
 // Verzamelingen in de catalogus (het aanbod van het eerste deel) en titels die TMDB onder deze naam niet vindt
 const VAST = {'the-lord-of-the-rings-trilogie-2001': 120, 'star-wars-originele-trilogie-1977': 11, 'harry-potter-filmreeks-2001': 671,
@@ -19,32 +19,8 @@ const HAND = {
   'wildwood-2026': {k: [71, 451], vanaf: '2027-01-21', controle: '2026-12-25', bron: 'filmvandaag.nl'},
 };
 
-const html = readFileSync('index.html', 'utf8');
-const slug = s => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const titels = html.match(/const RAW=`([\s\S]*?)`/)[1].trim().split('\n').map(l => {
-  const [title, year, type] = l.split('|');
-  return {id: slug(title) + '-' + year, title: title.replace(/\s*\(.*\)$/, ''), year: +year, soort: type === 'f' ? 'movie' : 'tv'};
-});
 const POSTERS = JSON.parse(html.match(/^const POSTERS=(\{.*?\});?$/m)[1]);
 const oud = existsSync(OUT) ? JSON.parse(readFileSync(OUT, 'utf8')) : {t: {}};
-
-const wacht = ms => new Promise(r => setTimeout(r, ms));
-async function get(pad, q = {}) {
-  const u = new URL(API + pad), headers = {accept: 'application/json'};
-  for (const k in q) u.searchParams.set(k, q[k]);
-  if (KEY.startsWith('eyJ')) headers.authorization = 'Bearer ' + KEY; else u.searchParams.set('api_key', KEY);
-  for (let poging = 1; ; poging++) {
-    let status = 'geen verbinding';
-    try {
-      const r = await fetch(u, {headers, signal: AbortSignal.timeout(20000)});
-      if (r.ok) return await r.json();
-      status = r.status;
-    } catch (e) { /* opnieuw proberen */ }
-    if (status === 401) { console.error('TMDB weigert de sleutel (401). Controleer het geheim TMDB_KEY.'); process.exit(1); }
-    if (status === 404 || poging === 4) throw Object.assign(new Error(`${pad}: ${status}`), {status});
-    await wacht(1500 * poging);
-  }
-}
 
 const norm = s => slug(s || '').replace(/^(the|de|het|een|a|an)-/, '');
 async function zoek(c) {
