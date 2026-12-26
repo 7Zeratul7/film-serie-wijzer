@@ -4,7 +4,7 @@
 import {readFileSync, writeFileSync, existsSync} from 'node:fs';
 import {titels, get} from './tmdb.mjs';
 
-const OUT = 'vergelijkbaar.json', BLADEN = 3, MAX = 30, MIN = 8;
+const OUT = 'vergelijkbaar.json', BLADEN = 3, MAX = 50, MIN = 8;
 const nummers = JSON.parse(readFileSync('kijkaanbod.json', 'utf8')).t;
 const lijst = titels.filter(c => nummers[c.id]).map(c => ({...c, i: nummers[c.id].i}));
 const plek = new Map(lijst.map((c, n) => [c.soort + c.i, n]));
