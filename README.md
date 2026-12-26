@@ -42,6 +42,13 @@ het al gezien hebt en je oordeel. De adviezen staan per titel-id in `FIRST` in `
 Daaronder staat Hierna kijken: het volgende deel, een vervolg, een spin-off of een prequel. Dat volgt vanzelf uit `FIRST`,
 dus een nieuwe titel met een regel in `FIRST` verschijnt ook bij zijn voorganger.
 
+## Meer zoals dit
+
+Onderaan het titelvenster staan hooguit 12 titels die erop lijken en die je nog niet gezien hebt, films en series door elkaar. De
+gelijkenis komt uit `vergelijkbaar.json` (aanbevelingen en trefwoorden van TMDB, elke nacht bijgewerkt door `scripts/vergelijkbaar.mjs`)
+samen met de genres en kenmerken uit de catalogus. Je smaak bepaalt mede de volgorde. Per reeks staat er hooguit één titel, en moet je
+eerst een eerder deel zien, dan staat dat deel er.
+
 ## Reeksen
 
 Titels uit dezelfde reeks, zoals Marvel, DC of Star Wars, worden gespreid. Bij het beoordelen komen ze niet na elkaar zolang er
