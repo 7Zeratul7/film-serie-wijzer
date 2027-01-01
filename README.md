@@ -23,6 +23,13 @@ kwarten, één per knop. Een knop geeft het midden van zijn kwart (2, 4,5, 6,5 o
 achteraf. Schuif je naar een ander kwart, dan verandert het oordeel mee. Het cijfer telt mee in de tips. Het oordeel staat
 in `state.r`, een met de slider gekozen cijfer in `state.c`.
 
+## Toetsen
+
+Met de toetsen 1 tot en met 4 kies je bij Beoordelen en in het titelvenster een van de vier oordeelknoppen; de toets staat in de knop.
+De spatiebalk is Niet gezien. Onder Instellingen, bovenaan de pagina, kies je andere letters, cijfers of tekens of een andere volgorde.
+De keuze blijft in de browser bewaard (`-keys` in `localStorage`). Op apparaten met alleen een aanraakscherm staan de toetsen en de knop
+Instellingen er niet.
+
 ## Hoofdacteurs
 
 De hoofdacteurs (of stemmen bij animatie) staan per titel in `CAST` in `index.html`, met de titel-id als sleutel.
