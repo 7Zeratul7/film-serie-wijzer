@@ -282,6 +282,7 @@ select,input[type=search]{background:var(--surface);border:1.5px solid var(--lin
 .btn{border:1.5px solid var(--line);background:var(--surface);border-radius:9px;padding:6px 11px;font-size:.86rem;font-weight:600}
 /* Trailerknop bij tips: onder de omschrijving, of onder een titelregel (in) */
 .tr-b .btn{display:inline-block;border-color:var(--accent);color:var(--accent);text-decoration:none}
+.tr-b.two{display:flex;flex-wrap:wrap;gap:6px}
 .tr-b.in{padding-left:48px}.tr-b.in .btn{padding:4px 10px;font-size:.8rem}
 .btn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
@@ -363,7 +364,7 @@ summary .n{font:500 .8rem var(--body);color:var(--muted);margin-left:6px}
     </div></div>
   <main id="view"></main>
   <p class="foot"><button type="button" class="link" data-act="tab" data-v="stats" data-t="stats_link">Statistieken (beheer)</button></p>
-  <p class="foot" id="versie"><span data-t="version">Versie</span> 5.5 · 29-12-2026 19:46</p>
+  <p class="foot" id="versie"><span data-t="version">Versie</span> 5.6 · 01-01-2027 18:30</p>
   <footer class="foot" id="tmdb" data-t="tmdb" hidden>Posters via The Movie Database, kijkaanbod via JustWatch. Deze site gebruikt TMDB en de TMDB-API, maar is niet goedgekeurd of gecertificeerd door TMDB.</footer>
 </div>
 <dialog id="dlg-info" aria-labelledby="dlg-t"></dialog>
@@ -1848,7 +1849,7 @@ const TX={nl:{
   tab_new:'Nieuw toegevoegd',new_badge:'Nieuw',added_on:d=>`Toegevoegd op ${d}`,
   new_intro:n=>`${n} ${n===1?'titel':'titels'} die de afgelopen week aan de wijzer ${n===1?'is':'zijn'} toegevoegd, nieuwste eerst.`,
   new_none:'Er zijn de afgelopen week geen nieuwe titels toegevoegd. Elke dinsdag komen er nieuwe bij.',
-  new_none_flt:'Geen nieuwe titels in deze selectie. Zet het filter op Alles.',your_rating:s=>`Jouw oordeel: ${s}`,ml_h:'Meer zoals dit',nx_h:'Hierna kijken',nx_r:{v:'Volgend deel',s:'Het verhaal gaat hier verder',o:'Spin-off hiervan',p:'Prequel, speelt zich eerder af'},fw_h:'Eerst kijken',fw_nice:'Handig om vooraf te zien',fw_all:'Alles gezien',fw_un:'Nog niet gezien',fw_ext:'Niet in de wijzer',fw_more:n=>`+${n} meer`,fw_r:{v:'Eerder deel',s:'Het verhaal gaat hierop verder',o:'Hier komt deze spin-off uit voort',p:'Kwam eerder uit, dit is de voorgeschiedenis',w:'Zelfde wereld of personages',x:'Deze titel verwijst ernaar'},close:'Sluiten',trailer:'Trailer',tr_find:'Trailer zoeken op YouTube',tr_of:s=>`Trailer van ${s}`,tr_no:'Speelt de trailer niet?',tr_yt:'Bekijk hem op YouTube',zoom:s=>`Poster van ${s} groter bekijken`
+  new_none_flt:'Geen nieuwe titels in deze selectie. Zet het filter op Alles.',your_rating:s=>`Jouw oordeel: ${s}`,ml_h:'Meer zoals dit',ml_of:s=>`Meer zoals ${s}`,ml_none:'Wat hierop lijkt, heb je al gezien of weggezet.',nx_h:'Hierna kijken',nx_r:{v:'Volgend deel',s:'Het verhaal gaat hier verder',o:'Spin-off hiervan',p:'Prequel, speelt zich eerder af'},fw_h:'Eerst kijken',fw_nice:'Handig om vooraf te zien',fw_all:'Alles gezien',fw_un:'Nog niet gezien',fw_ext:'Niet in de wijzer',fw_more:n=>`+${n} meer`,fw_r:{v:'Eerder deel',s:'Het verhaal gaat hierop verder',o:'Hier komt deze spin-off uit voort',p:'Kwam eerder uit, dit is de voorgeschiedenis',w:'Zelfde wereld of personages',x:'Deze titel verwijst ernaar'},close:'Sluiten',trailer:'Trailer',tr_find:'Trailer zoeken op YouTube',tr_of:s=>`Trailer van ${s}`,tr_no:'Speelt de trailer niet?',tr_yt:'Bekijk hem op YouTube',zoom:s=>`Poster van ${s} groter bekijken`
 },en:{
   intro:'Tell us what you have seen and what you thought of it. The guide finds what to watch next.',
   f_show:'Show',tq_l:'Search for any title to see how well it suits you',tq_need:'Rate at least 3 titles first to see your match here.',ver_top:(v,d)=>`Version ${v} · updated ${d}`,tv_s:n=>n===1?'1 season':`${n} seasons`,tv_e:n=>n===1?'1 episode':`${n} episodes`,tv_rt:m=>`~${m} min per episode`,tv_tot:d=>`~${d} in total`,dur_h:h=>`${h} hours`,dur_hm:(h,m)=>m?`${h} h ${m} min`:`${h} h`,dur_m:m=>`${m} min`,f_left:(l,n)=>`${l}/${n} left`,f_done:'all rated ✓',f_all:'All',f_films:'Films',f_series:'Series',tab_rate:'Rate',tab_tips:'Your picks',tab_list:'My list',version:'Version',
@@ -1902,7 +1903,7 @@ const TX={nl:{
   tab_new:'Recently added',new_badge:'New',added_on:d=>`Added on ${d}`,
   new_intro:n=>`${n} ${n===1?'title':'titles'} added to the guide in the past week, newest first.`,
   new_none:'No new titles were added in the past week. New ones arrive every Tuesday.',
-  new_none_flt:'No new titles in this selection. Set the filter to All.',your_rating:s=>`Your rating: ${s}`,ml_h:'More like this',nx_h:'Watch next',nx_r:{v:'Next part',s:'The story continues here',o:'Spin-off of this',p:'Prequel, set earlier'},fw_h:'Watch first',fw_nice:'Good to see beforehand',fw_all:'All seen',fw_un:'Not seen yet',fw_ext:'Not in the guide',fw_more:n=>`+${n} more`,fw_r:{v:'Earlier part',s:'The story continues from this',o:'This spin-off grew out of it',p:'Came out earlier, this is its prequel',w:'Same world or characters',x:'This title refers to it'},close:'Close',trailer:'Trailer',tr_find:'Find trailer on YouTube',tr_of:s=>`Trailer for ${s}`,tr_no:'Trailer not playing?',tr_yt:'Watch it on YouTube',zoom:s=>`View larger poster of ${s}`
+  new_none_flt:'No new titles in this selection. Set the filter to All.',your_rating:s=>`Your rating: ${s}`,ml_h:'More like this',ml_of:s=>`More like ${s}`,ml_none:'You have already seen or dismissed everything similar.',nx_h:'Watch next',nx_r:{v:'Next part',s:'The story continues here',o:'Spin-off of this',p:'Prequel, set earlier'},fw_h:'Watch first',fw_nice:'Good to see beforehand',fw_all:'All seen',fw_un:'Not seen yet',fw_ext:'Not in the guide',fw_more:n=>`+${n} more`,fw_r:{v:'Earlier part',s:'The story continues from this',o:'This spin-off grew out of it',p:'Came out earlier, this is its prequel',w:'Same world or characters',x:'This title refers to it'},close:'Close',trailer:'Trailer',tr_find:'Find trailer on YouTube',tr_of:s=>`Trailer for ${s}`,tr_no:'Trailer not playing?',tr_yt:'Watch it on YouTube',zoom:s=>`View larger poster of ${s}`
 },es:{
   intro:'Cuéntanos qué has visto y qué te pareció. La guía busca qué ver después.',
   f_show:'Mostrar',tq_l:'Busca cualquier título y mira cuánto te va',tq_need:'Valora al menos 3 títulos para ver aquí tu afinidad.',ver_top:(v,d)=>`Versión ${v} · actualizada ${d}`,tv_s:n=>n===1?'1 temporada':`${n} temporadas`,tv_e:n=>n===1?'1 episodio':`${n} episodios`,tv_rt:m=>`~${m} min por episodio`,tv_tot:d=>`~${d} en total`,dur_h:h=>`${h} horas`,dur_hm:(h,m)=>m?`${h} h ${m} min`:`${h} h`,dur_m:m=>`${m} min`,f_left:(l,n)=>`quedan ${l}/${n}`,f_done:'todo valorado ✓',f_all:'Todo',f_films:'Películas',f_series:'Series',tab_rate:'Valorar',tab_tips:'Para ti',tab_list:'Mi lista',version:'Versión',
@@ -1956,7 +1957,7 @@ const TX={nl:{
   tab_new:'Recién añadidos',new_badge:'Nuevo',added_on:d=>`Añadido el ${d}`,
   new_intro:n=>`${n} ${n===1?'título añadido':'títulos añadidos'} a la guía en la última semana, los más recientes primero.`,
   new_none:'No se han añadido títulos nuevos en la última semana. Cada martes llegan títulos nuevos.',
-  new_none_flt:'No hay títulos nuevos en esta selección. Pon el filtro en Todo.',your_rating:s=>`Tu valoración: ${s}`,ml_h:'Más como esto',nx_h:'Ver después',nx_r:{v:'Siguiente parte',s:'La historia sigue aquí',o:'Spin-off de este título',p:'Precuela, ocurre antes'},fw_h:'Ver primero',fw_nice:'Conviene verlo antes',fw_all:'Todo visto',fw_un:'Aún no visto',fw_ext:'No está en la guía',fw_more:n=>`+${n} más`,fw_r:{v:'Parte anterior',s:'La historia continúa desde aquí',o:'De aquí nace este spin-off',p:'Se estrenó antes, esta es su precuela',w:'Mismo mundo o personajes',x:'Este título hace referencia a ella'},close:'Cerrar',trailer:'Tráiler',tr_find:'Buscar tráiler en YouTube',tr_of:s=>`Tráiler de ${s}`,tr_no:'¿No se reproduce el tráiler?',tr_yt:'Míralo en YouTube',zoom:s=>`Ver más grande el póster de ${s}`
+  new_none_flt:'No hay títulos nuevos en esta selección. Pon el filtro en Todo.',your_rating:s=>`Tu valoración: ${s}`,ml_h:'Más como esto',ml_of:s=>`Más como ${s}`,ml_none:'Ya has visto o descartado todo lo parecido.',nx_h:'Ver después',nx_r:{v:'Siguiente parte',s:'La historia sigue aquí',o:'Spin-off de este título',p:'Precuela, ocurre antes'},fw_h:'Ver primero',fw_nice:'Conviene verlo antes',fw_all:'Todo visto',fw_un:'Aún no visto',fw_ext:'No está en la guía',fw_more:n=>`+${n} más`,fw_r:{v:'Parte anterior',s:'La historia continúa desde aquí',o:'De aquí nace este spin-off',p:'Se estrenó antes, esta es su precuela',w:'Mismo mundo o personajes',x:'Este título hace referencia a ella'},close:'Cerrar',trailer:'Tráiler',tr_find:'Buscar tráiler en YouTube',tr_of:s=>`Tráiler de ${s}`,tr_no:'¿No se reproduce el tráiler?',tr_yt:'Míralo en YouTube',zoom:s=>`Ver más grande el póster de ${s}`
 }};
 TX.enus={...TX.en,f_films:"Movies",film:"Movie",cnt_total:(n,f,s)=>`${n} titles: ${f} movies and ${s} series`,generic:"Well-known favorites, not yet tailored to you.",st_recall:"favorites found",st_export_h:"Copy all predictions as JSON to analyze them elsewhere."};
 TX.esla={...TX.es,gh_intro:"Mantén tus valoraciones iguales en el celular y la computadora. Se guardan en un Gist privado de tu cuenta de GitHub.",gh_bad:"Este token no funciona. Verifica que tiene permisos para Gists.",acc_how:"Escribe tu nombre, el token y un PIN, y presiona Conectar. Si tu nombre es nuevo, se crea una cuenta para ti con ese PIN. En otro dispositivo, escribe el mismo nombre y PIN. Tus valoraciones de este dispositivo se incluyen.",tab_new:"Recién agregados",added_on:d=>`Agregado el ${d}`,new_intro:n=>`${n} ${n===1?'título agregado':'títulos agregados'} a la guía en la última semana, los más recientes primero.`,new_none:"No se han agregado títulos nuevos en la última semana. Cada martes llegan títulos nuevos."};
@@ -4417,9 +4418,11 @@ function moreLike(c,m){
     if(!b||rank>b.rank)best.set(g,{c:s,rank,pct:y.pct})}
   return [...best.values()].sort((a,b)=>b.rank-a.rank).slice(0,ML_MAX);
 }
+/* Knop op de kaarten: opent het titelvenster meteen bij de rij */
+const moreBtn=c=>`<button type="button" class="btn" data-act="like" data-id="${c.id}" aria-label="${esc(t('ml_of',ttl(c)))}">${t('ml_h')}</button>`;
 function moreHtml(c,m){
-  const l=moreLike(c,m);if(!l.length)return '';
-  return `<div class="fw"><h3>${t('ml_h')}</h3><div class="ml-r">${l.map(x=>`<button type="button" class="ml-c" data-act="info" data-id="${x.c.id}">${poster(x.c)}<b>${esc(ttl(x.c))}</b><span class="meta">${x.c.type==='f'?t('film'):t('serie')} · ${x.c.year}</span>${m.opinions>=3?`<span class="pct">${x.pct}% match</span>`:''}</button>`).join('')}</div></div>`;
+  const l=moreLike(c,m);if(!l.length)return `<div class="fw ml"><h3>${t('ml_h')}</h3><p class="meta">${t('ml_none')}</p></div>`;
+  return `<div class="fw ml"><h3>${t('ml_h')}</h3><div class="ml-r">${l.map(x=>`<button type="button" class="ml-c" data-act="info" data-id="${x.c.id}">${poster(x.c)}<b>${esc(ttl(x.c))}</b><span class="meta">${x.c.type==='f'?t('film'):t('serie')} · ${x.c.year}</span>${m.opinions>=3?`<span class="pct">${x.pct}% match</span>`:''}</button>`).join('')}</div></div>`;
 }
 /* Korte versie op de kaarten: hooguit vier, de rest staat in het titelvenster */
 function firstShort(c){
@@ -4477,7 +4480,7 @@ function viewRate(m){
         <p class="meta">${meta(c)}</p>${castHtml(c)}<p>${esc(blurb(c))}</p>
         <div class="chips">${isNew(c)?`<span class="chip new">${t('added_on',fmtDay(c))}</span>`:''}${c.tags.map(x=>`<span class="chip">${esc(lbl(x))}</span>`).join('')}</div>
         ${watchShort(c)}
-        <div class="acts">${trailerBtn(c)}${whereLink(c)}</div></div>
+        <div class="acts">${trailerBtn(c)}${moreBtn(c)}${whereLink(c)}</div></div>
     </div>
     <div class="ask" data-slw>${slTop(c.id,`<span class="ask-label">${t('ask')}</span>`)}${rbs(c.id)}${slider(c.id)}
       <div class="ask-row"><button type="button" class="rb u" data-act="undo"${hist.length?'':' disabled'} aria-label="${t('undo')}">↶ ${t('undo_s')}</button>
@@ -4520,7 +4523,7 @@ function viewTips(m){
       ${personal?`<div class="pct">${x.pct}%<small>match</small></div>`:''}</div>
       ${personal&&x.because.length?`<p class="why">${t('because',x.because.map(b=>`<b>${esc(short(b.title))}</b>`).join(t('and')))}</p>`:''}
       <p class="blurb">${esc(blurb(c))}</p>
-      <div class="tr-b">${trailerBtn(c)}</div>
+      <div class="tr-b two">${trailerBtn(c)}${moreBtn(c)}</div>
       ${watchShort(c)}
       ${firstShort(c)}<div class="chips">${c.tags.slice(0,5).map(k=>`<span class="chip${x.hits.includes(k)?' hit':''}">${esc(lbl(k))}</span>`).join('')}</div></div>
     ${quickRate(c.id,null)}
@@ -4542,7 +4545,7 @@ function viewNieuw(m){
       ${personal&&!seen(c.id)?`<div class="pct">${x.pct}%<small>match</small></div>`:''}</div>
       <p class="why"><b>${t('added_on',fmtDay(c))}</b>${r?` · ${t('your_rating',nameG(c.id))}`:''}</p>
       <p class="blurb">${esc(blurb(c))}</p>
-      <div class="tr-b">${trailerBtn(c)}</div>
+      <div class="tr-b two">${trailerBtn(c)}${moreBtn(c)}</div>
       ${watchShort(c)}
       ${firstShort(c)}<div class="chips">${c.tags.slice(0,5).map(k=>`<span class="chip${x.hits.includes(k)?' hit':''}">${esc(lbl(k))}</span>`).join('')}</div></div>
     ${quickRate(c.id,SEEN.includes(r||'-')?r:null)}
@@ -4730,6 +4733,7 @@ document.addEventListener('click',e=>{
   else if(a==='env'){env=v;saveLocal();render()}
   else if(a==='rate'){if(Date.now()-lastRate<450)return;lastRate=Date.now();const back=dlgInfo.open&&infoPath.length>1,same=dlgInfo.open&&state.r[id]===v;if(dlgInfo.open&&!back)dlgInfo.close();if(!same)setRate(id,v,false,+b.dataset.g||undefined);if(back)infoBack();else if(!same)focusCard()}
   else if(a==='info')openInfo(BY[id]);
+  else if(a==='like'){openInfo(BY[id]);const d=dlgInfo.querySelector('.dlg-in');d.scrollTop+=d.querySelector('.ml').getBoundingClientRect().top-d.getBoundingClientRect().top-12}
   else if(a==='sug')pickSug(b);
   else if(a==='info-back')infoBack();
   else if(a==='trailer')openTrailer(BY[id]);

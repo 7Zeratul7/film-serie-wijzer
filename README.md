@@ -48,6 +48,7 @@ Onderaan het titelvenster staan hooguit 12 titels die erop lijken en die je nog 
 gelijkenis komt uit `vergelijkbaar.json` (aanbevelingen en trefwoorden van TMDB, elke nacht bijgewerkt door `scripts/vergelijkbaar.mjs`)
 samen met de genres en kenmerken uit de catalogus. Je smaak bepaalt mede de volgorde. Per reeks staat er hooguit één titel, en moet je
 eerst een eerder deel zien, dan staat dat deel er.
+De knop Meer zoals dit op de kaarten bij Beoordelen, Tips voor jou en Nieuw toegevoegd opent het venster meteen bij die rij.
 
 ## Reeksen
 
